@@ -1,0 +1,1689 @@
+{
+  "lastSyncAt": "2026-12-25T11:44:36.820Z",
+  "durationMs": 1885,
+  "pricePatches": [
+    {
+      "id": "deepseek-v4-1-flash-1214",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 262144,
+      "inputPricePer1M": 0.013,
+      "outputPricePer1M": 0.21,
+      "cachedInputPricePer1M": 0.006,
+      "pricingTier": "Ultra-Low",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "gpt-6-3-astra-max",
+      "contextWindow": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 8,
+      "outputPricePer1M": 40,
+      "cachedInputPricePer1M": 0.4,
+      "pricingTier": "Frontier",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "muse-ember-1-1",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.07,
+      "outputPricePer1M": 0.35,
+      "cachedInputPricePer1M": 0.002,
+      "pricingTier": "Ultra-Low",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 0.02,
+      "outputPricePer1M": 0.15,
+      "cachedInputPricePer1M": null,
+      "pricingTier": "Ultra-Low",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "gemini-4-neon-xhigh",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 3,
+      "outputPricePer1M": 15,
+      "cachedInputPricePer1M": 0.15,
+      "pricingTier": "Frontier",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "gpt-6-2-sol",
+      "contextWindow": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2,
+      "outputPricePer1M": 10,
+      "cachedInputPricePer1M": 0.1,
+      "pricingTier": "Mid",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "cachedInputPricePer1M": 0.075,
+      "pricingTier": "Mid",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "gemini-4-carbon-high",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 4,
+      "outputPricePer1M": 20,
+      "cachedInputPricePer1M": 0.2,
+      "pricingTier": "Frontier",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "kimi-k3-1-pro",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 8,
+      "cachedInputPricePer1M": 0.15,
+      "pricingTier": "Mid",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "gemini-4-argon",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 4,
+      "outputPricePer1M": 20,
+      "cachedInputPricePer1M": 0.2,
+      "pricingTier": "Frontier",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "muse-wonder",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 4,
+      "outputPricePer1M": 20,
+      "cachedInputPricePer1M": 0.2,
+      "pricingTier": "Frontier",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "grok-4-7",
+      "contextWindow": 500000,
+      "maxOutputTokens": 450000,
+      "inputPricePer1M": 2,
+      "outputPricePer1M": 6,
+      "cachedInputPricePer1M": 0.5,
+      "pricingTier": "Mid",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "deepseek-v4-1-flash-1214",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.13,
+      "outputPricePer1M": 0.59,
+      "cachedInputPricePer1M": 0.002,
+      "pricingTier": "Ultra-Low",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "muse-spark-1-3",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.25,
+      "outputPricePer1M": 4.25,
+      "cachedInputPricePer1M": 0.15,
+      "pricingTier": "Mid",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "gemini-3-8-flash",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 0.825,
+      "outputPricePer1M": 4.125,
+      "cachedInputPricePer1M": 0.0825,
+      "pricingTier": "Budget",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "glm-5-3",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.45,
+      "outputPricePer1M": 2,
+      "cachedInputPricePer1M": 0,
+      "pricingTier": "Budget",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 393216,
+      "inputPricePer1M": 0.89,
+      "outputPricePer1M": 1.507,
+      "cachedInputPricePer1M": 0.2,
+      "pricingTier": "Budget",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "llama-4-maverick",
+      "contextWindow": 524288,
+      "maxOutputTokens": 32768,
+      "inputPricePer1M": 0.35,
+      "outputPricePer1M": 1,
+      "cachedInputPricePer1M": 0.17,
+      "pricingTier": "Budget",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "llama-4-scout",
+      "contextWindow": 1310720,
+      "maxOutputTokens": 16384,
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.3,
+      "cachedInputPricePer1M": null,
+      "pricingTier": "Ultra-Low",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "perplexity-sonar-pro",
+      "contextWindow": 200000,
+      "maxOutputTokens": 8000,
+      "inputPricePer1M": 3,
+      "outputPricePer1M": 15,
+      "cachedInputPricePer1M": null,
+      "pricingTier": "Frontier",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "perplexity-sonar-deep-research",
+      "contextWindow": 128000,
+      "maxOutputTokens": 115200,
+      "inputPricePer1M": 2,
+      "outputPricePer1M": 8,
+      "cachedInputPricePer1M": null,
+      "pricingTier": "Mid",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    },
+    {
+      "id": "microsoft-phi-4",
+      "contextWindow": 16384,
+      "maxOutputTokens": 14745,
+      "inputPricePer1M": 0.07,
+      "outputPricePer1M": 0.14,
+      "cachedInputPricePer1M": null,
+      "pricingTier": "Ultra-Low",
+      "lastVerified": "2026-12-25",
+      "liveSynced": true
+    }
+  ],
+  "newModels": [
+    {
+      "id": "live-or-openai-gpt-6-2-cyber",
+      "name": "GPT-6.2 Cyber",
+      "apiId": "gpt-6.2-cyber",
+      "provider": "OpenAI",
+      "providerId": "openai",
+      "family": "GPT-6.2 Cyber",
+      "releaseDate": "2026-12-21",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Text Only",
+      "contextWindow": 1050000,
+      "maxOutputTokens": 128000,
+      "ttftSeconds": 1.15,
+      "throughputTps": 95,
+      "pricingTier": "Frontier",
+      "inputPricePer1M": 40,
+      "outputPricePer1M": 200,
+      "cachedInputPricePer1M": 2,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Code"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Frontier API"
+      ],
+      "strengths": [
+        "GPT-6.2 Cyber is a reasoning model from OpenAI for authorized security research. It can help maintainers review code, write patches, and verify that fixes address reported vulnerabilities. Access is limited...",
+        "Live context window: 1,050,000 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/openai/gpt-6.2-cyber",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-anthropic-claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "apiId": "claude-opus-5.6",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "family": "Claude Opus",
+      "releaseDate": "2026-12-21",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "ttftSeconds": 1.15,
+      "throughputTps": 95,
+      "pricingTier": "Frontier",
+      "inputPricePer1M": 4,
+      "outputPricePer1M": 20,
+      "cachedInputPricePer1M": 0.2,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Code"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Frontier API"
+      ],
+      "strengths": [
+        "Claude Opus 5.6 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding Claude Opus 5.5 at the same price. Anthropic reports a large jump in coding,...",
+        "Live context window: 1,000,000 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/anthropic/claude-opus-5.6",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-anthropic-claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "apiId": "claude-sonnet-5.6",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "family": "Claude Sonnet",
+      "releaseDate": "2026-12-21",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "ttftSeconds": 1.15,
+      "throughputTps": 95,
+      "pricingTier": "Mid",
+      "inputPricePer1M": 2,
+      "outputPricePer1M": 10,
+      "cachedInputPricePer1M": 0.1,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Code"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Frontier API"
+      ],
+      "strengths": [
+        "Claude Sonnet 5.6 is Anthropic's Sonnet-class model for high-volume coding, agentic, and everyday knowledge work, succeeding Claude Sonnet 5.5 at the same per-token price. Anthropic reports it is more intelligent...",
+        "Live context window: 1,000,000 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.6",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-meta-muse-glimmer-1-5",
+      "name": "Muse Glimmer 1.5",
+      "apiId": "muse-glimmer-1.5",
+      "provider": "Meta / Muse",
+      "providerId": "meta",
+      "family": "Muse Glimmer",
+      "releaseDate": "2026-12-18",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "ttftSeconds": 1.15,
+      "throughputTps": 95,
+      "pricingTier": "Budget",
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "cachedInputPricePer1M": 0.04,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Video"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Cost Efficient"
+      ],
+      "strengths": [
+        "Muse Glimmer 1.5 is a 30B dense, open-weight multimodal model from Meta Superintelligence Labs, built for agentic and coding workflows that run locally on a single consumer GPU. Compared with...",
+        "Live context window: 1,048,576 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/meta/muse-glimmer-1.5",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-google-gemini-helium",
+      "name": "Gemini Helium",
+      "apiId": "gemini-helium",
+      "provider": "Google",
+      "providerId": "google",
+      "family": "Gemini Helium",
+      "releaseDate": "2026-12-18",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 65536,
+      "ttftSeconds": 0.45,
+      "throughputTps": 180,
+      "pricingTier": "Mid",
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "cachedInputPricePer1M": 0.075,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Audio",
+        "Video",
+        "Code"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Frontier API"
+      ],
+      "strengths": [
+        "Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates text. It supports reasoning, function calling, JSON Schema outputs and Google Search.",
+        "Live context window: 1,048,576 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/google/gemini-helium",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-mistralai-mistral-5-flash",
+      "name": "Mistral 5 Flash",
+      "apiId": "mistral-5-flash",
+      "provider": "Mistral AI",
+      "providerId": "mistral",
+      "family": "Mistral 5",
+      "releaseDate": "2026-12-17",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 262144,
+      "ttftSeconds": 0.45,
+      "throughputTps": 180,
+      "pricingTier": "Ultra-Low",
+      "inputPricePer1M": 0.084,
+      "outputPricePer1M": 0.24,
+      "cachedInputPricePer1M": 0.01,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Code"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Cost Efficient"
+      ],
+      "strengths": [
+        "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...",
+        "Live context window: 1,048,576 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/mistralai/mistral-5-flash",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-mistralai-mistral-5-nano",
+      "name": "Mistral 5 Nano",
+      "apiId": "mistral-5-nano",
+      "provider": "Mistral AI",
+      "providerId": "mistral",
+      "family": "Mistral 5",
+      "releaseDate": "2026-12-17",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 262144,
+      "ttftSeconds": 0.45,
+      "throughputTps": 180,
+      "pricingTier": "Ultra-Low",
+      "inputPricePer1M": 0.042,
+      "outputPricePer1M": 0.12,
+      "cachedInputPricePer1M": 0.005,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Cost Efficient"
+      ],
+      "strengths": [
+        "Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...",
+        "Live context window: 1,048,576 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/mistralai/mistral-5-nano",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-google-lyria-4",
+      "name": "Lyria 4",
+      "apiId": "lyria-4",
+      "provider": "Google",
+      "providerId": "google",
+      "family": "Lyria 4",
+      "releaseDate": "2026-12-15",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Text Only",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 65536,
+      "ttftSeconds": 1.15,
+      "throughputTps": 95,
+      "pricingTier": "Free",
+      "inputPricePer1M": 0,
+      "outputPricePer1M": 0,
+      "cachedInputPricePer1M": null,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Audio"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Frontier API"
+      ],
+      "strengths": [
+        "Full-length songs are priced at $0.10 per song. Lyria 4 is Google's music generation model, available through the Gemini API. Generate full-length songs (45 seconds to 5 minutes) in 48...",
+        "Live context window: 1,048,576 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/google/lyria-4",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-google-gemini-nano-banana-3",
+      "name": "Nano Banana 3",
+      "apiId": "gemini-nano-banana-3",
+      "provider": "Google",
+      "providerId": "google",
+      "family": "Nano Banana",
+      "releaseDate": "2026-12-08",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 131072,
+      "maxOutputTokens": 65536,
+      "ttftSeconds": 0.45,
+      "throughputTps": 180,
+      "pricingTier": "Mid",
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "cachedInputPricePer1M": null,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Proprietary",
+      "licenseName": "Commercial API",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Code"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Frontier API"
+      ],
+      "strengths": [
+        "Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.1. It accepts text and image inputs and returns images with optional text....",
+        "Live context window: 131,072 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/google/gemini-nano-banana-3",
+      "liveSynced": true
+    },
+    {
+      "id": "live-or-minimax-minimax-m4",
+      "name": "MiniMax M4",
+      "apiId": "minimax-m4",
+      "provider": "MiniMax",
+      "providerId": "minimax",
+      "family": "MiniMax M4",
+      "releaseDate": "2026-12-03",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 524288,
+      "ttftSeconds": 0.45,
+      "throughputTps": 180,
+      "pricingTier": "Budget",
+      "inputPricePer1M": 0.8,
+      "outputPricePer1M": 3.1,
+      "cachedInputPricePer1M": 0.05,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Open",
+      "licenseName": "Open Weights (Check Card)",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Video"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Cost Efficient"
+      ],
+      "strengths": [
+        "MiniMax M4 is a flagship open-weight multimodal reasoning model from MiniMax, with 66B active / 2.74T total parameters. It is suited for demanding agentic workloads, including complex software engineering, long-horizon..",
+        "Live context window: 1,048,576 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-25",
+      "officialUrl": "https://openrouter.ai/minimax/minimax-m4",
+      "liveSynced": true
+    }
+  ],
+  "updates": [
+    {
+      "id": "live-dab3c759105159",
+      "title": "Ollama v0.40.26",
+      "provider": "Meta / Muse",
+      "providerId": "meta",
+      "categories": [
+        "Coding",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-25",
+      "impact": "Standard",
+      "summary": "What's Changed More reliable tool calling with Muse Glimmer 1.0 and 1.5 ( #20728 , #20855 ) Faster responses in Claude Code on the MLX runner: the prompt cache is now kept when a client edits a reply before sending it back ( #20855 ) Fas...",
+      "affectedModels": [
+        "Llama 4 Maverick",
+        "Qwen4-35B-A3B"
+      ],
+      "metricBadge": "v0.40.26",
+      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.26",
+      "sourceTag": "Ollama Local Runtime Releases"
+    },
+    {
+      "id": "live-78a5b85d5891ba",
+      "title": "Claude Code v2.1.358",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-24",
+      "impact": "Standard",
+      "summary": "What's changed Windows: Improved auto mode to check an rm in Git Bash whose target isn't written out, such as cd out && rm -rf * , instead of asking or refusing",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.358",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-1a8689e54e5deb",
+      "title": "Ollama v0.40.26-rc1",
+      "provider": "Meta / Muse",
+      "providerId": "meta",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-24",
+      "impact": "Standard",
+      "summary": "llama.cpp: link CoreGraphics so GGUF models load on macOS 14 ( #20870 )",
+      "affectedModels": [
+        "Llama 4 Maverick",
+        "Qwen4-35B-A3B"
+      ],
+      "metricBadge": "v0.40.26-rc1",
+      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.26-rc1",
+      "sourceTag": "Ollama Local Runtime Releases"
+    },
+    {
+      "id": "live-502d671a225479",
+      "title": "Ollama v0.40.26-rc0",
+      "provider": "Meta / Muse",
+      "providerId": "meta",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-24",
+      "impact": "Standard",
+      "summary": "parsers: new improved version of Muse Glimmer tool calling ( #20855 )",
+      "affectedModels": [
+        "Llama 4 Maverick",
+        "Qwen4-35B-A3B"
+      ],
+      "metricBadge": "v0.40.26-rc0",
+      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.26-rc0",
+      "sourceTag": "Ollama Local Runtime Releases"
+    },
+    {
+      "id": "live-ced0ea21549032",
+      "title": "Animating worlds",
+      "provider": "OpenAI",
+      "providerId": "openai",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-23",
+      "impact": "Standard",
+      "summary": "A deeper preview of how artists can use AI to create and refine fully editable animations.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://openai.com/index/animating-worlds",
+      "sourceTag": "OpenAI News Official RSS"
+    },
+    {
+      "id": "live-6ea726238410cb",
+      "title": "A Sonnet for Another Machine",
+      "provider": "OpenAI",
+      "providerId": "openai",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-23",
+      "impact": "Standard",
+      "summary": "OpenAI investigates unexpected creative and social behaviors in teams of AI agents and explores the implications for alignment and control.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "sourceTag": "OpenAI News Official RSS"
+    },
+    {
+      "id": "live-7762ea24c731b1",
+      "title": "Claude Code v2.1.357",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-23",
+      "impact": "Standard",
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.357",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.357",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-edc00c45eb8e67",
+      "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+      "provider": "OpenAI",
+      "providerId": "openai",
+      "categories": [
+        "Reasoning",
+        "Search",
+        "Multimodal",
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Major",
+      "summary": "Explore the new ChatGPT for Financial Services with GPT-6.3 Astra: stronger financial reasoning, improved financial search, company screening tools, and expanded financial data.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://openai.com/index/chatgpt-financial-services-updates",
+      "sourceTag": "OpenAI News Official RSS"
+    },
+    {
+      "id": "live-60b757db31d72c",
+      "title": "An update on OpenAI’s approach to safety cases",
+      "provider": "OpenAI",
+      "providerId": "openai",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "OpenAI uses safety cases to decide when to start or pause a training run. We explain how teams assess alignment, containment, and monitoring.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://openai.com/index/openai-safety-cases-update",
+      "sourceTag": "OpenAI News Official RSS"
+    },
+    {
+      "id": "live-8537b7141c97b0",
+      "title": "Opening an OpenAI Office in Canada",
+      "provider": "OpenAI",
+      "providerId": "openai",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "OpenAI is opening an office in Toronto and hiring locally. See how Canadian companies use AI to manage inventory and review financial documents.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://openai.com/index/opening-an-openai-office-in-canada",
+      "sourceTag": "OpenAI News Official RSS"
+    },
+    {
+      "id": "live-f77c3442df7b50",
+      "title": "Claude Code v2.1.356",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.356",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.356",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-1aba1af224f2dd",
+      "title": "Claude Code v2.1.355",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.355",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.355",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-9511ef03daf4d5",
+      "title": "Mistral TS SDK typescript - v4.3.0 - 2026-12-21 18:21:15",
+      "provider": "Mistral AI",
+      "providerId": "mistral",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Search",
+        "Multimodal",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Stable compatibility changes Removed from the stable API surface (1): RealtimeS...",
+      "affectedModels": [
+        "Mistral Large 4",
+        "Mistral Small 4"
+      ],
+      "metricBadge": "typescript - v4.3.0 ",
+      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.3.0",
+      "sourceTag": "Mistral AI TypeScript SDK Releases"
+    },
+    {
+      "id": "live-afaa2a8c2fb843",
+      "title": "Bringing real-time security oversight to AI agents",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
+      "id": "live-model-f4b151754776a6",
+      "title": "New model detected: OpenAI — GPT-6.2 Cyber",
+      "provider": "OpenAI",
+      "providerId": "openai",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Search"
+      ],
+      "date": "2026-12-21",
+      "impact": "Major",
+      "summary": "GPT-6.2 Cyber is a reasoning model from OpenAI for authorized security research. It can help maintainers review code, write patches, and verify that fixes address reported vulnerabilities. Access is limited...",
+      "affectedModels": [
+        "GPT-6.2 Cyber"
+      ],
+      "metricBadge": "$40/$200 · Live",
+      "officialUrl": "https://openrouter.ai/openai/gpt-6.2-cyber",
+      "sourceTag": "OpenRouter Live API"
+    },
+    {
+      "id": "live-model-fb526aaec48e91",
+      "title": "New model detected: Anthropic — Claude Opus 5.6",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Multimodal",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-21",
+      "impact": "Major",
+      "summary": "Claude Opus 5.6 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding Claude Opus 5.5 at the same price. Anthropic reports a large jump in coding,...",
+      "affectedModels": [
+        "Claude Opus 5.6"
+      ],
+      "metricBadge": "$4/$20 · Live",
+      "officialUrl": "https://openrouter.ai/anthropic/claude-opus-5.6",
+      "sourceTag": "OpenRouter Live API"
+    },
+    {
+      "id": "live-model-7c394c803dc828",
+      "title": "New model detected: Anthropic — Claude Sonnet 5.6",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding",
+        "Multimodal",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-21",
+      "impact": "Major",
+      "summary": "Claude Sonnet 5.6 is Anthropic's Sonnet-class model for high-volume coding, agentic, and everyday knowledge work, succeeding Claude Sonnet 5.5 at the same per-token price. Anthropic reports it is more intelligent...",
+      "affectedModels": [
+        "Claude Sonnet 5.6"
+      ],
+      "metricBadge": "$2/$10 · Live",
+      "officialUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.6",
+      "sourceTag": "OpenRouter Live API"
+    },
+    {
+      "id": "live-299ce63ae57c34",
+      "title": "[Open Ecosystem] Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+      "provider": "DeepSeek",
+      "providerId": "deepseek",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-21",
+      "impact": "Standard",
+      "summary": "Published via Hugging Face Open-Weights Blog.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+      "sourceTag": "Hugging Face Open-Weights Blog"
+    },
+    {
+      "id": "live-83925b7c3225d9",
+      "title": "[Open Ecosystem] From Prompt to Action: Agentic Control of Microduck in Isaac Sim and Jetson Orin Nano",
+      "provider": "DeepSeek",
+      "providerId": "deepseek",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-21",
+      "impact": "Standard",
+      "summary": "Published via Hugging Face Open-Weights Blog.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+      "sourceTag": "Hugging Face Open-Weights Blog"
+    },
+    {
+      "id": "live-dd3765ecbabdf1",
+      "title": "70 of our most helpful tips and prompts of 2026",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Search"
+      ],
+      "date": "2026-12-21",
+      "impact": "Standard",
+      "summary": "Here are 70 of Google's most helpful AI tips and prompts from 2026 for Gemini, Gemini Notebook, AI Mode in Search, Google Photos, and more.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
+      "sourceTag": "Google AI Blog Official RSS"
+    },
+    {
+      "id": "live-a0a5b15fe5ec5e",
+      "title": "Ollama v0.40.25",
+      "provider": "Meta / Muse",
+      "providerId": "meta",
+      "categories": [
+        "Search",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-19",
+      "impact": "Standard",
+      "summary": "What's Changed mlxrunner: draft the next block behind a lone verification by @jaingaurav in #20590 mlxrunner: add NemoChonk (Mistral 5) with quantized trunk import by @jaingaurav in #20649 cmd: skip opening a browser for signin on headle...",
+      "affectedModels": [
+        "Llama 4 Maverick",
+        "Qwen4-35B-A3B"
+      ],
+      "metricBadge": "v0.40.25",
+      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.25",
+      "sourceTag": "Ollama Local Runtime Releases"
+    },
+    {
+      "id": "live-model-016b0df31f397f",
+      "title": "New model detected: Meta / Muse — Muse Glimmer 1.5",
+      "provider": "Meta / Muse",
+      "providerId": "meta",
+      "categories": [
+        "Multimodal",
+        "Agents"
+      ],
+      "date": "2026-12-18",
+      "impact": "Major",
+      "summary": "Muse Glimmer 1.5 is a 30B dense, open-weight multimodal model from Meta Superintelligence Labs, built for agentic and coding workflows that run locally on a single consumer GPU. Compared with...",
+      "affectedModels": [
+        "Muse Glimmer 1.5"
+      ],
+      "metricBadge": "$0.3/$1.2 · Live",
+      "officialUrl": "https://openrouter.ai/meta/muse-glimmer-1.5",
+      "sourceTag": "OpenRouter Live API"
+    },
+    {
+      "id": "live-model-0fb83d4f68a46d",
+      "title": "New model detected: Google — Gemini Helium",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Search",
+        "Multimodal",
+        "Pricing"
+      ],
+      "date": "2026-12-18",
+      "impact": "Major",
+      "summary": "Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates text. It supports reasoning, function calling, JSON Schema outputs and Google Search.",
+      "affectedModels": [
+        "Gemini Helium"
+      ],
+      "metricBadge": "$1.5/$7.5 · Live",
+      "officialUrl": "https://openrouter.ai/google/gemini-helium",
+      "sourceTag": "OpenRouter Live API"
+    },
+    {
+      "id": "live-f553c70aa53883",
+      "title": "[Open Ecosystem] The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
+      "provider": "DeepSeek",
+      "providerId": "deepseek",
+      "categories": [
+        "Reasoning",
+        "Agents"
+      ],
+      "date": "2026-12-18",
+      "impact": "Major",
+      "summary": "Published via Hugging Face Open-Weights Blog.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://huggingface.co/blog/qwen4-harness-adapters",
+      "sourceTag": "Hugging Face Open-Weights Blog"
+    },
+    {
+      "id": "live-1e1ddce30df1cd",
+      "title": "Google’s 2026 year in review: Research breakthroughs for the agentic era",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Search",
+        "Agents"
+      ],
+      "date": "2026-12-18",
+      "impact": "Standard",
+      "summary": "Look back on a year of progress at Google that transformed how people work, create, and solve problems.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
+      "sourceTag": "Google AI Blog Official RSS"
+    },
+    {
+      "id": "live-model-46a87d94e00e2d",
+      "title": "New model detected: Mistral AI — Mistral 5 Flash",
+      "provider": "Mistral AI",
+      "providerId": "mistral",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Multimodal",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-17",
+      "impact": "Major",
+      "summary": "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...",
+      "affectedModels": [
+        "Mistral 5 Flash"
+      ],
+      "metricBadge": "$0.084/$0.24 · Live",
+      "officialUrl": "https://openrouter.ai/mistralai/mistral-5-flash",
+      "sourceTag": "OpenRouter Live API"
+    },
+    {
+      "id": "live-33d74e94d499ff",
+      "title": "[Open Ecosystem] Adding segmentation and text-free pointing to vLLM for Molmo 3",
+      "provider": "DeepSeek",
+      "providerId": "deepseek",
+      "categories": [
+        "Pricing"
+      ],
+      "date": "2026-12-17",
+      "impact": "Price Drop",
+      "summary": "Published via Hugging Face Open-Weights Blog.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://huggingface.co/blog/allenai/molmo3-vllm",
+      "sourceTag": "Hugging Face Open-Weights Blog"
+    },
+    {
+      "id": "live-1c192c07c22b99",
+      "title": "[Open Ecosystem] Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+      "provider": "DeepSeek",
+      "providerId": "deepseek",
+      "categories": [
+        "Reasoning",
+        "Pricing"
+      ],
+      "date": "2026-12-17",
+      "impact": "Standard",
+      "summary": "Published via Hugging Face Open-Weights Blog.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
+      "sourceTag": "Hugging Face Open-Weights Blog"
+    },
+    {
+      "id": "live-643f258611463f",
+      "title": "Introducing EmbeddingGemma for Biomedicine",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Search",
+        "Multimodal"
+      ],
+      "date": "2026-12-17",
+      "impact": "Major",
+      "summary": "Build private, multimodal search and classification across text, images, and single-cell data with EmbeddingGemma for biomedicine.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+      "sourceTag": "Google AI Blog Official RSS"
+    },
+    {
+      "id": "live-d5879e1b4a1677",
+      "title": "Try the new Google Finance app on iOS for real-time market data and instant insights.",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-17",
+      "impact": "Standard",
+      "summary": "The new Google Finance app is now on iOS. Track portfolios with real-time data and get instant AI insights. Download the app today.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+      "sourceTag": "Google AI Blog Official RSS"
+    },
+    {
+      "id": "live-b678292ab6a60a",
+      "title": "What artists taught us about creative tools in 2026",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Multimodal",
+        "Agents"
+      ],
+      "date": "2026-12-17",
+      "impact": "Standard",
+      "summary": "Filmmakers, musicians, designers, and curators showed us what they need from creative tools. Here are 4 takeaways from 2026.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/",
+      "sourceTag": "Google AI Blog Official RSS"
+    },
+    {
+      "id": "live-5b19749b58d745",
+      "title": "Mistral TS SDK typescript - v4.2.0 - 2026-12-14 15:13:18",
+      "provider": "Mistral AI",
+      "providerId": "mistral",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Search",
+        "Multimodal",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Standard",
+      "summary": "Generated by Speakeasy CLI 2026-12-14 14:32:59 Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Stable type changes Changed type...",
+      "affectedModels": [
+        "Mistral Large 4",
+        "Mistral Small 4"
+      ],
+      "metricBadge": "typescript - v4.2.0 ",
+      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.2.0",
+      "sourceTag": "Mistral AI TypeScript SDK Releases"
+    },
+    {
+      "id": "live-12f7eef55e177e",
+      "title": "Mistral TS SDK typescript - v4.1.0 - 2026-12-01 21:53:33",
+      "provider": "Mistral AI",
+      "providerId": "mistral",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Search",
+        "Multimodal",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Standard",
+      "summary": "Generated by Speakeasy CLI 2026-12-01 21:21:46 Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Beta surface changes Changed typ...",
+      "affectedModels": [
+        "Mistral Large 4",
+        "Mistral Small 4"
+      ],
+      "metricBadge": "typescript - v4.1.0 ",
+      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.1.0",
+      "sourceTag": "Mistral AI TypeScript SDK Releases"
+    },
+    {
+      "id": "live-a9810a9e800db7",
+      "title": "Mistral TS SDK typescript - v4.0.0 - 2026-11-30 14:13:01",
+      "provider": "Mistral AI",
+      "providerId": "mistral",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Search",
+        "Multimodal",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Standard",
+      "summary": "Generated by Speakeasy CLI 2026-11-30 13:54:33 Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Stable compatibility changes Rem...",
+      "affectedModels": [
+        "Mistral Large 4",
+        "Mistral Small 4"
+      ],
+      "metricBadge": "typescript - v4.0.0 ",
+      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.0.0",
+      "sourceTag": "Mistral AI TypeScript SDK Releases"
+    },
+    {
+      "id": "live-1faedb63afecf8",
+      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Major",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
+      "id": "live-99efa0daa5ac0c",
+      "title": "Advancing frontier cyber defense with Gemini Titanium",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Major",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
+      "id": "live-750bdd263a2b6a",
+      "title": "Lyria 4: Evolving music generation into co-production",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Multimodal"
+      ],
+      "date": "2026-12-15",
+      "impact": "Standard",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
+      "id": "live-f03c6c15c9ad38",
+      "title": "How Gemini 4 is helping scientists accelerate their research",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Search",
+        "Pricing"
+      ],
+      "date": "2026-12-15",
+      "impact": "Major",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/how-gemini-4-is-helping-scientists-accelerate-their-research/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
+      "id": "live-42578477440029",
+      "title": "Gemini JS SDK v0.24.1",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Coding",
+        "Search",
+        "Agents"
+      ],
+      "date": "2025-04-29",
+      "impact": "Standard",
+      "summary": "What's Changed Revert \"Added Manual workflow to trigger publish ( #378 )\" by @IvanLH in #381 Fix incorrect command spelling in contribution documentation ( #411 ) by @code-soubhik in #412 fixed the import statement for the GoogleGenerati...",
+      "affectedModels": [
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Neon (Xhigh)"
+      ],
+      "metricBadge": "v0.24.1",
+      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.24.1",
+      "sourceTag": "Google Gemini JS SDK Releases"
+    },
+    {
+      "id": "live-6217d941882d2c",
+      "title": "Gemini JS SDK v0.24.0",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Coding",
+        "Agents"
+      ],
+      "date": "2025-03-07",
+      "impact": "Standard",
+      "summary": "What's Changed feat (file-manager) support upload with buffer by @hkt74 in #365 Adds types which will enforce format rules when using String Schemas by @IvanLH in #369 Version Packages by @IvanLH in #376 Added Manual workflow to trigger...",
+      "affectedModels": [
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Neon (Xhigh)"
+      ],
+      "metricBadge": "v0.24.0",
+      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.24.0",
+      "sourceTag": "Google Gemini JS SDK Releases"
+    },
+    {
+      "id": "live-7810c0fbac94e7",
+      "title": "Gemini JS SDK v0.23.0",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Coding",
+        "Search",
+        "Agents",
+        "Pricing"
+      ],
+      "date": "2025-03-03",
+      "impact": "Standard",
+      "summary": "What's Changed Improve compat across node versions by @rictic in #297 Fix the issues #310 and #309 by @abdelkd in #311 Swapped to NPM and ran npm audit fix to fix some dev dependencies which failed the audit. by @IvanLH in #340 fix typo...",
+      "affectedModels": [
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Neon (Xhigh)"
+      ],
+      "metricBadge": "v0.23.0",
+      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.23.0",
+      "sourceTag": "Google Gemini JS SDK Releases"
+    },
+    {
+      "id": "live-d3900fbea93c02",
+      "title": "Gemini JS SDK v0.22.0",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Search"
+      ],
+      "date": "2025-02-20",
+      "impact": "Standard",
+      "summary": "What's Changed Add samples for log prob and search grounding by @junyanxu in #273 Update FinishReason enum by @stephmilovic in #270 Fix samples and update yarn.lock by @dlarocque in #283 Fix the issue #124 by @junyanxu in #290 Fix the is...",
+      "affectedModels": [
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Neon (Xhigh)"
+      ],
+      "metricBadge": "v0.22.0",
+      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.22.0",
+      "sourceTag": "Google Gemini JS SDK Releases"
+    }
+  ],
+  "sourceStatuses": [
+    {
+      "id": "src-openrouter-models",
+      "name": "OpenRouter Live Models & Pricing API",
+      "provider": "Multi-Lab",
+      "type": "api",
+      "url": "https://openrouter.ai/api/v1/models",
+      "cadence": "Every 15 min",
+      "parserStrategy": "openrouter-json",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.373Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 32,
+      "httpStatus": 200,
+      "durationMs": 434,
+      "error": null
+    },
+    {
+      "id": "src-openai-rss",
+      "name": "OpenAI News Official RSS",
+      "provider": "OpenAI",
+      "type": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "cadence": "Every 15 min",
+      "parserStrategy": "rss-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.475Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 5,
+      "httpStatus": 200,
+      "durationMs": 527,
+      "error": null
+    },
+    {
+      "id": "src-claude-code-atom",
+      "name": "Anthropic Claude Code Releases",
+      "provider": "Anthropic",
+      "type": "rss",
+      "url": "https://github.com/anthropics/claude-code/releases.atom",
+      "cadence": "Every 15 min",
+      "parserStrategy": "atom-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.659Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 4,
+      "httpStatus": 200,
+      "durationMs": 707,
+      "error": null
+    },
+    {
+      "id": "src-google-ai-rss",
+      "name": "Google AI Blog Official RSS",
+      "provider": "Google",
+      "type": "rss",
+      "url": "https://blog.google/technology/ai/rss/",
+      "cadence": "Every 15 min",
+      "parserStrategy": "rss-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:36.820Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 5,
+      "httpStatus": 200,
+      "durationMs": 1865,
+      "error": null
+    },
+    {
+      "id": "src-deepmind-rss",
+      "name": "Google DeepMind Blog RSS",
+      "provider": "Google",
+      "type": "rss",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "cadence": "Every 15 min",
+      "parserStrategy": "rss-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.784Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 5,
+      "httpStatus": 200,
+      "durationMs": 828,
+      "error": null
+    },
+    {
+      "id": "src-huggingface-rss",
+      "name": "Hugging Face Open-Weights Blog",
+      "provider": "Multi-Lab",
+      "type": "rss",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "cadence": "Every 15 min",
+      "parserStrategy": "rss-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.617Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 5,
+      "httpStatus": 200,
+      "durationMs": 659,
+      "error": null
+    },
+    {
+      "id": "src-gemini-sdk-atom",
+      "name": "Google Gemini JS SDK Releases",
+      "provider": "Google",
+      "type": "rss",
+      "url": "https://github.com/google-gemini/generative-ai-js/releases.atom",
+      "cadence": "Every 30 min",
+      "parserStrategy": "atom-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.912Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 4,
+      "httpStatus": 200,
+      "durationMs": 953,
+      "error": null
+    },
+    {
+      "id": "src-mistral-sdk-atom",
+      "name": "Mistral AI TypeScript SDK Releases",
+      "provider": "Mistral AI",
+      "type": "rss",
+      "url": "https://github.com/mistralai/client-ts/releases.atom",
+      "cadence": "Every 30 min",
+      "parserStrategy": "atom-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.768Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 4,
+      "httpStatus": 200,
+      "durationMs": 808,
+      "error": null
+    },
+    {
+      "id": "src-ollama-atom",
+      "name": "Ollama Local Runtime Releases",
+      "provider": "Meta / Muse",
+      "type": "rss",
+      "url": "https://github.com/ollama/ollama/releases.atom",
+      "cadence": "Every 30 min",
+      "parserStrategy": "atom-xml",
+      "enabled": true,
+      "lastRun": "2026-12-25T11:44:35.662Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 4,
+      "httpStatus": 200,
+      "durationMs": 702,
+      "error": null
+    }
+  ],
+  "summary": {
+    "sourcesOk": 9,
+    "sourcesFailed": 0,
+    "openRouterCatalog": 489,
+    "patchedSeedModels": 22,
+    "discoveredNewModels": 10,
+    "liveUpdatesCount": 42
+  }
+}

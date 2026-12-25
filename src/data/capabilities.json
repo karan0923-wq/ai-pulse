@@ -1,0 +1,258 @@
+[
+  {
+    "id": "deep-research",
+    "title": "Deep Research",
+    "shortLabel": "Research",
+    "tagline": "Cited web synthesis, licensed data, and long-horizon reports",
+    "description": "Use models that combine parallel web search, verifiable citations, and strong multi-step reasoning to turn hundreds of sources into executive briefs, dashboards, or literature reviews.",
+    "icon": "search",
+    "accent": "#14b8a6",
+    "topPickId": "perplexity-sonar-deep-research",
+    "runnerUpId": "gpt-6-3-astra-max",
+    "bestValueId": "gemini-4-neon-xhigh",
+    "bestOpenId": "kimi-k3-1-pro",
+    "sampleTask": {
+      "label": "Multi-source market dossier (80K in / 12K out)",
+      "inputTokens": 80000,
+      "outputTokens": 12000
+    },
+    "tip": "Pair Perplexity Sonar Deep Research for live citation discovery with Claude Fable 5.2 or GPT-6.3 Astra when you need deeper causal synthesis or custom financial modeling.",
+    "scoresByModel": {
+      "perplexity-sonar-deep-research": 97,
+      "gpt-6-3-astra-max": 93,
+      "claude-fable-5-2-max": 92,
+      "gemini-4-carbon-high": 91,
+      "gemini-4-neon-xhigh": 88,
+      "perplexity-sonar-pro": 86,
+      "kimi-k3-1-pro": 82,
+      "grok-4-7": 80,
+      "deepseek-v4-pro": 77,
+      "claude-opus-5-5": 84,
+      "gpt-6-2-sol": 78
+    }
+  },
+  {
+    "id": "coding-agents",
+    "title": "Coding Agents",
+    "shortLabel": "Coding",
+    "tagline": "Autonomous multi-file refactoring, tests, terminal & PR reviews",
+    "description": "Evaluate sustained tool-calling accuracy, repo-wide architecture planning, diff precision, and terminal benchmark resolution rather than single-file autocomplete.",
+    "icon": "code",
+    "accent": "#f59e0b",
+    "topPickId": "claude-fable-5-2-max",
+    "runnerUpId": "gpt-6-3-astra-max",
+    "bestValueId": "deepseek-v4-1-flash-1214",
+    "bestOpenId": "glm-5-3",
+    "sampleTask": {
+      "label": "Full-repo feature PR loop (120K in / 18K out)",
+      "inputTokens": 120000,
+      "outputTokens": 18000
+    },
+    "tip": "Enable prompt caching on Claude Sonnet 5.5 ($0.10/MTok reads) or GPT-6.3 Astra ($0.40/MTok) for agent loops that repeatedly pass repo maps and test logs.",
+    "scoresByModel": {
+      "claude-fable-5-2-max": 98,
+      "gpt-6-3-astra-max": 96,
+      "claude-opus-5-5": 94,
+      "gemini-4-neon-xhigh": 91,
+      "claude-sonnet-5-5": 90,
+      "muse-wonder": 90,
+      "glm-5-3": 89,
+      "deepseek-v4-pro": 88,
+      "deepseek-v4-1-flash-1214": 86,
+      "gemini-4-carbon-high": 89,
+      "gpt-6-2-sol": 88
+    }
+  },
+  {
+    "id": "long-context",
+    "title": "Long Context",
+    "shortLabel": "Context",
+    "tagline": "Ingest entire codebases, contracts, transcripts & multi-hour videos",
+    "description": "Models delivering 1M–2M native token windows with strong needle-in-a-haystack recall, low cache-read costs, and minimal pricing cliffs.",
+    "icon": "layers",
+    "accent": "#3b82f6",
+    "topPickId": "gemini-4-carbon-high",
+    "runnerUpId": "grok-4-1-fast",
+    "bestValueId": "mistral-large-4",
+    "bestOpenId": "kimi-k3-1-pro",
+    "sampleTask": {
+      "label": "Quarterly audit of 500K tokens (500K in / 8K out)",
+      "inputTokens": 500000,
+      "outputTokens": 8000
+    },
+    "tip": "Watch the 272K pricing cliff on GPT-6.3 Astra ($16/$60 per 1M beyond 272K). For 500K+ repeated reads, Gemini 4 Neon/Carbon or Grok 4.1 Fast (2M) slash costs.",
+    "scoresByModel": {
+      "gemini-4-carbon-high": 96,
+      "grok-4-1-fast": 94,
+      "gemini-4-neon-xhigh": 94,
+      "kimi-k3-1-pro": 91,
+      "gpt-6-3-astra-max": 90,
+      "claude-fable-5-2-max": 90,
+      "claude-sonnet-5-5": 89,
+      "deepseek-v4-pro": 87,
+      "mistral-large-4": 85,
+      "gemini-3-8-flash": 88,
+      "gpt-6-2-sol": 88
+    }
+  },
+  {
+    "id": "image-video",
+    "title": "Image & Video",
+    "shortLabel": "Multimodal",
+    "tagline": "Native video_read, UI design understanding, diagrams & charts",
+    "description": "Choose native multimodal backbones that interpret high-resolution screenshots, design mockups, audio streams, and long video clips without brittle caption pipelines.",
+    "icon": "image",
+    "accent": "#8b5cf6",
+    "topPickId": "gemini-4-carbon-high",
+    "runnerUpId": "gpt-6-3-astra-max",
+    "bestValueId": "gemini-3-8-flash",
+    "bestOpenId": "llama-4-maverick",
+    "sampleTask": {
+      "label": "30-min video & slide breakdown (150K in / 6K out)",
+      "inputTokens": 150000,
+      "outputTokens": 6000
+    },
+    "tip": "Gemini 4 Carbon leads on native multi-modal media ingestion, while GPT-6.3 Astra shines when chaining video_read insights straight into code or browser actions.",
+    "scoresByModel": {
+      "gemini-4-carbon-high": 97,
+      "gpt-6-3-astra-max": 95,
+      "gemini-4-neon-xhigh": 93,
+      "gemini-4-argon": 91,
+      "claude-fable-5-2-max": 86,
+      "muse-wonder": 89,
+      "muse-spark-1-3": 85,
+      "gpt-live-1-2": 88,
+      "gemini-3-8-flash": 87,
+      "llama-4-maverick": 79,
+      "grok-4-7": 81
+    }
+  },
+  {
+    "id": "voice-realtime",
+    "title": "Voice & Realtime",
+    "shortLabel": "Voice",
+    "tagline": "Sub-300ms full-duplex voice, interruptions & live screen share",
+    "description": "Low-latency interactive models tuned for natural turn-taking, live coaching, voice agents, and screen-aware troubleshooting.",
+    "icon": "mic",
+    "accent": "#06b6d4",
+    "topPickId": "gpt-live-1-2",
+    "runnerUpId": "gemini-4-hydrogen",
+    "bestValueId": "gemini-3-8-flash",
+    "bestOpenId": "qwen4-35b-a3b",
+    "sampleTask": {
+      "label": "15-min live support session (30K in / 8K out)",
+      "inputTokens": 30000,
+      "outputTokens": 8000
+    },
+    "tip": "Keep TTFT below 400ms for voice UX. Route complex lookups to a background worker model (like GPT-6.2 Sol or Haiku 5.5) while GPT-Live-1.2 stays responsive.",
+    "scoresByModel": {
+      "gpt-live-1-2": 98,
+      "gemini-4-hydrogen": 88,
+      "gemini-3-8-flash": 85,
+      "gemini-4-carbon-high": 82,
+      "claude-haiku-5-5": 76,
+      "muse-ember-1-1": 74,
+      "qwen4-35b-a3b": 68,
+      "gpt-6-3-astra-max": 78,
+      "grok-4-1-fast": 72,
+      "mistral-small-4": 64,
+      "gemma-4-e4b": 62
+    }
+  },
+  {
+    "id": "low-cost",
+    "title": "Low Cost / High Volume",
+    "shortLabel": "Low Cost",
+    "tagline": "Maximum intelligence per dollar for classification, RAG & fan-out",
+    "description": "Ultra-fast, sub-$0.50 input models capable of processing millions of events, extractions, support tickets, and agent sub-tasks per day.",
+    "icon": "coins",
+    "accent": "#10b981",
+    "topPickId": "muse-ember-1-1",
+    "runnerUpId": "claude-haiku-5-5",
+    "bestValueId": "deepseek-v4-1-flash-1214",
+    "bestOpenId": "qwen4-35b-a3b",
+    "sampleTask": {
+      "label": "1,000 support ticket triages (400K in / 60K out)",
+      "inputTokens": 400000,
+      "outputTokens": 60000
+    },
+    "tip": "Use a cascade router: send 85% of traffic to Muse Ember 1.1 or Claude Haiku 5.5 (<100K), escalating only low-confidence outputs to Neon/Sol/Fable.",
+    "scoresByModel": {
+      "muse-ember-1-1": 97,
+      "claude-haiku-5-5": 95,
+      "grok-4-1-fast": 92,
+      "deepseek-v4-1-flash-1214": 91,
+      "qwen4-35b-a3b": 90,
+      "mistral-small-4": 89,
+      "gemini-3-8-flash": 86,
+      "mistral-large-4": 82,
+      "llama-4-maverick": 88,
+      "gemma-4-e4b": 94,
+      "deepseek-v4-pro": 78
+    }
+  },
+  {
+    "id": "local-open",
+    "title": "Local / Open-Weights",
+    "shortLabel": "Open Weights",
+    "tagline": "Self-hostable, MIT/Apache 2.0, on-device privacy & sovereignty",
+    "description": "Open checkpoints spanning edge laptops (Gemma 4 E4B) and single-GPU workstations (Qwen4-35B-A3B, Mistral Small 4) up to datacenter giants (DeepSeek-V4 Pro, Kimi K3.1 Pro).",
+    "icon": "cpu",
+    "accent": "#6366f1",
+    "topPickId": "deepseek-v4-pro",
+    "runnerUpId": "kimi-k3-1-pro",
+    "bestValueId": "qwen4-35b-a3b",
+    "bestOpenId": "gemma-4-e4b",
+    "sampleTask": {
+      "label": "Air-gapped internal doc Q&A (200K in / 15K out)",
+      "inputTokens": 200000,
+      "outputTokens": 15000
+    },
+    "tip": "Check license terms carefully before shipping SaaS: MIT (DeepSeek V4) and Apache 2.0 (Mistral Small 4) carry the lightest legal overhead.",
+    "scoresByModel": {
+      "deepseek-v4-pro": 96,
+      "kimi-k3-1-pro": 93,
+      "glm-5-3": 90,
+      "deepseek-v4-1-flash-1214": 92,
+      "qwen4-35b-a3b": 89,
+      "mistral-small-4": 86,
+      "llama-4-maverick": 84,
+      "gemma-4-e4b": 83,
+      "gemini-4-neon-xhigh": 12,
+      "gpt-6-3-astra-max": 10,
+      "claude-fable-5-2-max": 10
+    }
+  },
+  {
+    "id": "reasoning-science",
+    "title": "Reasoning & Science",
+    "shortLabel": "Reasoning",
+    "tagline": "PhD-level math, proofs, HLE benchmarks & strategic planning",
+    "description": "Peak test-time compute models designed for ambiguous, high-stakes analytical tasks where correctness outweighs speed or token price.",
+    "icon": "brain",
+    "accent": "#ec4899",
+    "topPickId": "claude-fable-5-2-max",
+    "runnerUpId": "gpt-6-3-astra-max",
+    "bestValueId": "gemini-4-neon-xhigh",
+    "bestOpenId": "deepseek-v4-pro",
+    "sampleTask": {
+      "label": "Deep technical proof & critique (40K in / 15K out)",
+      "inputTokens": 40000,
+      "outputTokens": 15000
+    },
+    "tip": "Run Model Council style cross-checks: draft with Claude Fable 5.2 and adversarially critique with GPT-6.3 Astra or Gemini 4 Carbon for high-stakes decisions.",
+    "scoresByModel": {
+      "claude-fable-5-2-max": 99,
+      "gpt-6-3-astra-max": 97,
+      "gemini-4-neon-xhigh": 94,
+      "gemini-4-carbon-high": 92,
+      "claude-opus-5-5": 89,
+      "kimi-k3-1-pro": 86,
+      "deepseek-v4-pro": 85,
+      "muse-wonder": 84,
+      "gemini-4-argon": 86,
+      "gpt-6-2-sol": 83,
+      "glm-5-3": 81
+    }
+  }
+]

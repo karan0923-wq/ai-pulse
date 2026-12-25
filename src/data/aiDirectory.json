@@ -1,0 +1,3593 @@
+[
+  {
+    "id": "dir-chatgpt",
+    "name": "ChatGPT",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Coding",
+      "Image & Video",
+      "Audio",
+      "Research"
+    ],
+    "releaseDate": "2026-12-11",
+    "isNew": true,
+    "description": "All-in-one AI assistant for chat, GPT-6.3 reasoning, web search, voice calls, image creation, coding, and file analysis.",
+    "tags": [
+      "chatbot",
+      "writing",
+      "coding",
+      "image",
+      "voice",
+      "web search",
+      "pdf",
+      "math",
+      "research",
+      "summarization",
+      "email",
+      "seo",
+      "agent"
+    ],
+    "officialUrl": "https://chatgpt.com/"
+  },
+  {
+    "id": "dir-chatgpt-pro",
+    "name": "ChatGPT Pro & Plus",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Writing & Chat",
+      "Coding",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-12-11",
+    "isNew": true,
+    "description": "Unlimited flagship GPT-6.3 Astra Max reasoning, Deep Research reports, Sora access, and 24-hour Persistent Mode tasks.",
+    "tags": [
+      "paid",
+      "reasoning",
+      "deep research",
+      "math",
+      "science",
+      "coding",
+      "agents",
+      "video",
+      "enterprise",
+      "analysis"
+    ],
+    "officialUrl": "https://chatgpt.com/pricing"
+  },
+  {
+    "id": "dir-claude",
+    "name": "Claude",
+    "provider": "Anthropic",
+    "providerId": "anthropic",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Coding",
+      "Research"
+    ],
+    "releaseDate": "2026-11-09",
+    "isNew": true,
+    "description": "Top-ranked AI for deep reasoning, long-form writing, interactive UI Artifacts, PDF analysis, and software engineering.",
+    "tags": [
+      "chatbot",
+      "writing",
+      "coding",
+      "artifacts",
+      "pdf",
+      "reasoning",
+      "website",
+      "ui",
+      "research",
+      "blog",
+      "email",
+      "analysis"
+    ],
+    "officialUrl": "https://claude.ai/"
+  },
+  {
+    "id": "dir-google-gemini",
+    "name": "Google Gemini",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Image & Video",
+      "Research",
+      "Productivity"
+    ],
+    "releaseDate": "2026-11-18",
+    "isNew": true,
+    "description": "Google's native multimodal AI assistant integrated with Search, Workspace Docs, Gmail, YouTube video analysis, and 1M context.",
+    "tags": [
+      "chatbot",
+      "multimodal",
+      "video",
+      "image",
+      "writing",
+      "research",
+      "gmail",
+      "docs",
+      "youtube",
+      "translation",
+      "voice",
+      "coding"
+    ],
+    "officialUrl": "https://gemini.google.com/"
+  },
+  {
+    "id": "dir-google-ai-studio",
+    "name": "Google AI Studio",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "freemium",
+    "pricingLabel": "Free Tier",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Writing & Chat",
+      "Image & Video",
+      "Audio"
+    ],
+    "releaseDate": "2026-11-12",
+    "isNew": true,
+    "description": "Direct developer playground and generous free API tier for Gemini 4 Hydrogen, video understanding, audio, and 1M context.",
+    "tags": [
+      "api",
+      "developer",
+      "coding",
+      "free api",
+      "video",
+      "audio",
+      "1m context",
+      "multimodal",
+      "playground",
+      "json"
+    ],
+    "officialUrl": "https://aistudio.google.com/"
+  },
+  {
+    "id": "dir-perplexity",
+    "name": "Perplexity AI",
+    "provider": "Perplexity",
+    "providerId": "perplexity",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Writing & Chat",
+      "Productivity"
+    ],
+    "releaseDate": "2026-11-02",
+    "isNew": true,
+    "description": "Real-time AI answer engine with inline citations, Deep Research reports, Comet browser context, and licensed market data.",
+    "tags": [
+      "research",
+      "web search",
+      "citations",
+      "news",
+      "deep research",
+      "academic",
+      "seo",
+      "fact check",
+      "market research",
+      "chatbot"
+    ],
+    "officialUrl": "https://www.perplexity.ai/"
+  },
+  {
+    "id": "dir-deepseek-chat",
+    "name": "DeepSeek Chat & V4.1-Flash",
+    "provider": "DeepSeek",
+    "providerId": "deepseek",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding",
+      "Writing & Chat",
+      "Research"
+    ],
+    "releaseDate": "2026-12-14",
+    "isNew": true,
+    "description": "Frontier-grade reasoning, math proofs, and coding chat backed by permissive MIT open-weight checkpoints.",
+    "tags": [
+      "open source",
+      "mit",
+      "coding",
+      "math",
+      "reasoning",
+      "chatbot",
+      "science",
+      "tool calling",
+      "free",
+      "self-host"
+    ],
+    "officialUrl": "https://chat.deepseek.com/"
+  },
+  {
+    "id": "dir-qwen-chat",
+    "name": "Qwen Chat & Qwen4",
+    "provider": "Alibaba Qwen",
+    "providerId": "qwen",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-11-26",
+    "isNew": true,
+    "description": "Multilingual AI assistant and low-VRAM MoE open-weight models excelling at coding, JSON extraction, and global languages.",
+    "tags": [
+      "open source",
+      "multilingual",
+      "translation",
+      "coding",
+      "chatbot",
+      "json",
+      "local",
+      "math",
+      "reasoning"
+    ],
+    "officialUrl": "https://chat.qwen.ai/"
+  },
+  {
+    "id": "dir-grok",
+    "name": "Grok",
+    "provider": "xAI",
+    "providerId": "xai",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Research",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-30",
+    "isNew": false,
+    "description": "xAI conversational assistant featuring live web/social trends, 2M context fast API variants, reasoning, and image creation.",
+    "tags": [
+      "chatbot",
+      "social media",
+      "news",
+      "web search",
+      "research",
+      "image",
+      "coding",
+      "trends",
+      "reasoning"
+    ],
+    "officialUrl": "https://grok.com/"
+  },
+  {
+    "id": "dir-kimi",
+    "name": "Kimi AI",
+    "provider": "Moonshot AI",
+    "providerId": "moonshot",
+    "pricingType": "freemium",
+    "pricingLabel": "Free Tier",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Writing & Chat",
+      "Open Source"
+    ],
+    "releaseDate": "2026-11-04",
+    "isNew": true,
+    "description": "Long-context research and reading assistant powered by Kimi K3.1 Pro, capable of analyzing massive PDFs and codebases.",
+    "tags": [
+      "pdf",
+      "long context",
+      "research",
+      "chatbot",
+      "summarization",
+      "books",
+      "study",
+      "documents",
+      "coding"
+    ],
+    "officialUrl": "https://www.kimi.ai/"
+  },
+  {
+    "id": "dir-zhipu-glm",
+    "name": "Z.ai (GLM-5.3)",
+    "provider": "Zhipu AI",
+    "providerId": "zhipu",
+    "pricingType": "freemium",
+    "pricingLabel": "Free Tier",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Writing & Chat",
+      "Open Source"
+    ],
+    "releaseDate": "2026-11-22",
+    "isNew": true,
+    "description": "Agentic coding and conversational AI suite powered by open-weight GLM-5.3 for multi-step debugging and research.",
+    "tags": [
+      "coding",
+      "agents",
+      "chatbot",
+      "open source",
+      "debugging",
+      "reasoning",
+      "multilingual"
+    ],
+    "officialUrl": "https://z.ai/"
+  },
+  {
+    "id": "dir-microsoft-copilot",
+    "name": "Microsoft Copilot",
+    "provider": "Microsoft",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Writing & Chat",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-10",
+    "isNew": false,
+    "description": "AI companion embedded across Windows, Edge, Word, Excel, PowerPoint, and Outlook with web search and image generation.",
+    "tags": [
+      "productivity",
+      "excel",
+      "word",
+      "powerpoint",
+      "presentation",
+      "email",
+      "office",
+      "chatbot",
+      "web search",
+      "image"
+    ],
+    "officialUrl": "https://copilot.microsoft.com/",
+    "providerId": "microsoft"
+  },
+  {
+    "id": "dir-meta-ai",
+    "name": "Meta AI & Muse",
+    "provider": "Meta / Muse",
+    "providerId": "meta",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-28",
+    "isNew": false,
+    "description": "Personal AI assistant and cloud VM agent across WhatsApp, Instagram, and web featuring fast chat and creative design.",
+    "tags": [
+      "chatbot",
+      "whatsapp",
+      "instagram",
+      "social media",
+      "image",
+      "agent",
+      "frontend",
+      "design",
+      "writing"
+    ],
+    "officialUrl": "https://www.meta.ai/"
+  },
+  {
+    "id": "dir-mistral-le-chat",
+    "name": "Mistral Le Chat",
+    "provider": "Mistral AI",
+    "providerId": "mistral",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Coding",
+      "Open Source"
+    ],
+    "releaseDate": "2026-10-20",
+    "isNew": false,
+    "description": "Fast European AI chat with web search, document OCR, code interpreter, and Apache 2.0 Small 4 open checkpoints.",
+    "tags": [
+      "chatbot",
+      "privacy",
+      "gdpr",
+      "ocr",
+      "pdf",
+      "coding",
+      "fast",
+      "multilingual",
+      "translation"
+    ],
+    "officialUrl": "https://chat.mistral.ai/"
+  },
+  {
+    "id": "dir-notebooklm",
+    "name": "NotebookLM",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Audio",
+      "Writing & Chat",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-15",
+    "isNew": false,
+    "description": "Source-grounded notebook turning PDFs, docs, and YouTube links into cited Q&A, study guides, and podcast Audio Overviews.",
+    "tags": [
+      "pdf",
+      "research",
+      "study",
+      "podcast",
+      "audio",
+      "notes",
+      "youtube",
+      "summarization",
+      "citations",
+      "students"
+    ],
+    "officialUrl": "https://notebooklm.google.com/"
+  },
+  {
+    "id": "dir-elicit",
+    "name": "Elicit",
+    "provider": "Elicit",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-04",
+    "isNew": false,
+    "description": "AI research assistant that searches academic papers, extracts key findings into tables, and synthesizes literature reviews.",
+    "tags": [
+      "research",
+      "academic",
+      "papers",
+      "literature review",
+      "science",
+      "pdf",
+      "citations",
+      "thesis",
+      "study"
+    ],
+    "officialUrl": "https://elicit.com/"
+  },
+  {
+    "id": "dir-consensus",
+    "name": "Consensus",
+    "provider": "Consensus",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research"
+    ],
+    "releaseDate": "2026-08-28",
+    "isNew": false,
+    "description": "Scientific search engine that answers questions directly from peer-reviewed studies with Consensus Meter evidence summaries.",
+    "tags": [
+      "research",
+      "science",
+      "papers",
+      "academic",
+      "medical",
+      "citations",
+      "fact check",
+      "study"
+    ],
+    "officialUrl": "https://consensus.app/"
+  },
+  {
+    "id": "dir-wolfram",
+    "name": "Wolfram Alpha",
+    "provider": "Wolfram",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Productivity"
+    ],
+    "releaseDate": "2026-07-10",
+    "isNew": false,
+    "description": "Symbolic computational intelligence engine for exact math proofs, calculus, physics, chemistry, statistics, and step-by-step solutions.",
+    "tags": [
+      "math",
+      "calculus",
+      "physics",
+      "chemistry",
+      "science",
+      "homework",
+      "equations",
+      "statistics",
+      "graph",
+      "study"
+    ],
+    "officialUrl": "https://www.wolframalpha.com/"
+  },
+  {
+    "id": "dir-poe",
+    "name": "Poe",
+    "provider": "Quora",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Image & Video",
+      "Coding"
+    ],
+    "releaseDate": "2026-09-12",
+    "isNew": false,
+    "description": "Unified multi-model hub to chat with GPT, Claude, Gemini, DeepSeek, image generators, and custom bots in one place.",
+    "tags": [
+      "chatbot",
+      "multi-model",
+      "bots",
+      "writing",
+      "coding",
+      "image",
+      "video",
+      "compare"
+    ],
+    "officialUrl": "https://poe.com/"
+  },
+  {
+    "id": "dir-jasper",
+    "name": "Jasper AI",
+    "provider": "Jasper",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "7-Day Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Productivity"
+    ],
+    "releaseDate": "2026-08-18",
+    "isNew": false,
+    "description": "Enterprise marketing AI platform for brand-voice copywriting, ad campaigns, SEO blog posts, and creative assets.",
+    "tags": [
+      "marketing",
+      "seo",
+      "copywriting",
+      "blog",
+      "ads",
+      "brand voice",
+      "writing",
+      "social media",
+      "paid",
+      "enterprise"
+    ],
+    "officialUrl": "https://www.jasper.ai/"
+  },
+  {
+    "id": "dir-grammarly",
+    "name": "Grammarly AI",
+    "provider": "Grammarly",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-19",
+    "isNew": false,
+    "description": "Real-time AI writing assistant for grammar, clarity, tone rewriting, email replies, and plagiarism checks across apps.",
+    "tags": [
+      "writing",
+      "grammar",
+      "email",
+      "proofreading",
+      "editing",
+      "resume",
+      "blog",
+      "paraphrase",
+      "tone",
+      "students"
+    ],
+    "officialUrl": "https://www.grammarly.com/"
+  },
+  {
+    "id": "dir-you-com",
+    "name": "You.com",
+    "provider": "You.com",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-09-01",
+    "isNew": false,
+    "description": "AI search and productivity platform offering multi-model routing, custom research agents, and real-time citations.",
+    "tags": [
+      "research",
+      "web search",
+      "agents",
+      "citations",
+      "chatbot",
+      "seo",
+      "writing",
+      "enterprise"
+    ],
+    "officialUrl": "https://you.com/"
+  },
+  {
+    "id": "dir-google-antigravity",
+    "name": "Google Antigravity",
+    "provider": "Google",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-12-18",
+    "isNew": true,
+    "description": "Agentic AI coding IDE and development platform by Google for building, editing, and deploying full-stack web apps autonomously.",
+    "tags": [
+      "google",
+      "antigravity",
+      "ide",
+      "coding",
+      "agent",
+      "web dev",
+      "builder",
+      "ai coding",
+      "agentic ide"
+    ],
+    "officialUrl": "https://antigravity.google/"
+  },
+  {
+    "id": "dir-cursor",
+    "name": "Cursor",
+    "provider": "Anysphere",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-11-15",
+    "isNew": true,
+    "description": "AI-first code editor with codebase indexing, multi-file agent edits, tab autocomplete, and background PR tasks.",
+    "tags": [
+      "coding",
+      "ide",
+      "editor",
+      "website",
+      "app builder",
+      "agent",
+      "refactoring",
+      "autocomplete",
+      "programming",
+      "python",
+      "typescript"
+    ],
+    "officialUrl": "https://www.cursor.com/"
+  },
+  {
+    "id": "dir-github-copilot",
+    "name": "GitHub Copilot",
+    "provider": "GitHub / Microsoft",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-25",
+    "isNew": false,
+    "description": "AI pair programmer inside VS Code, JetBrains, and GitHub PRs with multi-model agent mode and automated code reviews.",
+    "tags": [
+      "coding",
+      "vscode",
+      "github",
+      "autocomplete",
+      "pr review",
+      "agent",
+      "programming",
+      "debugging",
+      "copilot"
+    ],
+    "officialUrl": "https://github.com/features/copilot"
+  },
+  {
+    "id": "dir-windsurf",
+    "name": "Windsurf",
+    "provider": "Codeium / Windsurf",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding"
+    ],
+    "releaseDate": "2026-10-18",
+    "isNew": false,
+    "description": "Agentic AI IDE with Cascade deep repo awareness, live terminal execution, previews, and rapid multi-file editing.",
+    "tags": [
+      "coding",
+      "ide",
+      "editor",
+      "agent",
+      "website",
+      "autocomplete",
+      "refactoring",
+      "debugging",
+      "app builder"
+    ],
+    "officialUrl": "https://windsurf.com/"
+  },
+  {
+    "id": "dir-claude-code",
+    "name": "Claude Code",
+    "provider": "Anthropic",
+    "providerId": "anthropic",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-12-18",
+    "isNew": true,
+    "description": "Terminal coding agent with MCP skills, automated /ship PR reviews, multi-file edits, testing, and git workflows.",
+    "tags": [
+      "coding",
+      "cli",
+      "terminal",
+      "agent",
+      "mcp",
+      "git",
+      "pr review",
+      "refactoring",
+      "paid",
+      "software engineering"
+    ],
+    "officialUrl": "https://docs.anthropic.com/en/docs/claude-code"
+  },
+  {
+    "id": "dir-openai-codex",
+    "name": "OpenAI Codex",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Coding",
+    "categories": [
+      "Coding"
+    ],
+    "releaseDate": "2026-11-20",
+    "isNew": true,
+    "description": "Autonomous software engineering agent running parallel sandboxed tasks to write features, fix bugs, and open PRs.",
+    "tags": [
+      "coding",
+      "agent",
+      "sandbox",
+      "pr review",
+      "bugs",
+      "software engineering",
+      "automation",
+      "terminal",
+      "paid"
+    ],
+    "officialUrl": "https://openai.com/codex/"
+  },
+  {
+    "id": "dir-v0",
+    "name": "v0 by Vercel",
+    "provider": "Vercel",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-12",
+    "isNew": false,
+    "description": "Generate responsive React, Tailwind, and Next.js websites, dashboards, and UI components straight from text or screenshots.",
+    "tags": [
+      "website",
+      "ui",
+      "frontend",
+      "react",
+      "tailwind",
+      "nextjs",
+      "dashboard",
+      "app builder",
+      "coding",
+      "landing page",
+      "design"
+    ],
+    "officialUrl": "https://v0.dev/"
+  },
+  {
+    "id": "dir-bolt-new",
+    "name": "Bolt.new",
+    "provider": "StackBlitz",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-22",
+    "isNew": false,
+    "description": "Prompt, edit, run, and deploy full-stack web apps and mobile prototypes directly in the browser with zero local setup.",
+    "tags": [
+      "website",
+      "app builder",
+      "full stack",
+      "no-code",
+      "coding",
+      "deploy",
+      "landing page",
+      "startup",
+      "prototype"
+    ],
+    "officialUrl": "https://bolt.new/"
+  },
+  {
+    "id": "dir-lovable",
+    "name": "Lovable",
+    "provider": "Lovable",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-11-01",
+    "isNew": false,
+    "description": "Turn plain-English prompts into polished full-stack SaaS web apps with built-in Supabase auth, database, and one-click deploy.",
+    "tags": [
+      "website",
+      "app builder",
+      "saas",
+      "no-code",
+      "supabase",
+      "frontend",
+      "dashboard",
+      "coding",
+      "landing page"
+    ],
+    "officialUrl": "https://lovable.dev/"
+  },
+  {
+    "id": "dir-replit",
+    "name": "Replit Agent",
+    "provider": "Replit",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Limited Free Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-08",
+    "isNew": false,
+    "description": "Cloud IDE and autonomous app builder that designs, codes, configures databases, and deploys websites from a prompt.",
+    "tags": [
+      "website",
+      "app builder",
+      "cloud ide",
+      "coding",
+      "deploy",
+      "python",
+      "javascript",
+      "no-code",
+      "hosting"
+    ],
+    "officialUrl": "https://replit.com/"
+  },
+  {
+    "id": "dir-cline",
+    "name": "Cline",
+    "provider": "Cline",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding"
+    ],
+    "releaseDate": "2026-11-08",
+    "isNew": true,
+    "description": "Open-source VS Code coding agent supporting BYO API keys, MCP tools, browser testing, and step-by-step approval.",
+    "tags": [
+      "open source",
+      "vscode",
+      "coding",
+      "agent",
+      "mcp",
+      "local",
+      "byok",
+      "debugging",
+      "refactoring"
+    ],
+    "officialUrl": "https://github.com/cline/cline"
+  },
+  {
+    "id": "dir-aider",
+    "name": "Aider",
+    "provider": "Aider",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding"
+    ],
+    "releaseDate": "2026-10-03",
+    "isNew": false,
+    "description": "Open-source terminal AI pair programmer with git-aware diffs working smoothly with local Ollama and frontier APIs.",
+    "tags": [
+      "open source",
+      "cli",
+      "terminal",
+      "coding",
+      "git",
+      "ollama",
+      "python",
+      "refactoring",
+      "free"
+    ],
+    "officialUrl": "https://aider.chat/"
+  },
+  {
+    "id": "dir-continue",
+    "name": "Continue",
+    "provider": "Continue",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding"
+    ],
+    "releaseDate": "2026-09-22",
+    "isNew": false,
+    "description": "Customizable open-source AI autocomplete and chat extension for VS Code and JetBrains with local model support.",
+    "tags": [
+      "open source",
+      "vscode",
+      "jetbrains",
+      "autocomplete",
+      "coding",
+      "local",
+      "ollama",
+      "ide"
+    ],
+    "officialUrl": "https://www.continue.dev/"
+  },
+  {
+    "id": "dir-devin",
+    "name": "Devin",
+    "provider": "Cognition",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-14",
+    "isNew": false,
+    "description": "Autonomous AI software engineer with its own shell, editor, and browser for end-to-end tickets, migrations, and PRs.",
+    "tags": [
+      "coding",
+      "autonomous agent",
+      "software engineer",
+      "migrations",
+      "tickets",
+      "slack",
+      "paid",
+      "enterprise"
+    ],
+    "officialUrl": "https://devin.ai/"
+  },
+  {
+    "id": "dir-tabnine",
+    "name": "Tabnine",
+    "provider": "Tabnine",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Coding",
+    "categories": [
+      "Coding"
+    ],
+    "releaseDate": "2026-08-30",
+    "isNew": false,
+    "description": "Privacy-focused enterprise AI code assistant with zero data retention, on-prem deployment, and team repo context.",
+    "tags": [
+      "coding",
+      "enterprise",
+      "privacy",
+      "on-prem",
+      "autocomplete",
+      "ide",
+      "paid",
+      "security"
+    ],
+    "officialUrl": "https://www.tabnine.com/"
+  },
+  {
+    "id": "dir-firebase-studio",
+    "name": "Firebase Studio",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "freemium",
+    "pricingLabel": "Free Tier",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-29",
+    "isNew": false,
+    "description": "Browser-based agentic workspace by Google to prototype, build, test, and deploy full-stack apps with Gemini.",
+    "tags": [
+      "website",
+      "app builder",
+      "cloud ide",
+      "firebase",
+      "coding",
+      "deploy",
+      "gemini",
+      "full stack"
+    ],
+    "officialUrl": "https://firebase.studio/"
+  },
+  {
+    "id": "dir-sourcegraph-cody",
+    "name": "Sourcegraph Cody",
+    "provider": "Sourcegraph",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Coding",
+    "categories": [
+      "Coding"
+    ],
+    "releaseDate": "2026-09-08",
+    "isNew": false,
+    "description": "Enterprise AI coding assistant backed by massive multi-repo code search and cross-repository context graphs.",
+    "tags": [
+      "coding",
+      "enterprise",
+      "code search",
+      "ide",
+      "vscode",
+      "large repo",
+      "refactoring"
+    ],
+    "officialUrl": "https://sourcegraph.com/cody"
+  },
+  {
+    "id": "dir-midjourney",
+    "name": "Midjourney",
+    "provider": "Midjourney",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-05",
+    "isNew": false,
+    "description": "Industry-leading artistic image and short video generator praised for photorealism, typography, style consistency, and lighting.",
+    "tags": [
+      "image",
+      "art",
+      "logo",
+      "design",
+      "photorealistic",
+      "illustration",
+      "concept art",
+      "poster",
+      "video",
+      "paid"
+    ],
+    "officialUrl": "https://www.midjourney.com/",
+    "providerId": "midjourney"
+  },
+  {
+    "id": "dir-flux",
+    "name": "FLUX (Black Forest Labs)",
+    "provider": "Black Forest Labs",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Open Source"
+    ],
+    "releaseDate": "2026-10-16",
+    "isNew": false,
+    "description": "Flagship open-weight and API image generation family delivering crisp text rendering, photorealism, and fast editing.",
+    "tags": [
+      "image",
+      "open source",
+      "photorealistic",
+      "art",
+      "design",
+      "comfyui",
+      "local",
+      "text rendering",
+      "photo editing"
+    ],
+    "officialUrl": "https://blackforestlabs.ai/",
+    "providerId": "bfl"
+  },
+  {
+    "id": "dir-ideogram",
+    "name": "Ideogram",
+    "provider": "Ideogram",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-27",
+    "isNew": false,
+    "description": "AI image generator specializing in sharp typography, posters, logos, t-shirt graphics, thumbnails, and brand visuals.",
+    "tags": [
+      "logo",
+      "poster",
+      "typography",
+      "thumbnail",
+      "image",
+      "design",
+      "branding",
+      "graphics",
+      "t-shirt",
+      "marketing"
+    ],
+    "officialUrl": "https://ideogram.ai/"
+  },
+  {
+    "id": "dir-recraft",
+    "name": "Recraft",
+    "provider": "Recraft",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-11",
+    "isNew": false,
+    "description": "Professional design AI generating editable SVG vectors, brand icons, logos, mockups, and cohesive illustration sets.",
+    "tags": [
+      "logo",
+      "svg",
+      "vector",
+      "icons",
+      "branding",
+      "design",
+      "mockup",
+      "illustration",
+      "image",
+      "graphic design"
+    ],
+    "officialUrl": "https://www.recraft.ai/"
+  },
+  {
+    "id": "dir-leonardo",
+    "name": "Leonardo.Ai",
+    "provider": "Leonardo.Ai",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-05",
+    "isNew": false,
+    "description": "Creative image and motion video studio with daily free tokens, game assets, upscaling, and custom style models.",
+    "tags": [
+      "image",
+      "video",
+      "game assets",
+      "art",
+      "thumbnail",
+      "logo",
+      "upscale",
+      "design",
+      "motion"
+    ],
+    "officialUrl": "https://leonardo.ai/"
+  },
+  {
+    "id": "dir-canva-magic",
+    "name": "Canva Magic Studio",
+    "provider": "Canva",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-30",
+    "isNew": false,
+    "description": "Beginner-friendly graphic design suite with AI image generation, Magic Eraser, presentations, posters, and social reels.",
+    "tags": [
+      "design",
+      "logo",
+      "poster",
+      "presentation",
+      "thumbnail",
+      "social media",
+      "reels",
+      "resume",
+      "image",
+      "editing",
+      "slides"
+    ],
+    "officialUrl": "https://www.canva.com/magic/"
+  },
+  {
+    "id": "dir-adobe-firefly",
+    "name": "Adobe Firefly",
+    "provider": "Adobe",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-01",
+    "isNew": false,
+    "description": "Commercially safe generative AI for Photoshop-grade image editing, generative fill, vector graphics, and short video clips.",
+    "tags": [
+      "image",
+      "photo editing",
+      "video",
+      "generative fill",
+      "design",
+      "logo",
+      "commercial safe",
+      "photoshop",
+      "vector"
+    ],
+    "officialUrl": "https://www.adobe.com/products/firefly.html"
+  },
+  {
+    "id": "dir-google-whisk",
+    "name": "Google Whisk & Imagen",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-14",
+    "isNew": false,
+    "description": "Remix subjects, scenes, and art styles visually with Google Labs Whisk powered by Gemini and Imagen models.",
+    "tags": [
+      "image",
+      "remix",
+      "style",
+      "art",
+      "design",
+      "concept art",
+      "free",
+      "poster",
+      "illustration"
+    ],
+    "officialUrl": "https://labs.google/fx/tools/whisk"
+  },
+  {
+    "id": "dir-freepik-ai",
+    "name": "Freepik AI Suite",
+    "provider": "Freepik",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-21",
+    "isNew": false,
+    "description": "Multi-model creative hub combining AI image generation, upscaling, retouching, stock visuals, and video tools.",
+    "tags": [
+      "image",
+      "video",
+      "upscale",
+      "design",
+      "stock",
+      "logo",
+      "poster",
+      "photo editing",
+      "retouch"
+    ],
+    "officialUrl": "https://www.freepik.com/ai"
+  },
+  {
+    "id": "dir-photoroom",
+    "name": "Photoroom",
+    "provider": "Photoroom",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-08-25",
+    "isNew": false,
+    "description": "Instant AI background remover and studio product photo generator built for e-commerce, sellers, and social catalogs.",
+    "tags": [
+      "photo editing",
+      "background remover",
+      "ecommerce",
+      "product photo",
+      "image",
+      "shopify",
+      "marketing"
+    ],
+    "officialUrl": "https://www.photoroom.com/"
+  },
+  {
+    "id": "dir-remove-bg",
+    "name": "Remove.bg",
+    "provider": "Kaleido",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "1 Free HD Credit",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-06-01",
+    "isNew": false,
+    "description": "One-click AI background removal for portraits, products, logos, and transparent PNG exports in seconds.",
+    "tags": [
+      "background remover",
+      "photo editing",
+      "png",
+      "image",
+      "transparent",
+      "logo",
+      "cutout"
+    ],
+    "officialUrl": "https://www.remove.bg/"
+  },
+  {
+    "id": "dir-krea",
+    "name": "Krea AI",
+    "provider": "Krea",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-18",
+    "isNew": false,
+    "description": "Real-time AI canvas, high-res image enhancer, logo illusions, and video style transfer for visual designers.",
+    "tags": [
+      "image",
+      "upscale",
+      "enhancer",
+      "real-time",
+      "video",
+      "logo",
+      "art",
+      "design",
+      "canvas"
+    ],
+    "officialUrl": "https://www.krea.ai/"
+  },
+  {
+    "id": "dir-stability-ai",
+    "name": "Stable Diffusion (Stability AI)",
+    "provider": "Stability AI",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-08-14",
+    "isNew": false,
+    "description": "Pioneering open-weight image and creative generation ecosystem with massive LoRA, ControlNet, and ComfyUI support.",
+    "tags": [
+      "open source",
+      "image",
+      "local",
+      "lora",
+      "comfyui",
+      "art",
+      "inpainting",
+      "design",
+      "self-host"
+    ],
+    "officialUrl": "https://stability.ai/"
+  },
+  {
+    "id": "dir-magnific",
+    "name": "Magnific AI",
+    "provider": "Magnific",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-08-29",
+    "isNew": false,
+    "description": "High-detail creative AI upscaler, relighting studio, and texture enhancer used by studios and photographers.",
+    "tags": [
+      "upscale",
+      "image",
+      "enhancer",
+      "photo editing",
+      "relight",
+      "4k",
+      "photorealistic",
+      "paid"
+    ],
+    "officialUrl": "https://magnific.ai/"
+  },
+  {
+    "id": "dir-runway",
+    "name": "Runway",
+    "provider": "Runway",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "125 One-Time Credits",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-24",
+    "isNew": false,
+    "description": "Pro AI filmmaking suite for text/image-to-video, camera control, lip-sync, motion brush, and green-screen editing.",
+    "tags": [
+      "video",
+      "video editing",
+      "filmmaking",
+      "animation",
+      "reels",
+      "shorts",
+      "vfx",
+      "cinematic",
+      "image to video"
+    ],
+    "officialUrl": "https://runwayml.com/",
+    "providerId": "runway"
+  },
+  {
+    "id": "dir-kling-ai",
+    "name": "Kling AI",
+    "provider": "Kuaishou",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-11-06",
+    "isNew": true,
+    "description": "Realistic AI video and image generator supporting smooth human motion, longer clips, lip-sync, and virtual try-on.",
+    "tags": [
+      "video",
+      "image to video",
+      "animation",
+      "reels",
+      "shorts",
+      "cinematic",
+      "avatar",
+      "motion",
+      "image"
+    ],
+    "officialUrl": "https://klingai.com/",
+    "providerId": "kling"
+  },
+  {
+    "id": "dir-openai-sora",
+    "name": "Sora",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-12",
+    "isNew": false,
+    "description": "OpenAI's cinematic video generation tool with storyboard timelines, remix controls, and high-realism physics clips.",
+    "tags": [
+      "video",
+      "cinematic",
+      "filmmaking",
+      "storyboard",
+      "animation",
+      "shorts",
+      "reels",
+      "paid",
+      "openai"
+    ],
+    "officialUrl": "https://sora.com/"
+  },
+  {
+    "id": "dir-google-veo",
+    "name": "Google Veo",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-28",
+    "isNew": false,
+    "description": "DeepMind's high-resolution video generation model featuring cinematic lighting, synchronized audio, and prompt accuracy.",
+    "tags": [
+      "video",
+      "audio",
+      "cinematic",
+      "filmmaking",
+      "deepmind",
+      "paid",
+      "animation",
+      "image to video"
+    ],
+    "officialUrl": "https://deepmind.google/technologies/veo/"
+  },
+  {
+    "id": "dir-pika",
+    "name": "Pika",
+    "provider": "Pika Labs",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Free Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-23",
+    "isNew": false,
+    "description": "Playful AI video generator featuring Pikaffects, object swaps, lip-sync, sound effects, and quick social clip creation.",
+    "tags": [
+      "video",
+      "video editing",
+      "effects",
+      "reels",
+      "shorts",
+      "animation",
+      "social media",
+      "sound effects"
+    ],
+    "officialUrl": "https://pika.art/"
+  },
+  {
+    "id": "dir-luma-dream",
+    "name": "Luma Dream Machine",
+    "provider": "Luma AI",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Trial Credits",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-28",
+    "isNew": false,
+    "description": "Fast AI video and keyframe generator creating smooth 3D-consistent camera moves and cinematic image-to-video shots.",
+    "tags": [
+      "video",
+      "keyframes",
+      "animation",
+      "cinematic",
+      "image to video",
+      "reels",
+      "shorts",
+      "3d"
+    ],
+    "officialUrl": "https://lumalabs.ai/dream-machine",
+    "providerId": "luma"
+  },
+  {
+    "id": "dir-heygen",
+    "name": "HeyGen",
+    "provider": "HeyGen",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Audio"
+    ],
+    "releaseDate": "2026-10-15",
+    "isNew": false,
+    "description": "Create lifelike AI talking-head avatars, product explainers, and lip-synced multi-language video translations.",
+    "tags": [
+      "avatar",
+      "video",
+      "translation",
+      "dubbing",
+      "lip sync",
+      "marketing",
+      "presenter",
+      "youtube",
+      "training"
+    ],
+    "officialUrl": "https://www.heygen.com/",
+    "trialBadge": "3 Watermarked / mo"
+  },
+  {
+    "id": "dir-synthesia",
+    "name": "Synthesia",
+    "provider": "Synthesia",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Free Demo",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-10",
+    "isNew": false,
+    "description": "Enterprise AI avatar video studio turning scripts and slide decks into studio-grade training and onboarding videos.",
+    "tags": [
+      "avatar",
+      "video",
+      "training",
+      "corporate",
+      "presentation",
+      "translation",
+      "enterprise",
+      "paid"
+    ],
+    "officialUrl": "https://www.synthesia.io/"
+  },
+  {
+    "id": "dir-capcut",
+    "name": "CapCut AI",
+    "provider": "ByteDance",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Audio"
+    ],
+    "releaseDate": "2026-10-02",
+    "isNew": false,
+    "description": "Popular video editor packed with auto-captions, script-to-video, background removal, templates, and reels/shorts tools.",
+    "tags": [
+      "video editing",
+      "reels",
+      "shorts",
+      "tiktok",
+      "captions",
+      "subtitles",
+      "youtube",
+      "templates",
+      "social media",
+      "clipping",
+      "clips",
+      "repurpose",
+      "video to shorts",
+      "long to short"
+    ],
+    "officialUrl": "https://www.capcut.com/"
+  },
+  {
+    "id": "dir-descript",
+    "name": "Descript",
+    "provider": "Descript",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Audio",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-19",
+    "isNew": false,
+    "description": "Edit video and podcasts like a Word doc with AI filler-word removal, Studio Sound, eye-contact fix, and instant clips.",
+    "tags": [
+      "video editing",
+      "podcast",
+      "audio",
+      "transcription",
+      "captions",
+      "youtube",
+      "shorts",
+      "reels",
+      "voice",
+      "editing",
+      "clipping",
+      "clips",
+      "repurpose",
+      "podcast clips",
+      "long to short"
+    ],
+    "officialUrl": "https://www.descript.com/",
+    "trialBadge": "Watermarked Trial"
+  },
+  {
+    "id": "dir-opusclip",
+    "name": "OpusClip",
+    "provider": "OpusClip",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-07",
+    "isNew": false,
+    "description": "Paste a YouTube link or upload long videos to auto-clip viral vertical Shorts, Reels, and TikToks with AI reframing and captions.",
+    "tags": [
+      "clipping",
+      "auto clipping",
+      "clips",
+      "video to shorts",
+      "youtube link",
+      "long to short",
+      "repurpose",
+      "podcast clips",
+      "viral clips",
+      "reels",
+      "shorts",
+      "tiktok",
+      "video editing",
+      "captions",
+      "youtube"
+    ],
+    "officialUrl": "https://www.opus.pro/"
+  },
+  {
+    "id": "dir-klap",
+    "name": "Klap",
+    "provider": "Klap",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "1st Video Free",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-18",
+    "isNew": false,
+    "description": "Drop a YouTube link to automatically generate ranked viral Shorts, Reels, and TikToks with active face reframing and dynamic captions.",
+    "tags": [
+      "clipping",
+      "auto clipping",
+      "clips",
+      "video to shorts",
+      "youtube link",
+      "long to short",
+      "repurpose",
+      "podcast clips",
+      "viral clips",
+      "reels",
+      "shorts",
+      "tiktok",
+      "captions",
+      "youtube"
+    ],
+    "officialUrl": "https://klap.app/"
+  },
+  {
+    "id": "dir-submagic",
+    "name": "Submagic",
+    "provider": "Submagic",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Free Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-22",
+    "isNew": false,
+    "description": "Auto-clip long videos from a YouTube link into viral short-form clips with animated captions, B-roll, zoom cuts, and hooks.",
+    "tags": [
+      "clipping",
+      "auto clipping",
+      "clips",
+      "video to shorts",
+      "youtube link",
+      "long to short",
+      "repurpose",
+      "podcast clips",
+      "viral clips",
+      "reels",
+      "shorts",
+      "tiktok",
+      "captions",
+      "b-roll",
+      "video editing"
+    ],
+    "officialUrl": "https://www.submagic.co/"
+  },
+  {
+    "id": "dir-munch",
+    "name": "Munch AI",
+    "provider": "Munch",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-29",
+    "isNew": false,
+    "description": "AI video repurposing platform that extracts trend-backed, engaging short clips from long YouTube videos and podcasts automatically.",
+    "tags": [
+      "clipping",
+      "auto clipping",
+      "clips",
+      "video to shorts",
+      "youtube link",
+      "long to short",
+      "repurpose",
+      "podcast clips",
+      "viral clips",
+      "reels",
+      "shorts",
+      "tiktok",
+      "marketing",
+      "social media"
+    ],
+    "officialUrl": "https://www.munchai.io/"
+  },
+  {
+    "id": "dir-vizard",
+    "name": "Vizard",
+    "provider": "Vizard",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-14",
+    "isNew": false,
+    "description": "Turn long YouTube links, webinars, and podcasts into ready-to-post Shorts, Reels, and TikTok clips with speaker detection and captions.",
+    "tags": [
+      "clipping",
+      "auto clipping",
+      "clips",
+      "video to shorts",
+      "youtube link",
+      "long to short",
+      "repurpose",
+      "podcast clips",
+      "viral clips",
+      "reels",
+      "shorts",
+      "tiktok",
+      "captions",
+      "webinar"
+    ],
+    "officialUrl": "https://vizard.ai/"
+  },
+  {
+    "id": "dir-quso-vidyo",
+    "name": "Quso.ai (Vidyo.ai)",
+    "provider": "Quso.ai",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-25",
+    "isNew": false,
+    "description": "Formerly Vidyo.ai — paste a YouTube link or upload long videos for one-click auto clipping into viral Shorts, Reels, and podcast clips.",
+    "tags": [
+      "clipping",
+      "auto clipping",
+      "clips",
+      "video to shorts",
+      "youtube link",
+      "long to short",
+      "repurpose",
+      "podcast clips",
+      "viral clips",
+      "reels",
+      "shorts",
+      "vidyo",
+      "vidyo.ai",
+      "tiktok",
+      "captions"
+    ],
+    "officialUrl": "https://quso.ai/"
+  },
+  {
+    "id": "dir-hailuo",
+    "name": "Hailuo AI (MiniMax)",
+    "provider": "MiniMax",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Expiring Trial Credits",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Audio"
+    ],
+    "releaseDate": "2026-11-01",
+    "isNew": false,
+    "description": "Fast, expressive text-to-video and image-to-video platform popular for dynamic camera shots and creative short films.",
+    "tags": [
+      "video",
+      "image to video",
+      "animation",
+      "cinematic",
+      "reels",
+      "shorts",
+      "minimax",
+      "filmmaking"
+    ],
+    "officialUrl": "https://hailuoai.video/",
+    "providerId": "minimax"
+  },
+  {
+    "id": "dir-invideo",
+    "name": "InVideo AI",
+    "provider": "InVideo",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Watermarked Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-14",
+    "isNew": false,
+    "description": "Generate full scripted YouTube videos, explainer reels, voiceovers, music, and stock visuals from one text idea.",
+    "tags": [
+      "video",
+      "video editing",
+      "youtube",
+      "reels",
+      "shorts",
+      "voiceover",
+      "faceless video",
+      "marketing",
+      "script"
+    ],
+    "officialUrl": "https://invideo.io/"
+  },
+  {
+    "id": "dir-d-id",
+    "name": "D-ID",
+    "provider": "D-ID",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "14-Day Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Audio"
+    ],
+    "releaseDate": "2026-08-19",
+    "isNew": false,
+    "description": "Animate still portraits into interactive talking avatars and conversational customer-facing video agents.",
+    "tags": [
+      "avatar",
+      "video",
+      "talking photo",
+      "lip sync",
+      "agents",
+      "training",
+      "paid"
+    ],
+    "officialUrl": "https://www.d-id.com/"
+  },
+  {
+    "id": "dir-elevenlabs",
+    "name": "ElevenLabs",
+    "provider": "ElevenLabs",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Audio",
+    "categories": [
+      "Audio",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-27",
+    "isNew": false,
+    "description": "Ultra-realistic AI voice generation, voice cloning, dubbing, sound effects, audiobooks, and conversational voice agents.",
+    "tags": [
+      "voice",
+      "tts",
+      "voice cloning",
+      "audio",
+      "dubbing",
+      "sound effects",
+      "podcast",
+      "audiobook",
+      "voiceover",
+      "speech"
+    ],
+    "officialUrl": "https://elevenlabs.io/",
+    "providerId": "elevenlabs"
+  },
+  {
+    "id": "dir-suno",
+    "name": "Suno AI",
+    "provider": "Suno",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Audio",
+    "categories": [
+      "Audio"
+    ],
+    "releaseDate": "2026-09-20",
+    "isNew": false,
+    "description": "Turn text prompts or lyrics into complete songs with lifelike vocals, melodies, stems, and studio-quality instrumentation.",
+    "tags": [
+      "music",
+      "song",
+      "audio",
+      "vocals",
+      "lyrics",
+      "beats",
+      "bgm",
+      "soundtrack",
+      "remix"
+    ],
+    "officialUrl": "https://suno.com/",
+    "providerId": "suno"
+  },
+  {
+    "id": "dir-udio",
+    "name": "Udio",
+    "provider": "Udio",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Audio",
+    "categories": [
+      "Audio"
+    ],
+    "releaseDate": "2026-09-12",
+    "isNew": false,
+    "description": "AI music creation studio for high-fidelity tracks, genre blending, lyric editing, extensions, and downloadable stems.",
+    "tags": [
+      "music",
+      "song",
+      "audio",
+      "vocals",
+      "beats",
+      "lyrics",
+      "soundtrack",
+      "bgm",
+      "production"
+    ],
+    "officialUrl": "https://www.udio.com/"
+  },
+  {
+    "id": "dir-whisper",
+    "name": "OpenAI Whisper",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Audio"
+    ],
+    "releaseDate": "2026-07-01",
+    "isNew": false,
+    "description": "Industry-standard open-source speech-to-text transcription and translation model runnable locally in dozens of languages.",
+    "tags": [
+      "open source",
+      "audio",
+      "transcription",
+      "speech to text",
+      "subtitles",
+      "captions",
+      "translation",
+      "local",
+      "free",
+      "voice"
+    ],
+    "officialUrl": "https://github.com/openai/whisper"
+  },
+  {
+    "id": "dir-bark",
+    "name": "Bark (Text-to-Audio)",
+    "provider": "Suno",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Audio"
+    ],
+    "releaseDate": "2026-06-12",
+    "isNew": false,
+    "description": "Open-source transformer audio generator producing multilingual speech, laughter, sighs, music cues, and sound effects.",
+    "tags": [
+      "open source",
+      "voice",
+      "tts",
+      "audio",
+      "sound effects",
+      "local",
+      "speech",
+      "free"
+    ],
+    "officialUrl": "https://github.com/suno-ai/bark",
+    "providerId": "suno"
+  },
+  {
+    "id": "dir-murf",
+    "name": "Murf AI",
+    "provider": "Murf",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "10-Min Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Audio",
+    "categories": [
+      "Audio"
+    ],
+    "releaseDate": "2026-08-22",
+    "isNew": false,
+    "description": "Studio AI voiceover platform tailored for e-learning, presentations, ads, YouTube narration, and pitch/timing control.",
+    "tags": [
+      "voice",
+      "voiceover",
+      "tts",
+      "audio",
+      "presentation",
+      "narration",
+      "e-learning",
+      "paid"
+    ],
+    "officialUrl": "https://murf.ai/"
+  },
+  {
+    "id": "dir-adobe-podcast",
+    "name": "Adobe Podcast AI",
+    "provider": "Adobe",
+    "pricingType": "freemium",
+    "pricingLabel": "Free Tier",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Audio",
+    "categories": [
+      "Audio"
+    ],
+    "releaseDate": "2026-08-15",
+    "isNew": false,
+    "description": "One-click AI Enhance Speech removes background noise and echo from voice recordings to sound like a pro studio mic.",
+    "tags": [
+      "audio",
+      "podcast",
+      "noise removal",
+      "voice",
+      "mic enhancer",
+      "editing",
+      "youtube",
+      "speech"
+    ],
+    "officialUrl": "https://podcast.adobe.com/"
+  },
+  {
+    "id": "dir-fish-audio",
+    "name": "Fish Audio",
+    "provider": "Fish Audio",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Audio",
+    "categories": [
+      "Audio",
+      "Open Source"
+    ],
+    "releaseDate": "2026-09-25",
+    "isNew": false,
+    "description": "Fast multilingual TTS and voice cloning suite featuring community voices and open-weight speech research.",
+    "tags": [
+      "voice",
+      "voice cloning",
+      "tts",
+      "audio",
+      "open source",
+      "multilingual",
+      "speech",
+      "voiceover"
+    ],
+    "officialUrl": "https://fish.audio/"
+  },
+  {
+    "id": "dir-musicfx",
+    "name": "Google MusicFX & Lyria",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Audio",
+    "categories": [
+      "Audio"
+    ],
+    "releaseDate": "2026-11-10",
+    "isNew": true,
+    "description": "Generate instrumental loops, beats, and 48kHz stereo soundtracks from text prompts using Google DeepMind's Lyria audio tech.",
+    "tags": [
+      "music",
+      "audio",
+      "beats",
+      "bgm",
+      "instrumental",
+      "soundtrack",
+      "free",
+      "deepmind"
+    ],
+    "officialUrl": "https://labs.google/fx/tools/music-fx"
+  },
+  {
+    "id": "dir-speechify",
+    "name": "Speechify",
+    "provider": "Speechify",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Audio",
+    "categories": [
+      "Audio",
+      "Productivity"
+    ],
+    "releaseDate": "2026-08-08",
+    "isNew": false,
+    "description": "AI text-to-speech reader that turns PDFs, articles, textbooks, and emails into natural listening audio anywhere.",
+    "tags": [
+      "tts",
+      "voice",
+      "pdf",
+      "reading",
+      "audio",
+      "audiobook",
+      "study",
+      "accessibility",
+      "productivity"
+    ],
+    "officialUrl": "https://speechify.com/"
+  },
+  {
+    "id": "dir-gamma",
+    "name": "Gamma",
+    "provider": "Gamma",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "400 One-Time Credits",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Image & Video",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-10-13",
+    "isNew": false,
+    "description": "Generate polished presentation decks, documents, and simple web pages from a prompt or notes in under a minute.",
+    "tags": [
+      "presentation",
+      "slides",
+      "ppt",
+      "deck",
+      "pitch deck",
+      "website",
+      "documents",
+      "design",
+      "productivity"
+    ],
+    "officialUrl": "https://gamma.app/"
+  },
+  {
+    "id": "dir-tome",
+    "name": "Tome",
+    "provider": "Tome",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Free Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-08-01",
+    "isNew": false,
+    "description": "AI storytelling and presentation builder designed for fast sales briefs, outlines, and interactive slide layouts.",
+    "tags": [
+      "presentation",
+      "slides",
+      "ppt",
+      "deck",
+      "storytelling",
+      "sales",
+      "productivity",
+      "design"
+    ],
+    "officialUrl": "https://mytome.com/"
+  },
+  {
+    "id": "dir-beautiful-ai",
+    "name": "Beautiful.ai",
+    "provider": "Beautiful.ai",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "14-Day Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Productivity",
+    "categories": [
+      "Productivity"
+    ],
+    "releaseDate": "2026-07-22",
+    "isNew": false,
+    "description": "Smart slide designer that automatically adjusts typography, charts, and layout alignment as you edit business decks.",
+    "tags": [
+      "presentation",
+      "slides",
+      "ppt",
+      "deck",
+      "charts",
+      "business",
+      "design",
+      "paid"
+    ],
+    "officialUrl": "https://www.beautiful.ai/"
+  },
+  {
+    "id": "dir-meshy",
+    "name": "Meshy AI",
+    "provider": "Meshy",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-10-09",
+    "isNew": false,
+    "description": "Generate textured 3D models, game assets, and printable STL/GLB meshes straight from text prompts or 2D images.",
+    "tags": [
+      "3d",
+      "mesh",
+      "blender",
+      "game assets",
+      "3d printing",
+      "gltf",
+      "stl",
+      "modeling",
+      "texture"
+    ],
+    "officialUrl": "https://www.meshy.ai/"
+  },
+  {
+    "id": "dir-tripo3d",
+    "name": "Tripo 3D",
+    "provider": "Tripo AI",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video"
+    ],
+    "releaseDate": "2026-10-01",
+    "isNew": false,
+    "description": "Ultra-fast text-to-3D and image-to-3D asset generator with rigging, segmentation, and clean topology exports.",
+    "tags": [
+      "3d",
+      "mesh",
+      "blender",
+      "rigging",
+      "game assets",
+      "gltf",
+      "3d printing",
+      "modeling"
+    ],
+    "officialUrl": "https://www.tripo3d.ai/"
+  },
+  {
+    "id": "dir-notion-ai",
+    "name": "Notion AI",
+    "provider": "Notion",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Free Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Writing & Chat",
+      "Research"
+    ],
+    "releaseDate": "2026-10-17",
+    "isNew": false,
+    "description": "AI workspace assistant for Q&A across team wikis, meeting notes, databases, PDFs, project tracking, and drafting.",
+    "tags": [
+      "productivity",
+      "notes",
+      "wiki",
+      "writing",
+      "pdf",
+      "meeting notes",
+      "summarization",
+      "project management",
+      "docs"
+    ],
+    "officialUrl": "https://www.notion.com/product/ai"
+  },
+  {
+    "id": "dir-zapier-ai",
+    "name": "Zapier Agents & AI",
+    "provider": "Zapier",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Coding"
+    ],
+    "releaseDate": "2026-09-29",
+    "isNew": false,
+    "description": "Automate workflows across 7,000+ apps (Gmail, Slack, Sheets, CRMs) with plain-English AI Agents and Zaps.",
+    "tags": [
+      "automation",
+      "workflow",
+      "agents",
+      "no-code",
+      "zapier",
+      "gmail",
+      "slack",
+      "sheets",
+      "crm",
+      "productivity"
+    ],
+    "officialUrl": "https://zapier.com/ai"
+  },
+  {
+    "id": "dir-n8n",
+    "name": "n8n AI Workflows",
+    "provider": "n8n",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Productivity",
+      "Coding"
+    ],
+    "releaseDate": "2026-10-20",
+    "isNew": false,
+    "description": "Self-hostable visual automation builder with native LangChain AI agent nodes, webhooks, MCP, and 400+ integrations.",
+    "tags": [
+      "automation",
+      "workflow",
+      "open source",
+      "agents",
+      "self-host",
+      "no-code",
+      "mcp",
+      "webhooks",
+      "api",
+      "productivity"
+    ],
+    "officialUrl": "https://n8n.io/"
+  },
+  {
+    "id": "dir-make",
+    "name": "Make.com AI",
+    "provider": "Make",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-16",
+    "isNew": false,
+    "description": "Visual no-code automation canvas connecting AI models, APIs, emails, CRMs, and social posting pipelines.",
+    "tags": [
+      "automation",
+      "workflow",
+      "no-code",
+      "agents",
+      "social media",
+      "email",
+      "crm",
+      "api",
+      "productivity"
+    ],
+    "officialUrl": "https://www.make.com/"
+  },
+  {
+    "id": "dir-otter",
+    "name": "Otter.ai",
+    "provider": "Otter.ai",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Audio"
+    ],
+    "releaseDate": "2026-08-26",
+    "isNew": false,
+    "description": "Real-time AI meeting note-taker for Zoom, Meet, and Teams with speaker transcription, summaries, and action items.",
+    "tags": [
+      "meeting notes",
+      "transcription",
+      "audio",
+      "zoom",
+      "productivity",
+      "summarization",
+      "voice",
+      "students"
+    ],
+    "officialUrl": "https://otter.ai/"
+  },
+  {
+    "id": "dir-fireflies",
+    "name": "Fireflies.ai",
+    "provider": "Fireflies",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Audio"
+    ],
+    "releaseDate": "2026-08-24",
+    "isNew": false,
+    "description": "Automated call recorder, transcriber, CRM logger, and searchable conversation intelligence assistant for teams.",
+    "tags": [
+      "meeting notes",
+      "transcription",
+      "sales",
+      "crm",
+      "audio",
+      "summarization",
+      "productivity"
+    ],
+    "officialUrl": "https://fireflies.ai/"
+  },
+  {
+    "id": "dir-fathom",
+    "name": "Fathom",
+    "provider": "Fathom",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Audio"
+    ],
+    "releaseDate": "2026-09-05",
+    "isNew": false,
+    "description": "Free-generous AI meeting recorder that captures, transcribes, highlights, and summarizes Zoom/Meet/Teams calls.",
+    "tags": [
+      "meeting notes",
+      "transcription",
+      "zoom",
+      "summary",
+      "productivity",
+      "audio",
+      "video",
+      "free"
+    ],
+    "officialUrl": "https://fathom.video/"
+  },
+  {
+    "id": "dir-surfer-seo",
+    "name": "Surfer SEO",
+    "provider": "Surfer",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-09-02",
+    "isNew": false,
+    "description": "Data-driven AI SEO content optimizer with SERP audits, keyword clustering, internal linking, and article drafting.",
+    "tags": [
+      "seo",
+      "blog",
+      "marketing",
+      "keywords",
+      "writing",
+      "content",
+      "ranking",
+      "paid",
+      "google"
+    ],
+    "officialUrl": "https://surferseo.com/"
+  },
+  {
+    "id": "dir-framer-ai",
+    "name": "Framer AI",
+    "provider": "Framer",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Coding",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-09-17",
+    "isNew": false,
+    "description": "Design, localize, and publish animated marketing websites and landing pages with AI layout and copy generation.",
+    "tags": [
+      "website",
+      "landing page",
+      "no-code",
+      "design",
+      "ui",
+      "seo",
+      "marketing",
+      "translation",
+      "animation"
+    ],
+    "officialUrl": "https://www.framer.com/ai"
+  },
+  {
+    "id": "dir-relume",
+    "name": "Relume",
+    "provider": "Relume",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-08-21",
+    "isNew": false,
+    "description": "AI website sitemap and wireframe generator exporting straight to Figma, Webflow, and React components.",
+    "tags": [
+      "website",
+      "wireframe",
+      "sitemap",
+      "figma",
+      "webflow",
+      "ui",
+      "ux",
+      "design",
+      "landing page"
+    ],
+    "officialUrl": "https://www.relume.io/"
+  },
+  {
+    "id": "dir-ollama",
+    "name": "Ollama",
+    "provider": "Ollama",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-12-18",
+    "isNew": true,
+    "description": "Run open-weight AI models completely offline on your laptop with zero API fees, full privacy, and one-command setup.",
+    "tags": [
+      "open source",
+      "local",
+      "offline",
+      "free",
+      "privacy",
+      "llama",
+      "deepseek",
+      "qwen",
+      "coding",
+      "self-host",
+      "chatbot"
+    ],
+    "officialUrl": "https://ollama.com/"
+  },
+  {
+    "id": "dir-lm-studio",
+    "name": "LM Studio",
+    "provider": "Element Labs",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-11-14",
+    "isNew": true,
+    "description": "Desktop app for downloading, chatting with, and serving local GGUF/MLX open-weight LLMs completely offline.",
+    "tags": [
+      "local",
+      "offline",
+      "free",
+      "privacy",
+      "gguf",
+      "mlx",
+      "open source",
+      "coding",
+      "api",
+      "desktop"
+    ],
+    "officialUrl": "https://lmstudio.ai/"
+  },
+  {
+    "id": "dir-comfyui",
+    "name": "ComfyUI",
+    "provider": "Comfy Org",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Image & Video"
+    ],
+    "releaseDate": "2026-11-05",
+    "isNew": true,
+    "description": "Node-based open-source studio for advanced local image, FLUX, video, audio, and 3D generation workflows.",
+    "tags": [
+      "open source",
+      "image",
+      "video",
+      "local",
+      "offline",
+      "flux",
+      "stable diffusion",
+      "workflow",
+      "3d",
+      "nodes",
+      "free"
+    ],
+    "officialUrl": "https://www.comfy.org/"
+  },
+  {
+    "id": "dir-open-webui",
+    "name": "Open WebUI",
+    "provider": "Open WebUI",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Writing & Chat",
+      "Research"
+    ],
+    "releaseDate": "2026-10-29",
+    "isNew": false,
+    "description": "Feature-rich self-hosted ChatGPT-style interface for Ollama, OpenAI-compatible APIs, local RAG PDFs, and web search.",
+    "tags": [
+      "open source",
+      "self-host",
+      "local",
+      "ollama",
+      "rag",
+      "pdf",
+      "chatbot",
+      "privacy",
+      "web search",
+      "free"
+    ],
+    "officialUrl": "https://openwebui.com/"
+  },
+  {
+    "id": "dir-hf-spaces",
+    "name": "Hugging Face Spaces",
+    "provider": "Hugging Face",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Image & Video",
+      "Audio",
+      "Coding",
+      "Research"
+    ],
+    "releaseDate": "2026-11-10",
+    "isNew": true,
+    "description": "Explore thousands of free community-hosted open-source AI demos across image, video, speech, 3D, coding, and chat.",
+    "tags": [
+      "open source",
+      "free",
+      "demos",
+      "image",
+      "video",
+      "audio",
+      "3d",
+      "coding",
+      "models",
+      "datasets",
+      "research"
+    ],
+    "officialUrl": "https://huggingface.co/spaces"
+  },
+  {
+    "id": "dir-gemma-4",
+    "name": "Gemma 4 E4B (On-Device)",
+    "provider": "Google",
+    "providerId": "google",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-08-22",
+    "isNew": false,
+    "description": "Lightweight open-weight multimodal model distilled from Gemini research to run privately offline on laptops and phones.",
+    "tags": [
+      "open source",
+      "local",
+      "offline",
+      "mobile",
+      "edge",
+      "privacy",
+      "free",
+      "vision",
+      "gemini"
+    ],
+    "officialUrl": "https://ai.google.dev/gemma"
+  },
+  {
+    "id": "dir-llama-open",
+    "name": "Meta Llama Models",
+    "provider": "Meta / Muse",
+    "providerId": "meta",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Writing & Chat",
+      "Coding"
+    ],
+    "releaseDate": "2026-07-15",
+    "isNew": false,
+    "description": "Flagship open-weight LLM ecosystem supported everywhere from Ollama and vLLM to enterprise fine-tuning clouds.",
+    "tags": [
+      "open source",
+      "llama",
+      "local",
+      "self-host",
+      "coding",
+      "vision",
+      "multimodal",
+      "fine-tuning",
+      "free"
+    ],
+    "officialUrl": "https://www.llama.com/"
+  },
+  {
+    "id": "dir-anythingllm",
+    "name": "AnythingLLM",
+    "provider": "Mintplex Labs",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Productivity",
+      "Research"
+    ],
+    "releaseDate": "2026-09-26",
+    "isNew": false,
+    "description": "All-in-one desktop app to chat with private PDFs, documents, and codebases using local Ollama or cloud AI keys.",
+    "tags": [
+      "open source",
+      "pdf",
+      "rag",
+      "local",
+      "offline",
+      "privacy",
+      "documents",
+      "agents",
+      "ollama",
+      "free"
+    ],
+    "officialUrl": "https://anythingllm.com/"
+  },
+  {
+    "id": "dir-vllm",
+    "name": "vLLM",
+    "provider": "vLLM Project",
+    "pricingType": "free",
+    "pricingLabel": "Open Source",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Coding"
+    ],
+    "releaseDate": "2026-10-18",
+    "isNew": false,
+    "description": "High-throughput open-source LLM inference and serving engine powering production GPU clusters with OpenAI-compatible APIs.",
+    "tags": [
+      "open source",
+      "inference",
+      "gpu",
+      "self-host",
+      "api",
+      "serving",
+      "developer",
+      "llm",
+      "fast"
+    ],
+    "officialUrl": "https://docs.vllm.ai/"
+  },
+  {
+    "id": "dir-jan-ai",
+    "name": "Jan.ai",
+    "provider": "Jan",
+    "pricingType": "free",
+    "pricingLabel": "100% Free",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Open Source",
+    "categories": [
+      "Open Source",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-09-10",
+    "isNew": false,
+    "description": "Clean open-source desktop alternative to ChatGPT that runs 100% offline with local open-weight models and zero tracking.",
+    "tags": [
+      "open source",
+      "offline",
+      "local",
+      "privacy",
+      "free",
+      "desktop",
+      "chatbot",
+      "no tracking"
+    ],
+    "officialUrl": "https://jan.ai/"
+  },
+  {
+    "id": "dir-deepl",
+    "name": "DeepL Translator & Write",
+    "provider": "DeepL",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Productivity"
+    ],
+    "releaseDate": "2026-08-17",
+    "isNew": false,
+    "description": "Highly accurate neural translation and writing refinement tool supporting full PDF/DOCX documents across 30+ languages.",
+    "tags": [
+      "translation",
+      "language",
+      "pdf",
+      "writing",
+      "editing",
+      "multilingual",
+      "documents",
+      "localization"
+    ],
+    "officialUrl": "https://www.deepl.com/"
+  },
+  {
+    "id": "dir-quillbot",
+    "name": "QuillBot",
+    "provider": "QuillBot",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Writing & Chat",
+    "categories": [
+      "Writing & Chat",
+      "Productivity"
+    ],
+    "releaseDate": "2026-08-05",
+    "isNew": false,
+    "description": "Popular paraphrasing, grammar checking, summarizing, and citation generation suite for students and writers.",
+    "tags": [
+      "paraphrase",
+      "writing",
+      "grammar",
+      "summarization",
+      "citations",
+      "students",
+      "essay",
+      "translation"
+    ],
+    "officialUrl": "https://quillbot.com/"
+  },
+  {
+    "id": "dir-scispace",
+    "name": "SciSpace",
+    "provider": "SciSpace",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-09",
+    "isNew": false,
+    "description": "Read, explain, and extract data from complex academic PDFs, equations, and tables using an interactive research copilot.",
+    "tags": [
+      "pdf",
+      "research",
+      "academic",
+      "papers",
+      "math",
+      "science",
+      "citations",
+      "study",
+      "summarization"
+    ],
+    "officialUrl": "https://typeset.io/"
+  },
+  {
+    "id": "dir-photomath-mathgpt",
+    "name": "Julius AI",
+    "provider": "Julius",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Research",
+    "categories": [
+      "Research",
+      "Productivity"
+    ],
+    "releaseDate": "2026-09-11",
+    "isNew": false,
+    "description": "AI data analyst that reads Excel/CSV/SQL files, writes Python automatically, creates charts, and solves math/statistics problems.",
+    "tags": [
+      "excel",
+      "csv",
+      "data analysis",
+      "charts",
+      "python",
+      "math",
+      "statistics",
+      "research",
+      "sql",
+      "graphs"
+    ],
+    "officialUrl": "https://julius.ai/"
+  },
+  {
+    "id": "dir-linear-ai",
+    "name": "Webflow AI",
+    "provider": "Webflow",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Coding"
+    ],
+    "releaseDate": "2026-09-06",
+    "isNew": false,
+    "description": "Visual website builder with AI site generation, copywriting, responsive design systems, CMS, and built-in SEO controls.",
+    "tags": [
+      "website",
+      "seo",
+      "no-code",
+      "design",
+      "cms",
+      "landing page",
+      "marketing",
+      "web design"
+    ],
+    "officialUrl": "https://webflow.com/ai"
+  },
+  {
+    "id": "dir-krisp",
+    "name": "Krisp",
+    "provider": "Krisp",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Audio",
+    "categories": [
+      "Audio",
+      "Productivity"
+    ],
+    "releaseDate": "2026-08-12",
+    "isNew": false,
+    "description": "Real-time AI noise cancellation, accent conversion, echo removal, and bot-free meeting notes for calls and podcasts.",
+    "tags": [
+      "noise removal",
+      "audio",
+      "voice",
+      "meeting notes",
+      "calls",
+      "podcast",
+      "transcription",
+      "zoom"
+    ],
+    "officialUrl": "https://krisp.ai/",
+    "trialBadge": "7-Day Trial"
+  },
+  {
+    "id": "dir-looka",
+    "name": "Looka",
+    "provider": "Looka",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "Free Preview Only",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Productivity"
+    ],
+    "releaseDate": "2026-07-04",
+    "isNew": false,
+    "description": "AI logo maker and Brand Kit builder generating logos, business cards, social kits, and website mockups in minutes.",
+    "tags": [
+      "logo",
+      "branding",
+      "design",
+      "startup",
+      "business card",
+      "marketing",
+      "graphics",
+      "paid"
+    ],
+    "officialUrl": "https://looka.com/"
+  },
+  {
+    "id": "dir-semrush-ai",
+    "name": "Semrush AI Writing & SEO",
+    "provider": "Semrush",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "7-Day Trial",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Research",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-08-27",
+    "isNew": false,
+    "description": "Full SEO research, keyword tracking, competitor gap analysis, and AI-assisted blog/content marketing platform.",
+    "tags": [
+      "seo",
+      "keywords",
+      "marketing",
+      "analytics",
+      "blog",
+      "competitor research",
+      "google",
+      "paid",
+      "enterprise"
+    ],
+    "officialUrl": "https://www.semrush.com/ai/"
+  },
+  {
+    "id": "dir-spline-ai",
+    "name": "Spline AI",
+    "provider": "Spline",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Image & Video",
+    "categories": [
+      "Image & Video",
+      "Coding"
+    ],
+    "releaseDate": "2026-09-07",
+    "isNew": false,
+    "description": "Interactive 3D web design tool with AI texture generation, 3D prompt prototyping, and direct React/HTML embeds.",
+    "tags": [
+      "3d",
+      "website",
+      "interactive",
+      "design",
+      "ui",
+      "animation",
+      "webgl",
+      "texture",
+      "react"
+    ],
+    "officialUrl": "https://spline.design/ai"
+  },
+  {
+    "id": "dir-openrouter",
+    "name": "OpenRouter",
+    "provider": "OpenRouter",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Open Source"
+    ],
+    "releaseDate": "2026-12-01",
+    "isNew": true,
+    "description": "Unified API gateway giving access to 450+ free and paid AI models from OpenAI, Google, Anthropic, DeepSeek, and more.",
+    "tags": [
+      "api",
+      "developer",
+      "multi-model",
+      "coding",
+      "free api",
+      "llm",
+      "routing",
+      "open source"
+    ],
+    "officialUrl": "https://openrouter.ai/"
+  },
+  {
+    "id": "dir-groq",
+    "name": "GroqCloud",
+    "provider": "Groq",
+    "pricingType": "freemium",
+    "pricingLabel": "Free Tier",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Open Source"
+    ],
+    "releaseDate": "2026-10-10",
+    "isNew": false,
+    "description": "Ultra-low-latency LPU inference cloud offering blazing-fast open-weight LLM and Whisper APIs with a free developer tier.",
+    "tags": [
+      "api",
+      "fast",
+      "low latency",
+      "coding",
+      "open source",
+      "whisper",
+      "llama",
+      "developer",
+      "free api"
+    ],
+    "officialUrl": "https://groq.com/"
+  },
+  {
+    "id": "dir-supabase-ai",
+    "name": "Supabase AI Assistant",
+    "provider": "Supabase",
+    "pricingType": "freemium",
+    "pricingLabel": "Freemium",
+    "isFree": true,
+    "isPaid": false,
+    "category": "Coding",
+    "categories": [
+      "Coding",
+      "Open Source"
+    ],
+    "releaseDate": "2026-10-03",
+    "isNew": false,
+    "description": "Open-source Postgres platform with built-in AI SQL authoring, pgvector semantic search, RLS debugging, and Edge Functions.",
+    "tags": [
+      "coding",
+      "database",
+      "sql",
+      "postgres",
+      "open source",
+      "backend",
+      "api",
+      "vector",
+      "developer"
+    ],
+    "officialUrl": "https://supabase.com/"
+  },
+  {
+    "id": "dir-copy-ai",
+    "name": "Copy.ai",
+    "provider": "Copy.ai",
+    "pricingType": "paid",
+    "pricingLabel": "Paid",
+    "trialBadge": "200 One-Time Credits",
+    "isFree": false,
+    "isPaid": true,
+    "category": "Productivity",
+    "categories": [
+      "Productivity",
+      "Writing & Chat"
+    ],
+    "releaseDate": "2026-08-14",
+    "isNew": false,
+    "description": "Go-to-market AI platform automating sales outreach, SEO blog workflows, social copy, and lead research pipelines.",
+    "tags": [
+      "marketing",
+      "seo",
+      "sales",
+      "copywriting",
+      "automation",
+      "email",
+      "blog",
+      "workflow",
+      "writing"
+    ],
+    "officialUrl": "https://www.copy.ai/"
+  }
+]

@@ -1,0 +1,2573 @@
+[
+  {
+    "id": "claude-fable-5-2-max",
+    "name": "Claude Fable 5.2 (Max)",
+    "apiId": "claude-fable-5-2",
+    "provider": "Anthropic",
+    "providerId": "anthropic",
+    "family": "Claude Fable",
+    "releaseDate": "2026-11-09",
+    "intelligenceIndex": 62,
+    "arenaElo": 1538,
+    "codingScore": 96,
+    "codingBenchmarkLabel": "Composite / Agentic SWE",
+    "visionScore": 91,
+    "visionBenchmarkLabel": "Multimodal Docs / UI",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "ttftSeconds": 2.45,
+    "throughputTps": 68,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 8,
+    "outputPricePer1M": 40,
+    "cachedInputPricePer1M": 0.2,
+    "pricingNote": "Prompt caching: $10/MTok 5m write, $16/MTok 1h write, $0.20/MTok read.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Deep Reasoning",
+      "Coding Agents",
+      "Long-Horizon Tasks"
+    ],
+    "strengths": [
+      "#1 on Artificial Analysis Intelligence Index v5.1 (62)",
+      "~74.2% on Humanity's Last Exam (HLE) benchmark suite",
+      "Strongest long-horizon agentic execution & technical synthesis"
+    ],
+    "limitations": [
+      "Premium frontier token pricing ($8 / $40 per 1M)",
+      "No native audio or full-duplex video stream",
+      "Higher TTFT in Max reasoning effort mode"
+    ],
+    "sourceTag": "AA v5.1 + Anthropic Pricing",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://platform.claude.com/docs/release-notes"
+  },
+  {
+    "id": "gpt-6-3-astra-max",
+    "name": "GPT-6.3 Astra (Max)",
+    "apiId": "gpt-6.3-astra",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "family": "GPT-6.3",
+    "releaseDate": "2026-12-11",
+    "intelligenceIndex": 61,
+    "arenaElo": 1542,
+    "codingScore": 95,
+    "codingBenchmarkLabel": "Terminal-Bench / Agent Arena",
+    "visionScore": 95,
+    "visionBenchmarkLabel": "Native Video & Vision",
+    "contextWindow": 1050000,
+    "maxOutputTokens": 128000,
+    "ttftSeconds": 1.65,
+    "throughputTps": 86,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 8,
+    "outputPricePer1M": 40,
+    "cachedInputPricePer1M": 0.4,
+    "pricingNote": "Calls >272K input tokens scale to $16.00 input / $60.00 output per 1M.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "Autonomous Agents",
+      "Video Understanding",
+      "Terminal Coding"
+    ],
+    "strengths": [
+      "Persistent Mode runs complex multi-hour tasks for up to 24h",
+      "Native audio and video understanding via video_read tool",
+      "~25% faster inference vs GPT-6.2 Astra; #1 Agent Arena tier"
+    ],
+    "limitations": [
+      "2x/1.5x long-context cliff beyond 272K input tokens",
+      "Closed weights; API/subscription access only"
+    ],
+    "sourceTag": "AA v5.1 + OpenAI Docs",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://openai.com/api/changelog/"
+  },
+  {
+    "id": "gemini-4-neon-xhigh",
+    "name": "Gemini 4 Neon (Xhigh)",
+    "apiId": "gemini-4-neon",
+    "provider": "Google",
+    "providerId": "google",
+    "family": "Gemini 4",
+    "releaseDate": "2026-11-18",
+    "intelligenceIndex": 59,
+    "arenaElo": 1533,
+    "codingScore": 92,
+    "codingBenchmarkLabel": "Security & Orchestration",
+    "visionScore": 94,
+    "visionBenchmarkLabel": "Native Multimodal",
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 1.38,
+    "throughputTps": 98,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 3,
+    "outputPricePer1M": 15,
+    "cachedInputPricePer1M": 0.15,
+    "pricingNote": "No free API tier; 95% cache read discount ($0.15/1M).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "Price/Intelligence",
+      "Code Security",
+      "Orchestration"
+    ],
+    "strengths": [
+      "Score 59 on AA v5.1 at less than 40% of frontier $8/$40 pricing",
+      "Flexible thinking effort levels (low, medium, high, xhigh)",
+      "Full 1M native multimodal context window"
+    ],
+    "limitations": [
+      "No free developer tier",
+      "Cache write pricing adjustment scheduled Jan 12, 2027"
+    ],
+    "sourceTag": "AA v5.1 + Google Docs",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.google.dev/gemini-api/docs/release-notes"
+  },
+  {
+    "id": "gemini-4-carbon-high",
+    "name": "Gemini 4 Carbon (High)",
+    "apiId": "gemini-4-carbon",
+    "provider": "Google",
+    "providerId": "google",
+    "family": "Gemini 4",
+    "releaseDate": "2026-11-10",
+    "intelligenceIndex": 55,
+    "arenaElo": 1539,
+    "codingScore": 91,
+    "codingBenchmarkLabel": "Long-Horizon Engineering",
+    "visionScore": 96,
+    "visionBenchmarkLabel": "Native Video/Audio/Vision",
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 1.85,
+    "throughputTps": 74,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 4,
+    "outputPricePer1M": 20,
+    "cachedInputPricePer1M": 0.2,
+    "pricingNote": "Standard pricing since Dec 1, 2026 (intro was $2/$10).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "Arena Text #1",
+      "Multimodal Analysis",
+      "Scientific Workflows"
+    ],
+    "strengths": [
+      "Frequently claims #1 on standard text Arena Elo (~1539)",
+      "Best-in-class native multimodal & long-context ingestion",
+      "Half the list price of GPT-6.3 Astra / Claude Fable 5.2"
+    ],
+    "limitations": [
+      "Trails Fable 5.2 & Astra Max slightly on AA v5.1 composite",
+      "Standard rate doubled post-Nov 30 intro window"
+    ],
+    "sourceTag": "AA v5.1 + OpenLM Arena",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.google.dev/gemini-api/docs/release-notes"
+  },
+  {
+    "id": "claude-opus-5-5",
+    "name": "Claude Opus 5.5",
+    "apiId": "claude-opus-5-5",
+    "provider": "Anthropic",
+    "providerId": "anthropic",
+    "family": "Claude 5.5",
+    "releaseDate": "2026-09-22",
+    "intelligenceIndex": 54,
+    "arenaElo": 1524,
+    "codingScore": 93,
+    "codingBenchmarkLabel": "Claude Code / Agentic SWE",
+    "visionScore": 89,
+    "visionBenchmarkLabel": "Visual Code & Docs",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "ttftSeconds": 1.72,
+    "throughputTps": 76,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 4,
+    "outputPricePer1M": 20,
+    "cachedInputPricePer1M": 0.2,
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Complex Knowledge Work",
+      "PR Reviews",
+      "Architecture"
+    ],
+    "strengths": [
+      "Deep reliability for multi-file Claude Code refactors",
+      "Strong calibration & nuanced writing quality",
+      "Half the price of Fable 5.2 with 1M context window"
+    ],
+    "limitations": [
+      "No native audio or video inputs",
+      "Superseded at the top reasoning tier by Fable 5.2"
+    ],
+    "sourceTag": "Anthropic Docs (Est. sub-scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://platform.claude.com/docs/release-notes"
+  },
+  {
+    "id": "gemini-4-argon",
+    "name": "Gemini 4 Argon",
+    "apiId": "gemini-4-argon",
+    "provider": "Google",
+    "providerId": "google",
+    "family": "Gemini 4",
+    "releaseDate": "2026-10-13",
+    "intelligenceIndex": 52,
+    "arenaElo": 1518,
+    "codingScore": 87,
+    "codingBenchmarkLabel": "Estimated Composite",
+    "visionScore": 92,
+    "visionBenchmarkLabel": "Native Multimodal",
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 1.25,
+    "throughputTps": 104,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 4,
+    "outputPricePer1M": 20,
+    "cachedInputPricePer1M": 0.2,
+    "pricingNote": "Standard pricing since Dec 1, 2026.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "Efficient Reasoning",
+      "Enterprise Docs",
+      "Multimodal"
+    ],
+    "strengths": [
+      "Balanced reasoning depth with snappy throughput",
+      "Strong Gemini 4 multimodal compatibility"
+    ],
+    "limitations": [
+      "Shares $4/$20 pricing with newer, stronger Carbon & Neon tiers"
+    ],
+    "sourceTag": "Google Docs (Est. sub-scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.google.dev/gemini-api/docs/release-notes"
+  },
+  {
+    "id": "muse-wonder",
+    "name": "Muse Wonder",
+    "apiId": "muse-wonder-full",
+    "provider": "Meta / Muse",
+    "providerId": "meta",
+    "family": "Muse",
+    "releaseDate": "2026-10-28",
+    "intelligenceIndex": 53,
+    "arenaElo": 1521,
+    "codingScore": 91,
+    "codingBenchmarkLabel": "DesignArena / WebDev",
+    "visionScore": 90,
+    "visionBenchmarkLabel": "UI / Frontend Multimodal",
+    "contextWindow": 512000,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 1.4,
+    "throughputTps": 92,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 5,
+    "outputPricePer1M": 25,
+    "cachedInputPricePer1M": 0.5,
+    "pricingNote": "Gateway pricing $4–$6 in / $20–$30 out; consumer Power $20/mo, Max $100/mo.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Frontend & UI Design",
+      "Cloud VM Agents",
+      "Personal Workflows"
+    ],
+    "strengths": [
+      "Top-tier rankings on DesignArena HTML/WebDev creative coding",
+      "Tightly integrated with Meta Muse secure cloud VM agent",
+      "Strong autonomous multi-app orchestration"
+    ],
+    "limitations": [
+      "Proprietary unlike Meta's Llama open-weight series",
+      "Pricing varies across third-party gateways"
+    ],
+    "sourceTag": "DesignArena + Gateway Pricing",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.meta.com/blog/"
+  },
+  {
+    "id": "kimi-k3-1-pro",
+    "name": "Kimi K3.1 Pro",
+    "apiId": "kimi-k3.1-pro",
+    "provider": "Moonshot AI",
+    "providerId": "moonshot",
+    "family": "Kimi K3",
+    "releaseDate": "2026-11-04",
+    "intelligenceIndex": 53,
+    "arenaElo": 1516,
+    "codingScore": 89,
+    "codingBenchmarkLabel": "Long-Context Code",
+    "visionScore": 84,
+    "visionBenchmarkLabel": "Document QA",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 2.1,
+    "throughputTps": 62,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 1.8,
+    "outputPricePer1M": 7.2,
+    "cachedInputPricePer1M": 0.18,
+    "pricingNote": "Open checkpoint under Kimi Pro License (datacenter footprint).",
+    "licenseType": "Open",
+    "licenseName": "Kimi Pro License",
+    "parameters": "2.8T MoE",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Massive Context",
+      "Open-Weights Research",
+      "Document Retrieval"
+    ],
+    "strengths": [
+      "Near-frontier performance among open-weight / custom-license models",
+      "Native 1M token window for entire books & codebases",
+      "Strong knowledge retrieval accuracy"
+    ],
+    "limitations": [
+      "2.8T MoE requires datacenter-scale hosting",
+      "Custom commercial license terms rather than MIT/Apache"
+    ],
+    "sourceTag": "Community Benchmarks (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://platform.moonshot.ai"
+  },
+  {
+    "id": "gpt-6-2-sol",
+    "name": "GPT-6.2 Sol",
+    "apiId": "gpt-6.2-sol",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "family": "GPT-6.2",
+    "releaseDate": "2026-11-17",
+    "intelligenceIndex": 51,
+    "arenaElo": 1512,
+    "codingScore": 89,
+    "codingBenchmarkLabel": "Routine / Multi-step Code",
+    "visionScore": 88,
+    "visionBenchmarkLabel": "General Multimodal",
+    "contextWindow": 1050000,
+    "maxOutputTokens": 128000,
+    "ttftSeconds": 0.78,
+    "throughputTps": 134,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2,
+    "outputPricePer1M": 10,
+    "cachedInputPricePer1M": 0.2,
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Daily Workhorse",
+      "High-Volume API",
+      "Balanced Coding"
+    ],
+    "strengths": [
+      "Full 1.05M token envelope at 1/4th of Astra flagship pricing",
+      "Reliable multi-step tool calling and structured outputs",
+      "Low latency suitable for interactive copilots"
+    ],
+    "limitations": [
+      "Trails Astra/Fable on frontier scientific proofs",
+      "Closed weights"
+    ],
+    "sourceTag": "OpenAI Docs + OpenRouter",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://openai.com/api/changelog/"
+  },
+  {
+    "id": "claude-sonnet-5-5",
+    "name": "Claude Sonnet 5.5",
+    "apiId": "claude-sonnet-5-5",
+    "provider": "Anthropic",
+    "providerId": "anthropic",
+    "family": "Claude 5.5",
+    "releaseDate": "2026-09-28",
+    "intelligenceIndex": 50,
+    "arenaElo": 1510,
+    "codingScore": 90,
+    "codingBenchmarkLabel": "Everyday Engineering",
+    "visionScore": 87,
+    "visionBenchmarkLabel": "UI & Diagrams",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "ttftSeconds": 0.72,
+    "throughputTps": 128,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2,
+    "outputPricePer1M": 10,
+    "cachedInputPricePer1M": 0.1,
+    "pricingNote": "Cache reads halved post-launch to $0.10/MTok.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Everyday Coding",
+      "Prompt Caching",
+      "Enterprise Apps"
+    ],
+    "strengths": [
+      "Exceptional coding reliability per dollar",
+      "Ultra-low $0.10/MTok cached read cost for IDE agents",
+      "1M token context with 128K output ceiling"
+    ],
+    "limitations": [
+      "No native video/audio streaming",
+      "Slightly less creative depth than Opus 5.5 / Fable 5.2"
+    ],
+    "sourceTag": "Anthropic Pricing Docs",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://platform.claude.com/docs/release-notes"
+  },
+  {
+    "id": "glm-5-3",
+    "name": "GLM-5.3",
+    "apiId": "glm-5.3",
+    "provider": "Zhipu AI",
+    "providerId": "zhipu",
+    "family": "GLM-5",
+    "releaseDate": "2026-11-22",
+    "intelligenceIndex": 49,
+    "arenaElo": 1498,
+    "codingScore": 90,
+    "codingBenchmarkLabel": "Long-Horizon Coding",
+    "visionScore": 80,
+    "visionBenchmarkLabel": "Estimated Multimodal",
+    "contextWindow": 256000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 1.15,
+    "throughputTps": 96,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0.9,
+    "outputPricePer1M": 3.2,
+    "cachedInputPricePer1M": 0.15,
+    "licenseType": "Open",
+    "licenseName": "Zhipu Community Open",
+    "parameters": "MoE (Open Weights)",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Coding Loops",
+      "Open-Weights Agents",
+      "Budget Engineering"
+    ],
+    "strengths": [
+      "Purpose-tuned for iterative autonomous software engineering loops",
+      "Competitive open-weights alternative for multi-step debugging"
+    ],
+    "limitations": [
+      "Smaller context window (256K) than 1M flagship peers",
+      "Community license terms apply"
+    ],
+    "sourceTag": "Community Trackers (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://bigmodel.cn"
+  },
+  {
+    "id": "gemini-4-hydrogen",
+    "name": "Gemini 4 Hydrogen",
+    "apiId": "gemini-4-hydrogen",
+    "provider": "Google",
+    "providerId": "google",
+    "family": "Gemini 4",
+    "releaseDate": "2026-11-12",
+    "intelligenceIndex": 48,
+    "arenaElo": 1496,
+    "codingScore": 86,
+    "codingBenchmarkLabel": "Fast Agentic Coding",
+    "visionScore": 90,
+    "visionBenchmarkLabel": "Native Multimodal",
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 0.56,
+    "throughputTps": 162,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 1.5,
+    "outputPricePer1M": 7.5,
+    "cachedInputPricePer1M": 0.075,
+    "pricingNote": "Free tier available on select Google AI Studio plans.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "Speed + Quality",
+      "Daily Agents",
+      "Free Tier Dev"
+    ],
+    "strengths": [
+      "Built for fast everyday coding and agentic workflows",
+      "Native 1M multimodal context with select free-tier access",
+      "Noticeably snappier than Carbon/Argon"
+    ],
+    "limitations": [
+      "Lower ceiling on hardest math/research prompts than Neon/Carbon"
+    ],
+    "sourceTag": "Google Docs (Est. sub-scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.google.dev/gemini-api/docs/release-notes"
+  },
+  {
+    "id": "deepseek-v4-pro",
+    "name": "DeepSeek-V4 Pro",
+    "apiId": "deepseek-v4-pro",
+    "provider": "DeepSeek",
+    "providerId": "deepseek",
+    "family": "DeepSeek V4",
+    "releaseDate": "2026-10-14",
+    "intelligenceIndex": 49,
+    "arenaElo": 1502,
+    "codingScore": 88,
+    "codingBenchmarkLabel": "Math & SWE Open Tier",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / Code Only",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 1.32,
+    "throughputTps": 82,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 1.32,
+    "outputPricePer1M": 3.96,
+    "cachedInputPricePer1M": 0.14,
+    "licenseType": "Open",
+    "licenseName": "MIT",
+    "parameters": "1.6T MoE",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "MIT Open Weights",
+      "Math & Reasoning",
+      "Low-Cost Frontier"
+    ],
+    "strengths": [
+      "Permissive MIT license — unrestricted commercial adoption",
+      "Massive 1M context window inside a 1.6T MoE open architecture",
+      "Undercuts western $4–$8 frontier APIs dramatically"
+    ],
+    "limitations": [
+      "Requires multi-GPU H100 cluster for self-hosting",
+      "No native image/video input modality"
+    ],
+    "sourceTag": "DeepSeek Docs + OpenMark",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://api-docs.deepseek.com/changelog"
+  },
+  {
+    "id": "grok-4-7",
+    "name": "Grok 4.7",
+    "apiId": "grok-4.7",
+    "provider": "xAI",
+    "providerId": "xai",
+    "family": "Grok 4",
+    "releaseDate": "2026-10-30",
+    "intelligenceIndex": 48,
+    "arenaElo": 1495,
+    "codingScore": 84,
+    "codingBenchmarkLabel": "Estimated Composite",
+    "visionScore": 85,
+    "visionBenchmarkLabel": "Estimated Vision",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 0.92,
+    "throughputTps": 115,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2,
+    "outputPricePer1M": 6,
+    "cachedInputPricePer1M": 0.25,
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Search",
+      "Code"
+    ],
+    "bestFor": [
+      "Live Social Signals",
+      "Fast Reasoning",
+      "Low Output Cost"
+    ],
+    "strengths": [
+      "Competitive $2 / $6 output pricing vs $10+ peers",
+      "Real-time web & social context awareness"
+    ],
+    "limitations": [
+      "Smaller ecosystem of native IDE agent tooling vs Claude/OpenAI"
+    ],
+    "sourceTag": "OpenMark Pricing (Est. scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://x.ai"
+  },
+  {
+    "id": "perplexity-sonar-deep-research",
+    "name": "Sonar Deep Research",
+    "apiId": "sonar-deep-research",
+    "provider": "Perplexity",
+    "providerId": "perplexity",
+    "family": "Sonar",
+    "releaseDate": "2026-11-02",
+    "intelligenceIndex": 47,
+    "arenaElo": 1484,
+    "codingScore": 74,
+    "codingBenchmarkLabel": "Search-as-Code Synthesis",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Web / Doc Grounded",
+    "contextWindow": 200000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 3.8,
+    "throughputTps": 72,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2,
+    "outputPricePer1M": 8,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Plus search/citation request fees; supports reasoning_effort (low/med/high). Pro $20/mo, Max $200/mo.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Multi-model Orchestrator",
+    "modalities": [
+      "Text",
+      "Search"
+    ],
+    "bestFor": [
+      "Deep Research",
+      "Cited Synthesis",
+      "Market Reports"
+    ],
+    "strengths": [
+      "Search-as-Code parallelizes queries across thousands of web & licensed sources",
+      "Pulls from Statista, PitchBook, CB Insights inside Perplexity Computer",
+      "Tunable reasoning_effort (low/medium/high) in Sonar API"
+    ],
+    "limitations": [
+      "Higher latency due to multi-step web crawling & verification",
+      "Not built as a standalone code-editing or vision model"
+    ],
+    "sourceTag": "Perplexity Changelog",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://docs.perplexity.ai/changelog"
+  },
+  {
+    "id": "perplexity-sonar-pro",
+    "name": "Sonar Pro",
+    "apiId": "sonar-pro",
+    "provider": "Perplexity",
+    "providerId": "perplexity",
+    "family": "Sonar",
+    "releaseDate": "2026-09-15",
+    "intelligenceIndex": 42,
+    "arenaElo": 1468,
+    "codingScore": 70,
+    "codingBenchmarkLabel": "Grounded Snippets",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Search Grounded",
+    "contextWindow": 200000,
+    "maxOutputTokens": 16384,
+    "ttftSeconds": 0.95,
+    "throughputTps": 110,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 3,
+    "outputPricePer1M": 15,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "+ ~$0.005/request search grounding fee in fast mode.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Search-Grounded LLM",
+    "modalities": [
+      "Text",
+      "Search"
+    ],
+    "bestFor": [
+      "Live Web Answers",
+      "Inline Citations",
+      "Comet Integration"
+    ],
+    "strengths": [
+      "Built-in fresh web grounding with structured citations out of the box",
+      "Low-latency search API replacement for custom RAG pipelines"
+    ],
+    "limitations": [
+      "Additional per-request search charges stack at high volume"
+    ],
+    "sourceTag": "Perplexity Docs",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://docs.perplexity.ai/changelog"
+  },
+  {
+    "id": "qwen-max",
+    "name": "Qwen Max",
+    "apiId": "qwen-max",
+    "provider": "Alibaba Qwen",
+    "providerId": "qwen",
+    "family": "Qwen Max",
+    "releaseDate": "2026-10-08",
+    "intelligenceIndex": 44,
+    "arenaElo": 1479,
+    "codingScore": 84,
+    "codingBenchmarkLabel": "Multilingual & Structured",
+    "visionScore": 81,
+    "visionBenchmarkLabel": "Estimated Vision",
+    "contextWindow": 256000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 0.88,
+    "throughputTps": 108,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 1.25,
+    "outputPricePer1M": 3.75,
+    "cachedInputPricePer1M": 0.25,
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Multilingual",
+      "JSON Extraction",
+      "Cost Efficiency"
+    ],
+    "strengths": [
+      "Industry-leading Asian & multilingual fluency",
+      "Aggressive $1.25 / $3.75 enterprise API pricing"
+    ],
+    "limitations": [
+      "Closed API checkpoint (use Qwen4-35B-A3B for open weights)"
+    ],
+    "sourceTag": "OpenMark Pricing (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://www.alibabacloud.com"
+  },
+  {
+    "id": "mistral-large-4",
+    "name": "Mistral Large 4",
+    "apiId": "mistral-large-4",
+    "provider": "Mistral AI",
+    "providerId": "mistral",
+    "family": "Mistral Large",
+    "releaseDate": "2026-10-20",
+    "intelligenceIndex": 43,
+    "arenaElo": 1475,
+    "codingScore": 83,
+    "codingBenchmarkLabel": "EU Enterprise Tasks",
+    "visionScore": 79,
+    "visionBenchmarkLabel": "Estimated Vision",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 0.82,
+    "throughputTps": 116,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0.75,
+    "outputPricePer1M": 2.25,
+    "cachedInputPricePer1M": 0.1,
+    "pricingNote": "776K–1M context window; priced ~$0.70–$0.77 in / $2.10–$2.31 out.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "EU Compliance",
+      "Strict Instructions",
+      "Low Cost 1M"
+    ],
+    "strengths": [
+      "Strong GDPR / EU data residency alignment",
+      "Extremely economical ~$0.75/$2.25 pricing with near-1M context"
+    ],
+    "limitations": [
+      "Trails frontier US flagships on hardest scientific reasoning"
+    ],
+    "sourceTag": "Mistral Docs + OpenMark",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://docs.mistral.ai/res/release-notes/"
+  },
+  {
+    "id": "muse-spark-1-3",
+    "name": "Muse Spark 1.3",
+    "apiId": "muse-spark-1.3",
+    "provider": "Meta / Muse",
+    "providerId": "meta",
+    "family": "Muse",
+    "releaseDate": "2026-10-16",
+    "intelligenceIndex": 42,
+    "arenaElo": 1472,
+    "codingScore": 81,
+    "codingBenchmarkLabel": "Frontend & General",
+    "visionScore": 86,
+    "visionBenchmarkLabel": "Creative Visuals",
+    "contextWindow": 256000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 0.58,
+    "throughputTps": 154,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 1.5,
+    "outputPricePer1M": 5.25,
+    "cachedInputPricePer1M": 0.2,
+    "pricingNote": "Gateway pricing range ~$1.25–$1.88 input / $4.25–$6.38 output.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Creative Prototyping",
+      "Balanced Cost",
+      "Fast UI Gen"
+    ],
+    "strengths": [
+      "Fast creative/UI generation at ~1/3rd the cost of Muse Wonder",
+      "Consistent instruction adherence for product workflows"
+    ],
+    "limitations": [
+      "Smaller context window than 1M peers"
+    ],
+    "sourceTag": "Gateway Pricing (Est. scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.meta.com/blog/"
+  },
+  {
+    "id": "gemini-3-8-flash",
+    "name": "Gemini 3.8 Flash",
+    "apiId": "gemini-3.8-flash",
+    "provider": "Google",
+    "providerId": "google",
+    "family": "Gemini 3.8",
+    "releaseDate": "2026-09-02",
+    "intelligenceIndex": 44,
+    "arenaElo": 1482,
+    "codingScore": 85,
+    "codingBenchmarkLabel": "Multi-file Refactoring",
+    "visionScore": 88,
+    "visionBenchmarkLabel": "Native Multimodal",
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 0.36,
+    "throughputTps": 198,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0.75,
+    "outputPricePer1M": 3.75,
+    "cachedInputPricePer1M": 0.075,
+    "pricingNote": "Intro rate through Dec 31, 2026; moves to $1.50/$7.50 on Jan 1, 2027.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "Low-Latency Multimodal",
+      "Tool Orchestration",
+      "1M Flash"
+    ],
+    "strengths": [
+      "Adjustable thinking levels (low, medium, high) in a Flash tier",
+      "1M context with blazing ~0.36s TTFT & multimodal input"
+    ],
+    "limitations": [
+      "Scheduled price doubling effective Jan 1, 2027"
+    ],
+    "sourceTag": "Google Docs + LiteLLM",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.google.dev/gemini-api/docs/release-notes"
+  },
+  {
+    "id": "deepseek-v4-1-flash-1214",
+    "name": "DeepSeek-V4.1-Flash 1214",
+    "apiId": "deepseek-v4.1-flash",
+    "provider": "DeepSeek",
+    "providerId": "deepseek",
+    "family": "DeepSeek V4.1",
+    "releaseDate": "2026-12-14",
+    "intelligenceIndex": 38,
+    "arenaElo": 1465,
+    "codingScore": 84,
+    "codingBenchmarkLabel": "57% Terminal-Bench 4.1",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / Tool-Use",
+    "contextWindow": 512000,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 0.34,
+    "throughputTps": 212,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.45,
+    "outputPricePer1M": 1.8,
+    "cachedInputPricePer1M": 0.05,
+    "pricingNote": "API range $0.30–$0.60 input / $1.20–$2.40 output across hosts.",
+    "licenseType": "Open",
+    "licenseName": "MIT",
+    "parameters": "MoE Flash (MIT)",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "Parallel Tool Calling",
+      "High-Volume Agents",
+      "Value Coding"
+    ],
+    "strengths": [
+      "Newest major release (Dec 14, 2026) with MIT license",
+      "Strong 57% Terminal-Bench 4.1 resolution at sub-$0.50 input pricing",
+      "Optimized for parallel tool calls and low inference overhead"
+    ],
+    "limitations": [
+      "38 composite score on AA v5.1 trails frontier Max models",
+      "Text/code focused (no native vision/audio)"
+    ],
+    "sourceTag": "AA v5.1 + Terminal-Bench",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://api-docs.deepseek.com/changelog"
+  },
+  {
+    "id": "gpt-live-1-2",
+    "name": "GPT-Live-1.2",
+    "apiId": "gpt-live-1.2",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "family": "GPT-Live",
+    "releaseDate": "2026-11-24",
+    "intelligenceIndex": 36,
+    "arenaElo": 1455,
+    "codingScore": 62,
+    "codingBenchmarkLabel": "Realtime Tool Assist",
+    "visionScore": 89,
+    "visionBenchmarkLabel": "Live Video / Screen-Share",
+    "contextWindow": 128000,
+    "maxOutputTokens": 16384,
+    "ttftSeconds": 0.28,
+    "throughputTps": 185,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2.5,
+    "outputPricePer1M": 10,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Realtime voice/video billed by audio/video token tiers in API.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video"
+    ],
+    "bestFor": [
+      "Full-Duplex Voice",
+      "Screen Sharing",
+      "Live Support"
+    ],
+    "strengths": [
+      "Full-duplex conversational voice with live video & screen-sharing",
+      "Sub-300ms conversational turnaround for natural interruptions"
+    ],
+    "limitations": [
+      "Not intended for deep batch coding or heavy mathematical proofs"
+    ],
+    "sourceTag": "OpenAI Changelog (Est. scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://openai.com/api/changelog/"
+  },
+  {
+    "id": "llama-4-maverick",
+    "name": "Llama 4 Maverick",
+    "apiId": "llama-4-maverick",
+    "provider": "Meta / Muse",
+    "providerId": "meta",
+    "family": "Llama 4",
+    "releaseDate": "2026-07-15",
+    "intelligenceIndex": 39,
+    "arenaElo": 1462,
+    "codingScore": 78,
+    "codingBenchmarkLabel": "Open Ecosystem Standard",
+    "visionScore": 82,
+    "visionBenchmarkLabel": "Native Multimodal",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 0.48,
+    "throughputTps": 165,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.25,
+    "outputPricePer1M": 0.75,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Open",
+    "licenseName": "Meta Community License",
+    "parameters": "MoE (Open Weights)",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Broad Ecosystem",
+      "Ollama/vLLM",
+      "Self-Hosting"
+    ],
+    "strengths": [
+      "Unmatched ecosystem tooling across Ollama, vLLM, LangChain & vector DBs",
+      "Strong general multimodal utility across open-weight clouds"
+    ],
+    "limitations": [
+      "Meta Community License caps hyperscale MAUs without custom agreement",
+      "Outpaced on raw reasoning by newer DeepSeek V4 & Kimi K3.1"
+    ],
+    "sourceTag": "Open Ecosystem Trackers (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.meta.com/blog/"
+  },
+  {
+    "id": "claude-haiku-5-5",
+    "name": "Claude Haiku 5.5",
+    "apiId": "claude-haiku-5-5",
+    "provider": "Anthropic",
+    "providerId": "anthropic",
+    "family": "Claude 5.5",
+    "releaseDate": "2026-10-07",
+    "intelligenceIndex": 35,
+    "arenaElo": 1448,
+    "codingScore": 76,
+    "codingBenchmarkLabel": "Fast Routing / Triage",
+    "visionScore": 74,
+    "visionBenchmarkLabel": "Fast Vision",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "ttftSeconds": 0.25,
+    "throughputTps": 265,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.1,
+    "outputPricePer1M": 0.5,
+    "cachedInputPricePer1M": 0.01,
+    "pricingNote": "Up to 100K tokens: $0.10/$0.50 (cache read $0.01). Over 100K: $0.50/$2.50.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code"
+    ],
+    "bestFor": [
+      "Routing & Triage",
+      "Live Support",
+      "Ultra-Cheap 1M"
+    ],
+    "strengths": [
+      "Extraordinary $0.10 / $0.50 pricing with $0.01/MTok cache reads",
+      "Full 1M context window at ~250ms TTFT",
+      "High-volume classification & guardrails workhorse"
+    ],
+    "limitations": [
+      "Not meant for deep multi-hour coding or open-ended proofs",
+      "5x pricing step above 100K input tokens"
+    ],
+    "sourceTag": "Anthropic Pricing Docs",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://platform.claude.com/docs/release-notes"
+  },
+  {
+    "id": "grok-4-1-fast",
+    "name": "Grok 4.1 Fast",
+    "apiId": "grok-4.1-fast",
+    "provider": "xAI",
+    "providerId": "xai",
+    "family": "Grok 4",
+    "releaseDate": "2026-09-18",
+    "intelligenceIndex": 37,
+    "arenaElo": 1446,
+    "codingScore": 75,
+    "codingBenchmarkLabel": "Fast Code Assist",
+    "visionScore": 76,
+    "visionBenchmarkLabel": "Estimated Vision",
+    "contextWindow": 2000000,
+    "maxOutputTokens": 65536,
+    "ttftSeconds": 0.29,
+    "throughputTps": 248,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.2,
+    "outputPricePer1M": 0.5,
+    "cachedInputPricePer1M": 0.05,
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Search",
+      "Code"
+    ],
+    "bestFor": [
+      "2M Context Window",
+      "High Throughput",
+      "Bulk Summarization"
+    ],
+    "strengths": [
+      "Largest context window among major APIs (2,000,000 tokens)",
+      "Ultra-low $0.20 / $0.50 per 1M token pricing",
+      "High sustained throughput (~248 tok/s)"
+    ],
+    "limitations": [
+      "Non-reasoning fast tier lags flagship reasoning benchmarks"
+    ],
+    "sourceTag": "OpenMark Pricing (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://x.ai"
+  },
+  {
+    "id": "qwen4-35b-a3b",
+    "name": "Qwen4-35B-A3B",
+    "apiId": "qwen4-35b-a3b",
+    "provider": "Alibaba Qwen",
+    "providerId": "qwen",
+    "family": "Qwen4",
+    "releaseDate": "2026-11-26",
+    "intelligenceIndex": 36,
+    "arenaElo": 1442,
+    "codingScore": 79,
+    "codingBenchmarkLabel": "Local Workstation MoE",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / Tool-Use",
+    "contextWindow": 256000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 0.31,
+    "throughputTps": 220,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.12,
+    "outputPricePer1M": 0.38,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Free to self-host; low-cost cloud gateway rates listed.",
+    "licenseType": "Open",
+    "licenseName": "Apache 2.0 / Open",
+    "parameters": "35B MoE (3B active)",
+    "modalities": [
+      "Text",
+      "Code",
+      "Edge"
+    ],
+    "bestFor": [
+      "Local Workstations",
+      "Multilingual Open",
+      "Low VRAM"
+    ],
+    "strengths": [
+      "Big n-gram embedding MoE design tailored for VRAM-constrained local GPUs",
+      "Only 3B active parameters per token yields blazing local inference",
+      "Strong multilingual & structured extraction performance"
+    ],
+    "limitations": [
+      "Smaller ceiling than datacenter-scale MoE flagships"
+    ],
+    "sourceTag": "Interconnects + Open Trackers",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://www.alibabacloud.com"
+  },
+  {
+    "id": "mistral-small-4",
+    "name": "Mistral Small 4",
+    "apiId": "mistral-small-4",
+    "provider": "Mistral AI",
+    "providerId": "mistral",
+    "family": "Mistral Small",
+    "releaseDate": "2026-09-25",
+    "intelligenceIndex": 33,
+    "arenaElo": 1428,
+    "codingScore": 72,
+    "codingBenchmarkLabel": "Structured / Enterprise",
+    "visionScore": 70,
+    "visionBenchmarkLabel": "Basic Vision",
+    "contextWindow": 256000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 0.27,
+    "throughputTps": 238,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.15,
+    "outputPricePer1M": 0.6,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Open",
+    "licenseName": "Apache 2.0",
+    "parameters": "Mid-size Open",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code",
+      "Edge"
+    ],
+    "bestFor": [
+      "Apache 2.0 Compliance",
+      "Single-GPU Host",
+      "EU Privacy"
+    ],
+    "strengths": [
+      "Clean Apache 2.0 license ideal for strict corporate legal review",
+      "Runs comfortably on a single high-end enterprise GPU"
+    ],
+    "limitations": [
+      "Modest reasoning ceiling vs flagship models"
+    ],
+    "sourceTag": "Mistral Docs + OpenMark",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://docs.mistral.ai/res/release-notes/"
+  },
+  {
+    "id": "muse-ember-1-1",
+    "name": "Muse Ember 1.1",
+    "apiId": "muse-ember-1.1",
+    "provider": "Meta / Muse",
+    "providerId": "meta",
+    "family": "Muse",
+    "releaseDate": "2026-10-02",
+    "intelligenceIndex": 32,
+    "arenaElo": 1435,
+    "codingScore": 74,
+    "codingBenchmarkLabel": "Fast HTML/UI Snippets",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / UI Code",
+    "contextWindow": 128000,
+    "maxOutputTokens": 16384,
+    "ttftSeconds": 0.19,
+    "throughputTps": 310,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.08,
+    "outputPricePer1M": 0.24,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Gateway pricing range $0.07–$0.10 in / $0.12–$0.35 out.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Lightweight Optimized",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "Fastest Latency",
+      "Lowest API Cost",
+      "UI Micro-Agents"
+    ],
+    "strengths": [
+      "Fastest tracked TTFT (~0.19s) and throughput (~310 tok/s est.)",
+      "Rock-bottom ~$0.08 / $0.24 pricing for massive agent fan-outs"
+    ],
+    "limitations": [
+      "128K context window; limited depth for hard reasoning"
+    ],
+    "sourceTag": "Gateway Pricing (Est. latency)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.meta.com/blog/"
+  },
+  {
+    "id": "gemma-4-e4b",
+    "name": "Gemma 4 E4B",
+    "apiId": "gemma-4-e4b",
+    "provider": "Google",
+    "providerId": "google",
+    "family": "Gemma 4",
+    "releaseDate": "2026-08-22",
+    "intelligenceIndex": 24,
+    "arenaElo": 1358,
+    "codingScore": 58,
+    "codingBenchmarkLabel": "On-Device Assist",
+    "visionScore": 64,
+    "visionBenchmarkLabel": "Edge Multimodal",
+    "contextWindow": 128000,
+    "maxOutputTokens": 8192,
+    "ttftSeconds": 0.22,
+    "throughputTps": 190,
+    "pricingTier": "Free",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Free open weights for offline laptops, phones & edge NPUs.",
+    "licenseType": "Open",
+    "licenseName": "Gemma Terms of Use",
+    "parameters": "E4B (Edge 4B eff.)",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Edge"
+    ],
+    "bestFor": [
+      "Offline Laptops",
+      "Mobile / NPU",
+      "Zero-Cost Private"
+    ],
+    "strengths": [
+      "Runs completely offline on standard laptops and edge NPUs",
+      "Zero API token cost with strong privacy guarantees",
+      "Gemini research lineage distilled to edge footprint"
+    ],
+    "limitations": [
+      "Not designed for complex coding agents or frontier knowledge QA",
+      "Gemma Terms of Use carries acceptable-use restrictions"
+    ],
+    "sourceTag": "Google Open Weights (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://ai.google.dev/gemini-api/docs/release-notes"
+  },
+  {
+    "id": "llama-4-scout",
+    "name": "Llama 4 Scout",
+    "apiId": "llama-4-scout",
+    "provider": "Meta / Muse",
+    "providerId": "meta",
+    "family": "Llama 4",
+    "releaseDate": "2026-04-05",
+    "intelligenceIndex": 35,
+    "arenaElo": 1418,
+    "codingScore": 74,
+    "codingBenchmarkLabel": "Open Long-Context",
+    "visionScore": 79,
+    "visionBenchmarkLabel": "Native Multimodal",
+    "contextWindow": 10000000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 0.32,
+    "throughputTps": 215,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.11,
+    "outputPricePer1M": 0.34,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Industry-largest 10M context open-weight MoE (17B active / 109B total).",
+    "licenseType": "Open",
+    "licenseName": "Meta Community License",
+    "parameters": "109B MoE (17B active)",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Code",
+      "Edge"
+    ],
+    "bestFor": [
+      "10M Context",
+      "Single-H100 Host",
+      "RAG / Repo Analysis"
+    ],
+    "strengths": [
+      "Unprecedented 10M token context window in an open-weight model",
+      "Fits on a single H100 GPU with quantization",
+      "Strong multimodal document and codebase ingestion"
+    ],
+    "limitations": [
+      "Trails Maverick and DeepSeek V4 Pro on tough reasoning benchmarks"
+    ],
+    "sourceTag": "Meta Model Card (Est. sub-scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://www.llama.com/"
+  },
+  {
+    "id": "openai-sora-2",
+    "name": "Sora 2",
+    "apiId": "sora-2",
+    "provider": "OpenAI",
+    "providerId": "openai",
+    "family": "Sora",
+    "releaseDate": "2026-10-12",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Video Gen Model",
+    "visionScore": 95,
+    "visionBenchmarkLabel": "Cinematic Video Physics",
+    "contextWindow": 128000,
+    "maxOutputTokens": 16384,
+    "ttftSeconds": 12.5,
+    "throughputTps": 24,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Media generation model billed per video second / ChatGPT subscription (non-LLM).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API / Sub",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video"
+    ],
+    "bestFor": [
+      "Text-to-Video",
+      "Storyboards",
+      "Synchronized Audio"
+    ],
+    "strengths": [
+      "High-realism physics simulation and camera continuity",
+      "Native storyboard timeline editing and remix workflows"
+    ],
+    "limitations": [
+      "Higher generation latency than text models; non-LLM API billing"
+    ],
+    "sourceTag": "Media Lab Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://sora.com/"
+  },
+  {
+    "id": "google-veo-3",
+    "name": "Google Veo 3",
+    "apiId": "veo-3",
+    "provider": "Google",
+    "providerId": "google",
+    "family": "Veo",
+    "releaseDate": "2026-10-28",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Video Gen Model",
+    "visionScore": 96,
+    "visionBenchmarkLabel": "Cinematic Video + Audio",
+    "contextWindow": 128000,
+    "maxOutputTokens": 16384,
+    "ttftSeconds": 11.2,
+    "throughputTps": 24,
+    "pricingTier": "Frontier",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Media generation model billed per second via Vertex AI / Gemini API (non-LLM).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Video"
+    ],
+    "bestFor": [
+      "Cinematic Video",
+      "Native Sound FX",
+      "Dialogue Sync"
+    ],
+    "strengths": [
+      "Native synchronized dialogue, ambient SFX, and music generation",
+      "Best-in-class prompt adherence and lighting realism"
+    ],
+    "limitations": [
+      "Premium per-second rendering cost; non-LLM billing"
+    ],
+    "sourceTag": "DeepMind Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://deepmind.google/technologies/veo/"
+  },
+  {
+    "id": "cohere-command-a",
+    "name": "Command A",
+    "apiId": "command-a-03-2025",
+    "provider": "Cohere",
+    "providerId": "cohere",
+    "family": "Command",
+    "releaseDate": "2025-03-13",
+    "intelligenceIndex": 38,
+    "arenaElo": 1412,
+    "codingScore": 76,
+    "codingBenchmarkLabel": "Enterprise Agents / Tool Use",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / RAG Specialized",
+    "contextWindow": 256000,
+    "maxOutputTokens": 8192,
+    "ttftSeconds": 0.45,
+    "throughputTps": 150,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2.5,
+    "outputPricePer1M": 10,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Also released as research open weights (CC-BY-NC-4.0) for 2-GPU enterprise hosting.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "111B Dense",
+    "modalities": [
+      "Text",
+      "Search",
+      "Code"
+    ],
+    "bestFor": [
+      "Enterprise RAG",
+      "Grounded Citations",
+      "23 Languages"
+    ],
+    "strengths": [
+      "Purpose-built for grounded enterprise RAG and multi-step tool calling",
+      "Runs on just 2 H100/A100 GPUs for private deployment",
+      "Strong multilingual accuracy across 23 business languages"
+    ],
+    "limitations": [
+      "Text-only modality (no native image or audio input)"
+    ],
+    "sourceTag": "Cohere Docs (Est. sub-scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://docs.cohere.com/changelog"
+  },
+  {
+    "id": "cohere-command-r-plus",
+    "name": "Command R+",
+    "apiId": "command-r-plus",
+    "provider": "Cohere",
+    "providerId": "cohere",
+    "family": "Command R",
+    "releaseDate": "2024-08-30",
+    "intelligenceIndex": 28,
+    "arenaElo": 1315,
+    "codingScore": 66,
+    "codingBenchmarkLabel": "Structured Tool Calling",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / RAG",
+    "contextWindow": 128000,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 0.62,
+    "throughputTps": 95,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2.5,
+    "outputPricePer1M": 10,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Open",
+    "licenseName": "CC-BY-NC-4.0",
+    "parameters": "104B Dense",
+    "modalities": [
+      "Text",
+      "Search"
+    ],
+    "bestFor": [
+      "RAG Pipelines",
+      "Inline Citations",
+      "Multilingual"
+    ],
+    "strengths": [
+      "Pioneer of native cited RAG and enterprise tool execution",
+      "Open-weight checkpoint widely available on Hugging Face"
+    ],
+    "limitations": [
+      "Non-commercial weights license; superseded by Command A"
+    ],
+    "sourceTag": "Cohere Model Card",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://cohere.com"
+  },
+  {
+    "id": "amazon-nova-premier",
+    "name": "Amazon Nova Premier",
+    "apiId": "amazon.nova-premier-v1:0",
+    "provider": "Amazon",
+    "providerId": "amazon",
+    "family": "Nova",
+    "releaseDate": "2025-04-30",
+    "intelligenceIndex": 41,
+    "arenaElo": 1425,
+    "codingScore": 79,
+    "codingBenchmarkLabel": "AWS Bedrock Agentic",
+    "visionScore": 86,
+    "visionBenchmarkLabel": "Video & Document Multimodal",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 0.92,
+    "throughputTps": 112,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 2.5,
+    "outputPricePer1M": 12.5,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Proprietary",
+    "licenseName": "AWS Commercial",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "AWS Bedrock",
+      "Model Distillation",
+      "1M Multimodal"
+    ],
+    "strengths": [
+      "Flagship AWS Bedrock multimodal model with 1M context window",
+      "Designed as a teacher model for distilling smaller custom Nova models"
+    ],
+    "limitations": [
+      "Tied to AWS Bedrock ecosystem; trails top frontier reasoning labs"
+    ],
+    "sourceTag": "AWS Bedrock Pricing (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://aws.amazon.com/bedrock/nova/"
+  },
+  {
+    "id": "amazon-nova-pro",
+    "name": "Amazon Nova Pro",
+    "apiId": "amazon.nova-pro-v1:0",
+    "provider": "Amazon",
+    "providerId": "amazon",
+    "family": "Nova",
+    "releaseDate": "2024-12-03",
+    "intelligenceIndex": 33,
+    "arenaElo": 1365,
+    "codingScore": 73,
+    "codingBenchmarkLabel": "Production Enterprise",
+    "visionScore": 81,
+    "visionBenchmarkLabel": "Video & Doc QA",
+    "contextWindow": 300000,
+    "maxOutputTokens": 5120,
+    "ttftSeconds": 0.44,
+    "throughputTps": 164,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0.8,
+    "outputPricePer1M": 3.2,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Proprietary",
+    "licenseName": "AWS Commercial",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Video",
+      "Code"
+    ],
+    "bestFor": [
+      "Cost/Speed Balance",
+      "AWS Workflows",
+      "Video QA"
+    ],
+    "strengths": [
+      "Highly economical $0.80 / $3.20 pricing with video and image understanding",
+      "Tight IAM, VPC, and enterprise governance inside Bedrock"
+    ],
+    "limitations": [
+      "5K default max output ceiling on standard config"
+    ],
+    "sourceTag": "AWS Bedrock Pricing",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://aws.amazon.com/bedrock/nova/"
+  },
+  {
+    "id": "amazon-nova-micro",
+    "name": "Amazon Nova Micro",
+    "apiId": "amazon.nova-micro-v1:0",
+    "provider": "Amazon",
+    "providerId": "amazon",
+    "family": "Nova",
+    "releaseDate": "2024-12-03",
+    "intelligenceIndex": 25,
+    "arenaElo": 1290,
+    "codingScore": 60,
+    "codingBenchmarkLabel": "Ultra-Fast Text",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text Only",
+    "contextWindow": 128000,
+    "maxOutputTokens": 5120,
+    "ttftSeconds": 0.21,
+    "throughputTps": 295,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.035,
+    "outputPricePer1M": 0.14,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Proprietary",
+    "licenseName": "AWS Commercial",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text"
+    ],
+    "bestFor": [
+      "Ultra-Low Cost",
+      "High Throughput",
+      "Triage & Routing"
+    ],
+    "strengths": [
+      "Among the lowest commercial API rates ($0.035 / $0.14 per 1M)",
+      "Near-instant ~210ms TTFT for real-time classification and routing"
+    ],
+    "limitations": [
+      "Text-only; lightweight reasoning ceiling"
+    ],
+    "sourceTag": "AWS Bedrock Pricing",
+    "confidence": "verified",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://aws.amazon.com/bedrock/nova/"
+  },
+  {
+    "id": "microsoft-phi-4",
+    "name": "Phi-4",
+    "apiId": "phi-4",
+    "provider": "Microsoft",
+    "providerId": "microsoft",
+    "family": "Phi-4",
+    "releaseDate": "2024-12-12",
+    "intelligenceIndex": 31,
+    "arenaElo": 1345,
+    "codingScore": 72,
+    "codingBenchmarkLabel": "Compact STEM Reasoning",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text Only",
+    "contextWindow": 16384,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 0.24,
+    "throughputTps": 230,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.07,
+    "outputPricePer1M": 0.14,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "MIT open weights — free to run locally via Ollama, LM Studio, and ONNX.",
+    "licenseType": "Open",
+    "licenseName": "MIT",
+    "parameters": "14B Dense",
+    "modalities": [
+      "Text",
+      "Code",
+      "Edge"
+    ],
+    "bestFor": [
+      "Small STEM Model",
+      "MIT Open Weights",
+      "Local Laptop"
+    ],
+    "strengths": [
+      "Punches far above 14B weight class in math and textbook STEM reasoning",
+      "Permissive MIT license ideal for commercial and on-device apps"
+    ],
+    "limitations": [
+      "Short 16K context window compared with modern 128K–1M peers"
+    ],
+    "sourceTag": "Microsoft Research (Est. sub-scores)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://azure.microsoft.com/en-us/products/phi"
+  },
+  {
+    "id": "microsoft-phi-4-multimodal",
+    "name": "Phi-4 Multimodal",
+    "apiId": "phi-4-multimodal-instruct",
+    "provider": "Microsoft",
+    "providerId": "microsoft",
+    "family": "Phi-4",
+    "releaseDate": "2025-02-26",
+    "intelligenceIndex": 27,
+    "arenaElo": 1305,
+    "codingScore": 63,
+    "codingBenchmarkLabel": "Edge Multimodal",
+    "visionScore": 78,
+    "visionBenchmarkLabel": "Vision + Speech Fusion",
+    "contextWindow": 128000,
+    "maxOutputTokens": 8192,
+    "ttftSeconds": 0.26,
+    "throughputTps": 205,
+    "pricingTier": "Free",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "MIT open weights — runs text, vision, and speech locally.",
+    "licenseType": "Open",
+    "licenseName": "MIT",
+    "parameters": "5.6B Dense",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Audio",
+      "Edge"
+    ],
+    "bestFor": [
+      "On-Device Voice+Vision",
+      "Speech Translation",
+      "MIT License"
+    ],
+    "strengths": [
+      "Compact 5.6B model uniting text, vision, and audio input in one open checkpoint",
+      "Zero API cost locally with permissive MIT licensing"
+    ],
+    "limitations": [
+      "Not designed for complex coding agents or heavy enterprise synthesis"
+    ],
+    "sourceTag": "Microsoft Research",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://azure.microsoft.com/en-us/products/phi"
+  },
+  {
+    "id": "nvidia-nemotron-ultra-253b",
+    "name": "Nemotron Ultra 253B",
+    "apiId": "llama-3.1-nemotron-ultra-253b-v1",
+    "provider": "NVIDIA",
+    "providerId": "nvidia",
+    "family": "Nemotron",
+    "releaseDate": "2025-04-07",
+    "intelligenceIndex": 43,
+    "arenaElo": 1438,
+    "codingScore": 84,
+    "codingBenchmarkLabel": "Open Reasoning Leader",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / Reasoning Only",
+    "contextWindow": 128000,
+    "maxOutputTokens": 32768,
+    "ttftSeconds": 1.05,
+    "throughputTps": 108,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0.6,
+    "outputPricePer1M": 1.8,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Open weights via NVIDIA Open Model License; free dev endpoints on build.nvidia.com.",
+    "licenseType": "Open",
+    "licenseName": "NVIDIA Open Model",
+    "parameters": "253B Dense",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "Open Reasoning",
+      "Enterprise Agents",
+      "Scientific QA"
+    ],
+    "strengths": [
+      "Toggleable thinking mode tuned for scientific reasoning, coding, and tool calling",
+      "Strong throughput on H100/Blackwell clusters via TensorRT-LLM"
+    ],
+    "limitations": [
+      "Large 253B footprint; text-only input modality"
+    ],
+    "sourceTag": "NVIDIA Build Docs (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://developer.nvidia.com/nemotron"
+  },
+  {
+    "id": "nvidia-nemotron-super-49b",
+    "name": "Nemotron Super 49B",
+    "apiId": "llama-3.3-nemotron-super-49b-v1",
+    "provider": "NVIDIA",
+    "providerId": "nvidia",
+    "family": "Nemotron",
+    "releaseDate": "2025-03-18",
+    "intelligenceIndex": 36,
+    "arenaElo": 1388,
+    "codingScore": 78,
+    "codingBenchmarkLabel": "Single-GPU Reasoning",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / Tool-Use",
+    "contextWindow": 128000,
+    "maxOutputTokens": 16384,
+    "ttftSeconds": 0.41,
+    "throughputTps": 175,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.13,
+    "outputPricePer1M": 0.4,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Open",
+    "licenseName": "NVIDIA Open Model",
+    "parameters": "49B Dense",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "Single-GPU Host",
+      "Fast Open Reasoning",
+      "NIM Microservices"
+    ],
+    "strengths": [
+      "Engineered to fit cleanly on a single 80GB H100 GPU with FP8",
+      "Strong reasoning-per-dollar balance for self-hosted teams"
+    ],
+    "limitations": [
+      "Text-only; narrower vision/multimodal coverage"
+    ],
+    "sourceTag": "NVIDIA Build Docs",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://developer.nvidia.com/nemotron"
+  },
+  {
+    "id": "minimax-m1",
+    "name": "MiniMax M1",
+    "apiId": "minimax-m1",
+    "provider": "MiniMax",
+    "providerId": "minimax",
+    "family": "MiniMax M1",
+    "releaseDate": "2025-06-16",
+    "intelligenceIndex": 44,
+    "arenaElo": 1452,
+    "codingScore": 84,
+    "codingBenchmarkLabel": "Hybrid Attention 1M",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text / Reasoning",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 80000,
+    "ttftSeconds": 0.85,
+    "throughputTps": 122,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0.4,
+    "outputPricePer1M": 2.2,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Open-weight hybrid lightning-attention MoE (Apache 2.0) with 1M context.",
+    "licenseType": "Open",
+    "licenseName": "Apache 2.0",
+    "parameters": "456B MoE (45.9B active)",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "1M Open Reasoning",
+      "Apache 2.0",
+      "Long Outputs"
+    ],
+    "strengths": [
+      "First open-weight hybrid-attention reasoning model with native 1M context & 80K output",
+      "Permissive Apache 2.0 license with efficient FLOPs at extreme lengths"
+    ],
+    "limitations": [
+      "Text/code focus without native video or image input"
+    ],
+    "sourceTag": "MiniMax Open Weights (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://www.minimax.io"
+  },
+  {
+    "id": "minimax-hailuo-video-02",
+    "name": "Hailuo Video 02",
+    "apiId": "hailuo-02",
+    "provider": "MiniMax",
+    "providerId": "minimax",
+    "family": "Hailuo",
+    "releaseDate": "2026-09-12",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Video Gen Model",
+    "visionScore": 91,
+    "visionBenchmarkLabel": "Motion & Camera Fidelity",
+    "contextWindow": 64000,
+    "maxOutputTokens": 8192,
+    "ttftSeconds": 9.4,
+    "throughputTps": 24,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Video generation billed per clip / subscription credit (non-LLM).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API / Sub",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Video"
+    ],
+    "bestFor": [
+      "Dynamic Camera Shots",
+      "Image-to-Video",
+      "Short Films"
+    ],
+    "strengths": [
+      "Expressive human movement and agile cinematic camera control",
+      "Strong physics fidelity across action scenes"
+    ],
+    "limitations": [
+      "Non-LLM video generation billing; watermarked trial exports"
+    ],
+    "sourceTag": "Media Lab Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://hailuoai.video/"
+  },
+  {
+    "id": "01ai-yi-lightning",
+    "name": "Yi-Lightning",
+    "apiId": "yi-lightning",
+    "provider": "01.AI",
+    "providerId": "01ai",
+    "family": "Yi",
+    "releaseDate": "2024-10-16",
+    "intelligenceIndex": 34,
+    "arenaElo": 1362,
+    "codingScore": 73,
+    "codingBenchmarkLabel": "Fast Bilingual MoE",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text Only",
+    "contextWindow": 16384,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 0.35,
+    "throughputTps": 192,
+    "pricingTier": "Ultra-Low",
+    "inputPricePer1M": 0.14,
+    "outputPricePer1M": 0.14,
+    "cachedInputPricePer1M": null,
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "MoE (Undisclosed)",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "Bilingual EN/ZH",
+      "Fast Chat",
+      "Low-Cost API"
+    ],
+    "strengths": [
+      "Flat ultra-low $0.14 input & output pricing",
+      "High-speed bilingual English/Chinese instruction quality"
+    ],
+    "limitations": [
+      "Smaller 16K context window; closed API checkpoint"
+    ],
+    "sourceTag": "01.AI Platform Docs (Est.)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://www.lingyiwanwu.com"
+  },
+  {
+    "id": "01ai-yi-1-5-34b",
+    "name": "Yi-1.5-34B-Chat",
+    "apiId": "yi-1.5-34b-chat",
+    "provider": "01.AI",
+    "providerId": "01ai",
+    "family": "Yi-1.5",
+    "releaseDate": "2024-05-13",
+    "intelligenceIndex": 25,
+    "arenaElo": 1278,
+    "codingScore": 62,
+    "codingBenchmarkLabel": "Apache 2.0 Bilingual",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Text Only",
+    "contextWindow": 32768,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 0.38,
+    "throughputTps": 138,
+    "pricingTier": "Free",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Free Apache 2.0 open weights for self-hosting.",
+    "licenseType": "Open",
+    "licenseName": "Apache 2.0",
+    "parameters": "34B Dense",
+    "modalities": [
+      "Text",
+      "Code"
+    ],
+    "bestFor": [
+      "Apache 2.0",
+      "Bilingual EN/ZH",
+      "Local Hosting"
+    ],
+    "strengths": [
+      "Permissive Apache 2.0 open-weight model with strong bilingual fluency",
+      "Widely supported across Ollama, vLLM, and llama.cpp"
+    ],
+    "limitations": [
+      "Older generation surpassed by Qwen4 and DeepSeek V4 open weights"
+    ],
+    "sourceTag": "01.AI GitHub / HF",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://www.lingyiwanwu.com"
+  },
+  {
+    "id": "runway-gen-4-turbo",
+    "name": "Runway Gen-4 Turbo",
+    "apiId": "gen4_turbo",
+    "provider": "Runway",
+    "providerId": "runway",
+    "family": "Gen-4",
+    "releaseDate": "2025-04-07",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Video Gen Model",
+    "visionScore": 93,
+    "visionBenchmarkLabel": "Consistent Character/Scene",
+    "contextWindow": 32000,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 8.5,
+    "throughputTps": 24,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Media API billed per second (~$0.05/sec Turbo) or subscription credits (non-LLM).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Video"
+    ],
+    "bestFor": [
+      "AI Filmmaking",
+      "Character Consistency",
+      "Camera Control"
+    ],
+    "strengths": [
+      "Strong persistent characters, props, and environments across multi-shot cuts",
+      "Fast Turbo rendering with director camera controls and Motion Brush"
+    ],
+    "limitations": [
+      "One-time trial credits only; commercial output requires paid plan"
+    ],
+    "sourceTag": "Runway API Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://runwayml.com/research"
+  },
+  {
+    "id": "midjourney-v7",
+    "name": "Midjourney v7",
+    "apiId": "midjourney-v7",
+    "provider": "Midjourney",
+    "providerId": "midjourney",
+    "family": "Midjourney",
+    "releaseDate": "2025-04-03",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Image / Video Gen",
+    "visionScore": 97,
+    "visionBenchmarkLabel": "Aesthetic & Photorealism",
+    "contextWindow": 32000,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 6.2,
+    "throughputTps": 16,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Subscription-only web/Discord creative studio (no token API; starts $10/mo).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial Subscription",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Video"
+    ],
+    "bestFor": [
+      "Editorial Art",
+      "Photorealism",
+      "Style Consistency"
+    ],
+    "strengths": [
+      "Unrivaled lighting, film texture, and aesthetic polish out of the box",
+      "Personalization profiles, omni-reference, and Draft Mode iteration"
+    ],
+    "limitations": [
+      "No public pay-as-you-go API; paid subscription only"
+    ],
+    "sourceTag": "Midjourney Docs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://docs.midjourney.com"
+  },
+  {
+    "id": "bfl-flux-1-pro-kontext",
+    "name": "FLUX.1 Pro (Kontext)",
+    "apiId": "flux-kontext-pro",
+    "provider": "Black Forest Labs",
+    "providerId": "bfl",
+    "family": "FLUX",
+    "releaseDate": "2025-05-29",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Image Gen / Edit",
+    "visionScore": 95,
+    "visionBenchmarkLabel": "Typography & In-Context Edit",
+    "contextWindow": 32000,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 2.8,
+    "throughputTps": 20,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Billed per generated image (~$0.04/image via BFL API & gateways).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision"
+    ],
+    "bestFor": [
+      "Text Rendering",
+      "Image Editing",
+      "Brand Design"
+    ],
+    "strengths": [
+      "Surgical prompt-guided in-context image editing with character preservation",
+      "Best-in-class typography rendering and photorealistic skin/lighting"
+    ],
+    "limitations": [
+      "Closed API tier (use FLUX.1 [dev] for open-weight self-hosting)"
+    ],
+    "sourceTag": "BFL API Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://blackforestlabs.ai"
+  },
+  {
+    "id": "bfl-flux-1-dev",
+    "name": "FLUX.1 [dev]",
+    "apiId": "flux-1-dev",
+    "provider": "Black Forest Labs",
+    "providerId": "bfl",
+    "family": "FLUX",
+    "releaseDate": "2024-08-01",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Open Image Gen",
+    "visionScore": 90,
+    "visionBenchmarkLabel": "Local ComfyUI Standard",
+    "contextWindow": 16384,
+    "maxOutputTokens": 2048,
+    "ttftSeconds": 3.4,
+    "throughputTps": 18,
+    "pricingTier": "Free",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Open weights for ComfyUI/Diffusers (non-commercial dev license).",
+    "licenseType": "Open",
+    "licenseName": "FLUX Non-Commercial",
+    "parameters": "12B Rectified Flow",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Edge"
+    ],
+    "bestFor": [
+      "Local Image Gen",
+      "LoRA Training",
+      "ComfyUI"
+    ],
+    "strengths": [
+      "De-facto open-weight image standard with massive LoRA & ControlNet ecosystem",
+      "Runs locally on consumer GPUs (12–24GB VRAM quantized)"
+    ],
+    "limitations": [
+      "Non-commercial license on base [dev] weights without BFL agreement"
+    ],
+    "sourceTag": "BFL / HF Model Card",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://blackforestlabs.ai"
+  },
+  {
+    "id": "elevenlabs-v3",
+    "name": "Eleven v3",
+    "apiId": "eleven_v3",
+    "provider": "ElevenLabs",
+    "providerId": "elevenlabs",
+    "family": "ElevenLabs Speech",
+    "releaseDate": "2025-06-05",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Speech / Voice Model",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Audio / Voice Only",
+    "contextWindow": 32000,
+    "maxOutputTokens": 8192,
+    "ttftSeconds": 1.8,
+    "throughputTps": 110,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Billed per character / credit (~10K chars/mo free tier, paid plans start $6/mo).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Audio"
+    ],
+    "bestFor": [
+      "Expressive TTS",
+      "Voice Cloning",
+      "70+ Languages"
+    ],
+    "strengths": [
+      "Dramatically expressive voice synthesis with inline audio cues & emotions",
+      "Supports multi-speaker dialogue across 70+ languages and dubbing"
+    ],
+    "limitations": [
+      "Audio-only specialized model; non-LLM character billing"
+    ],
+    "sourceTag": "ElevenLabs Docs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://elevenlabs.io/docs/changelog"
+  },
+  {
+    "id": "suno-v4-5",
+    "name": "Suno v4.5",
+    "apiId": "suno-v4.5",
+    "provider": "Suno",
+    "providerId": "suno",
+    "family": "Suno Music",
+    "releaseDate": "2025-05-01",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Music Gen Model",
+    "visionScore": null,
+    "visionBenchmarkLabel": "Audio / Music Only",
+    "contextWindow": 16384,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 7.5,
+    "throughputTps": 30,
+    "pricingTier": "Budget",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Free daily credits (non-commercial) or Pro $10/mo with commercial rights.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial Subscription",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Audio"
+    ],
+    "bestFor": [
+      "Full Songs",
+      "Vocals & Lyrics",
+      "Genre Blending"
+    ],
+    "strengths": [
+      "Generates cohesive full-length songs up to 8 min with rich vocal dynamics",
+      "Nuanced genre blending, covers, and stem export controls"
+    ],
+    "limitations": [
+      "No official general-access API; audio-only specialized model"
+    ],
+    "sourceTag": "Suno Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://suno.com"
+  },
+  {
+    "id": "kling-2-1-master",
+    "name": "Kling 2.1 Master",
+    "apiId": "kling-v2-1-master",
+    "provider": "Kling AI",
+    "providerId": "kling",
+    "family": "Kling 2",
+    "releaseDate": "2025-05-29",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Video Gen Model",
+    "visionScore": 93,
+    "visionBenchmarkLabel": "Human Motion & Realism",
+    "contextWindow": 32000,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 10.8,
+    "throughputTps": 24,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Daily free credit tier + paid per-video / subscription credits (non-LLM).",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API / Sub",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Video"
+    ],
+    "bestFor": [
+      "Realistic Motion",
+      "Lip-Sync",
+      "Longer Video Clips"
+    ],
+    "strengths": [
+      "Fluid human motion, cloth physics, and multi-element consistency",
+      "Supports recurring daily free credits and high-res 1080p generation"
+    ],
+    "limitations": [
+      "Longer render queue times on free tier; non-LLM billing"
+    ],
+    "sourceTag": "Kling AI Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://klingai.com"
+  },
+  {
+    "id": "luma-ray-2",
+    "name": "Luma Ray 2",
+    "apiId": "luma-ray-2",
+    "provider": "Luma AI",
+    "providerId": "luma",
+    "family": "Ray",
+    "releaseDate": "2025-01-15",
+    "intelligenceIndex": null,
+    "arenaElo": null,
+    "codingScore": null,
+    "codingBenchmarkLabel": "Video Gen Model",
+    "visionScore": 90,
+    "visionBenchmarkLabel": "3D Keyframe Consistency",
+    "contextWindow": 32000,
+    "maxOutputTokens": 4096,
+    "ttftSeconds": 9.8,
+    "throughputTps": 24,
+    "pricingTier": "Mid",
+    "inputPricePer1M": 0,
+    "outputPricePer1M": 0,
+    "cachedInputPricePer1M": null,
+    "pricingNote": "Trial credits only; paid API/subscriptions required for clean commercial exports.",
+    "licenseType": "Proprietary",
+    "licenseName": "Commercial API / Sub",
+    "parameters": "Undisclosed",
+    "modalities": [
+      "Text",
+      "Vision",
+      "Video"
+    ],
+    "bestFor": [
+      "Keyframes",
+      "Smooth 3D Camera",
+      "Image-to-Video"
+    ],
+    "strengths": [
+      "Fast, coherent start/end keyframe interpolation and camera pans",
+      "Strong natural lighting and spatial consistency across shots"
+    ],
+    "limitations": [
+      "Trial outputs carry watermarks; non-LLM billing"
+    ],
+    "sourceTag": "Luma AI Specs (Non-LLM)",
+    "confidence": "estimated",
+    "lastVerified": "2026-12-20",
+    "officialUrl": "https://lumalabs.ai/dream-machine"
+  }
+]

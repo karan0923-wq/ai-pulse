@@ -1,0 +1,223 @@
+-- AI Pulse — Production Supabase / PostgreSQL Schema
+-- Covers providers, models, time-series benchmark snapshots, changelog updates,
+-- capability matrix scores, and automated ingestion source/run tracking.
+
+create extension if not exists "pgcrypto";
+
+-- ---------------------------------------------------------------------------
+-- 1. Providers
+-- ---------------------------------------------------------------------------
+create table if not exists public.providers (
+  id text primary key,
+  name text not null unique,
+  website_url text not null,
+  changelog_url text,
+  accent_hex text not null default '#38bdf8',
+  is_open_ecosystem boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------------
+-- 2. Models Registry
+-- ---------------------------------------------------------------------------
+create table if not exists public.models (
+  id text primary key,
+  provider_id text not null references public.providers(id) on delete cascade,
+  name text not null,
+  api_id text not null,
+  family text not null,
+  release_date date not null,
+  context_window bigint not null check (context_window > 0),
+  max_output_tokens integer not null default 16384,
+  pricing_tier text not null check (
+    pricing_tier in ('Free', 'Ultra-Low', 'Budget', 'Mid', 'Frontier', 'Enterprise')
+  ),
+  input_price_per_1m numeric(10, 4) not null default 0,
+  output_price_per_1m numeric(10, 4) not null default 0,
+  cached_input_price_per_1m numeric(10, 4),
+  pricing_note text,
+  license_type text not null check (license_type in ('Proprietary', 'Open')),
+  license_name text not null,
+  parameters text,
+  modalities text[] not null default array['Text'],
+  best_for text[] not null default array[]::text[],
+  strengths text[] not null default array[]::text[],
+  limitations text[] not null default array[]::text[],
+  official_url text not null,
+  source_tag text not null,
+  confidence text not null default 'verified' check (confidence in ('verified', 'estimated')),
+  last_verified date not null default current_date,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_models_provider on public.models(provider_id);
+create index if not exists idx_models_license on public.models(license_type);
+create index if not exists idx_models_release_date on public.models(release_date desc);
+
+-- ---------------------------------------------------------------------------
+-- 3. Benchmark Snapshots (time-series history)
+-- ---------------------------------------------------------------------------
+create table if not exists public.benchmark_snapshots (
+  id uuid primary key default gen_random_uuid(),
+  model_id text not null references public.models(id) on delete cascade,
+  captured_at date not null default current_date,
+  intelligence_index numeric(5, 2),
+  arena_elo integer,
+  coding_score numeric(5, 2),
+  coding_benchmark_label text,
+  vision_score numeric(5, 2),
+  vision_benchmark_label text,
+  ttft_seconds numeric(6, 3),
+  throughput_tps numeric(8, 2),
+  source_tag text not null,
+  confidence text not null default 'verified' check (confidence in ('verified', 'estimated')),
+  created_at timestamptz not null default now(),
+  unique (model_id, captured_at, source_tag)
+);
+
+create index if not exists idx_snapshots_model_date
+  on public.benchmark_snapshots(model_id, captured_at desc);
+
+-- ---------------------------------------------------------------------------
+-- 4. Changelog & Feature Updates
+-- ---------------------------------------------------------------------------
+create table if not exists public.changelog_updates (
+  id text primary key,
+  provider_id text not null references public.providers(id) on delete cascade,
+  title text not null,
+  categories text[] not null default array[]::text[],
+  published_date date not null,
+  impact text not null check (impact in ('Major', 'Standard', 'Price Drop')),
+  summary text not null,
+  affected_models text[] not null default array[]::text[],
+  metric_badge text,
+  official_url text not null,
+  source_tag text not null,
+  content_hash text unique, -- Used by ingestion pipeline for idempotent dedupe
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_updates_date on public.changelog_updates(published_date desc);
+create index if not exists idx_updates_provider on public.changelog_updates(provider_id);
+create index if not exists idx_updates_categories on public.changelog_updates using gin(categories);
+
+-- ---------------------------------------------------------------------------
+-- 5. Capability Matrix Scores ("Which AI for what")
+-- ---------------------------------------------------------------------------
+create table if not exists public.capability_scores (
+  capability_id text not null,
+  model_id text not null references public.models(id) on delete cascade,
+  fit_score integer not null check (fit_score between 0 and 100),
+  rationale text,
+  updated_at timestamptz not null default now(),
+  primary key (capability_id, model_id)
+);
+
+-- ---------------------------------------------------------------------------
+-- 6. Ingestion Sources & Run Logs
+-- ---------------------------------------------------------------------------
+create table if not exists public.ingestion_sources (
+  id text primary key,
+  name text not null,
+  provider_id text references public.providers(id) on delete set null,
+  source_type text not null check (source_type in ('rss', 'changelog', 'api', 'leaderboard')),
+  url text not null,
+  cadence text not null default '0 */6 * * *',
+  parser_strategy text not null,
+  enabled boolean not null default true,
+  last_run_at timestamptz,
+  last_status text check (last_status in ('stubbed', 'ok', 'warning', 'error')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.ingestion_runs (
+  id uuid primary key default gen_random_uuid(),
+  source_id text not null references public.ingestion_sources(id) on delete cascade,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  status text not null check (status in ('running', 'ok', 'warning', 'error')),
+  items_fetched integer not null default 0,
+  items_upserted integer not null default 0,
+  error_message text
+);
+
+-- ---------------------------------------------------------------------------
+-- 7. Latest Rankings Materialized/Logical View
+-- ---------------------------------------------------------------------------
+create or replace view public.v_latest_model_rankings as
+select
+  m.*,
+  p.name as provider_name,
+  p.accent_hex as provider_accent,
+  bs.intelligence_index,
+  bs.arena_elo,
+  bs.coding_score,
+  bs.coding_benchmark_label,
+  bs.vision_score,
+  bs.vision_benchmark_label,
+  bs.ttft_seconds,
+  bs.throughput_tps,
+  bs.captured_at as benchmark_date
+from public.models m
+join public.providers p on p.id = m.provider_id
+left join lateral (
+  select *
+  from public.benchmark_snapshots s
+  where s.model_id = m.id
+  order by s.captured_at desc, s.created_at desc
+  limit 1
+) bs on true
+where m.is_active = true
+order by bs.intelligence_index desc nulls last, bs.arena_elo desc nulls last;
+
+-- ---------------------------------------------------------------------------
+-- 8. Row Level Security (Public Read, Admin/Service Write)
+-- ---------------------------------------------------------------------------
+alter table public.providers enable row level security;
+alter table public.models enable row level security;
+alter table public.benchmark_snapshots enable row level security;
+alter table public.changelog_updates enable row level security;
+alter table public.capability_scores enable row level security;
+alter table public.ingestion_sources enable row level security;
+alter table public.ingestion_runs enable row level security;
+
+create policy "Public read providers" on public.providers for select using (true);
+create policy "Public read models" on public.models for select using (true);
+create policy "Public read benchmarks" on public.benchmark_snapshots for select using (true);
+create policy "Public read updates" on public.changelog_updates for select using (true);
+create policy "Public read capabilities" on public.capability_scores for select using (true);
+create policy "Public read sources" on public.ingestion_sources for select using (true);
+
+-- Service-role bypasses RLS automatically; optionally restrict authenticated writes
+create policy "Admin write models" on public.models
+  for all to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+create policy "Admin write updates" on public.changelog_updates
+  for all to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+-- ---------------------------------------------------------------------------
+-- 9. Updated-at trigger helper
+-- ---------------------------------------------------------------------------
+create or replace function public.set_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_models_updated_at on public.models;
+create trigger trg_models_updated_at
+  before update on public.models
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists trg_updates_updated_at on public.changelog_updates;
+create trigger trg_updates_updated_at
+  before update on public.changelog_updates
+  for each row execute function public.set_updated_at();
