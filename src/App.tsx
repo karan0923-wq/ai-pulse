@@ -1370,6 +1370,12 @@ export default function App() {
                   onGlobalQueryChange={setGlobalQuery}
                   modelCount={dataset.models.length}
                   updateCount={dataset.updates.length}
+                  models={dataset.models}
+                  updates={dataset.updates}
+                  onSelectModel={(m) => {
+                    setInspectedTool(null);
+                    setInspectedModelId(m.id);
+                  }}
                   onNavigate={handleTabChange}
                   canAccessProTabs={userHasPro}
                 />
