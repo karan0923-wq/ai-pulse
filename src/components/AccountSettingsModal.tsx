@@ -6,6 +6,7 @@ import {
   Crown,
   Globe,
   LogOut,
+  MapPin,
   Mic,
   Monitor,
   RefreshCw,
@@ -744,12 +745,13 @@ export function AccountSettingsModal({
                   </div>
                 ) : (
                   <div className="max-h-56 overflow-x-auto overflow-y-auto rounded-xl border border-subtle bg-[color:var(--bg-elevated)]/40">
-                    <table className="w-full min-w-[420px] text-left text-[11px]">
+                    <table className="w-full min-w-[540px] text-left text-[11px]">
                       <thead className="sticky top-0 border-b border-subtle bg-[color:var(--bg-surface)] font-mono text-[9.5px] uppercase tracking-wider text-muted">
                         <tr>
                           <th className="px-3 py-2 font-semibold">User</th>
                           <th className="px-2 py-2 font-semibold">Device</th>
                           <th className="px-2 py-2 font-semibold">OS / Browser</th>
+                          <th className="px-2 py-2 font-semibold">Location</th>
                           <th className="px-3 py-2 text-right font-semibold">Last Seen</th>
                         </tr>
                       </thead>
@@ -773,12 +775,30 @@ export function AccountSettingsModal({
                               </td>
                               <td className="px-2 py-2 text-secondary">
                                 <span className="inline-flex items-center gap-1">
-                                  <DevIcon className="h-3 w-3 text-sky-400" />
+                                  <DevIcon className="h-3 w-3 shrink-0 text-sky-400" />
                                   {row.deviceType}
                                 </span>
+                                {row.deviceModel && (
+                                  <p className="max-w-[120px] truncate font-mono text-[9.5px] text-muted">
+                                    {row.deviceModel}
+                                  </p>
+                                )}
                               </td>
                               <td className="px-2 py-2 text-secondary">
                                 {row.os} · {row.browser}
+                              </td>
+                              <td className="px-2 py-2 text-secondary">
+                                {row.location ? (
+                                  <span
+                                    className="inline-flex max-w-[155px] items-center gap-1 truncate"
+                                    title={row.location}
+                                  >
+                                    <MapPin className="h-3 w-3 shrink-0 text-[#00E5A0]" />
+                                    <span className="truncate">{row.location}</span>
+                                  </span>
+                                ) : (
+                                  <span className="text-muted">—</span>
+                                )}
                               </td>
                               <td className="px-3 py-2 text-right font-mono text-[10px] text-muted">
                                 {new Date(row.lastSeenAt).toLocaleString([], {

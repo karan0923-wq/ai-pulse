@@ -239,6 +239,11 @@ create table if not exists public.user_signins (
   unique (user_id, device_type, os, browser)
 );
 
+-- Safe migrations for approximate IP location & device model columns
+alter table public.user_signins add column if not exists location text;
+alter table public.user_signins add column if not exists country_code text;
+alter table public.user_signins add column if not exists device_model text;
+
 -- If upgrading an existing table created with unique (email, user_agent):
 alter table public.user_signins drop constraint if exists user_signins_email_user_agent_key;
 do $$

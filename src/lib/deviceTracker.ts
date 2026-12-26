@@ -14,8 +14,11 @@ export interface DeviceSignInRecord {
   email: string;
   fullName: string;
   deviceType: DeviceType;
+  deviceModel: string | null;
   os: string;
   browser: string;
+  location: string | null;
+  countryCode: string | null;
   userAgent: string;
   lastSeenAt: string;
   createdAt: string;
@@ -37,25 +40,42 @@ export function getSupabaseAccessToken(): string | null {
 
 export function parseDeviceInfo(uaRaw?: string): {
   deviceType: DeviceType;
+  deviceModel: string | null;
   os: string;
   browser: string;
   userAgent: string;
 } {
   const ua = uaRaw ?? (typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown');
   const lower = ua.toLowerCase();
+  const maxTouchPoints =
+    typeof navigator !== 'undefined' && typeof navigator.maxTouchPoints === 'number'
+      ? navigator.maxTouchPoints
+      : 0;
+  const minScreen =
+    typeof window !== 'undefined' && window.screen
+      ? Math.min(window.screen.width || 0, window.screen.height || 0)
+      : 0;
+
+  // Detect Mobile-in-Desktop-Site (e.g., Android Chrome sending "X11; Linux x86_64" with touch screen)
+  const isLinuxDesktopSpoof =
+    /linux/i.test(ua) && !/android|cros/i.test(ua) && maxTouchPoints > 1;
 
   let deviceType: DeviceType = 'Desktop';
   if (/ipad|tablet|(android(?!.*mobile))/i.test(ua)) {
     deviceType = 'Tablet';
   } else if (/mobi|iphone|ipod|android.*mobile|windows phone|blackberry/i.test(ua)) {
     deviceType = 'Mobile';
+  } else if (isLinuxDesktopSpoof) {
+    deviceType = minScreen >= 600 ? 'Tablet' : 'Mobile';
   }
 
   let os = 'Other';
   if (/android/i.test(ua)) os = 'Android';
+  else if (isLinuxDesktopSpoof) os = 'Android (Desktop Mode)';
   else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
   else if (/windows/i.test(ua)) os = 'Windows';
   else if (/mac os x|macintosh/i.test(ua)) os = 'macOS';
+  else if (/cros/i.test(ua)) os = 'ChromeOS';
   else if (/linux/i.test(ua)) os = 'Linux';
 
   let browser = 'Other';
@@ -66,7 +86,80 @@ export function parseDeviceInfo(uaRaw?: string): {
   else if (lower.includes('firefox')) browser = 'Firefox';
   else if (lower.includes('safari') && !lower.includes('chrome')) browser = 'Safari';
 
-  return { deviceType, os, browser, userAgent: ua.slice(0, 320) };
+  // Extract real device model where exposed in the User-Agent string
+  let deviceModel: string | null = null;
+  if (/iphone/i.test(ua)) {
+    deviceModel = 'iPhone';
+  } else if (/ipad/i.test(ua)) {
+    deviceModel = 'iPad';
+  } else if (/android/i.test(ua)) {
+    const match = ua.match(/Android\s+[\d.]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+    const candidate = match?.[1]?.trim();
+    if (candidate && candidate !== 'K' && candidate.length >= 2) {
+      deviceModel = candidate;
+    } else {
+      deviceModel = deviceType === 'Tablet' ? 'Android Tablet' : 'Android Phone';
+    }
+  } else if (isLinuxDesktopSpoof) {
+    deviceModel = deviceType === 'Tablet' ? 'Tablet (Desktop Mode)' : 'Phone (Desktop Mode)';
+  } else if (/macintosh|mac os x/i.test(ua)) {
+    deviceModel = 'Mac';
+  } else if (/windows/i.test(ua)) {
+    deviceModel = 'Windows PC';
+  } else if (/cros/i.test(ua)) {
+    deviceModel = 'Chromebook';
+  }
+
+  return { deviceType, deviceModel, os, browser, userAgent: ua.slice(0, 320) };
+}
+
+/**
+ * Fetches approximate IP-based location via https://ipwho.is/ with a strict 3s timeout.
+ * Never returns fake or hardcoded fallback locations — returns null if blocked or failed.
+ */
+async function fetchApproxLocation(): Promise<{
+  location: string | null;
+  countryCode: string | null;
+}> {
+  if (typeof fetch === 'undefined') return { location: null, countryCode: null };
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 3000);
+  try {
+    const res = await fetch('https://ipwho.is/', {
+      method: 'GET',
+      signal: controller.signal,
+    });
+    if (!res.ok) return { location: null, countryCode: null };
+    const data = (await res.json()) as {
+      success?: boolean;
+      city?: string;
+      region?: string;
+      country?: string;
+      country_code?: string;
+    };
+    if (data?.success !== true) {
+      return { location: null, countryCode: null };
+    }
+    const city = typeof data.city === 'string' ? data.city.trim() : '';
+    const region = typeof data.region === 'string' ? data.region.trim() : '';
+    const country = typeof data.country === 'string' ? data.country.trim() : '';
+    if (!city && !region) {
+      return { location: null, countryCode: null };
+    }
+    const parts = [city, region, country].filter(Boolean);
+    const countryCode =
+      typeof data.country_code === 'string' && data.country_code.trim()
+        ? data.country_code.trim().toUpperCase()
+        : null;
+    return {
+      location: parts.length > 0 ? parts.join(', ') : null,
+      countryCode,
+    };
+  } catch {
+    return { location: null, countryCode: null };
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 
 function loadLocalDeviceLogs(): DeviceSignInRecord[] {
@@ -98,6 +191,7 @@ export async function recordUserSignInDevice(user: {
   fullName?: string;
 }): Promise<DeviceSignInRecord> {
   const info = parseDeviceInfo();
+  const { location, countryCode } = await fetchApproxLocation();
   const now = new Date().toISOString();
   const email = user.email.trim().toLowerCase();
   const fullName = (user.fullName ?? '').trim() || email.split('@')[0];
@@ -114,8 +208,11 @@ export async function recordUserSignInDevice(user: {
       userId: user.id,
       fullName,
       deviceType: info.deviceType,
+      deviceModel: info.deviceModel,
       os: info.os,
       browser: info.browser,
+      location: location ?? logs[existingIdx].location ?? null,
+      countryCode: countryCode ?? logs[existingIdx].countryCode ?? null,
       lastSeenAt: now,
       source: 'local',
     };
@@ -127,8 +224,11 @@ export async function recordUserSignInDevice(user: {
       email,
       fullName,
       deviceType: info.deviceType,
+      deviceModel: info.deviceModel,
       os: info.os,
       browser: info.browser,
+      location,
+      countryCode,
       userAgent: info.userAgent,
       lastSeenAt: now,
       createdAt: now,
@@ -154,8 +254,11 @@ export async function recordUserSignInDevice(user: {
             email,
             full_name: fullName,
             device_type: info.deviceType,
+            device_model: info.deviceModel,
             os: info.os,
             browser: info.browser,
+            location,
+            country_code: countryCode,
             user_agent: info.userAgent,
             last_seen_at: now,
           }),
@@ -205,8 +308,11 @@ export async function fetchAllDeviceSignIns(): Promise<{
             email: String(r.email ?? ''),
             fullName: String(r.full_name ?? r.email ?? 'User'),
             deviceType: (r.device_type as DeviceType) || 'Desktop',
+            deviceModel: r.device_model ? String(r.device_model) : null,
             os: String(r.os ?? 'Other'),
             browser: String(r.browser ?? 'Other'),
+            location: r.location ? String(r.location) : null,
+            countryCode: r.country_code ? String(r.country_code) : null,
             userAgent: String(r.user_agent ?? ''),
             lastSeenAt: String(r.last_seen_at ?? new Date().toISOString()),
             createdAt: String(r.created_at ?? new Date().toISOString()),
