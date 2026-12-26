@@ -1280,14 +1280,14 @@ export default function App() {
           : 'flex min-h-screen flex-col bg-transparent text-primary'
       }
     >
-      {/* Hyperspace Warp Tunnel Preloader (2.8s smooth fade-out directly into Landing / Workspace) */}
-      <CinematicSplashLoader
-        visible={splashState.visible}
-        durationMs={splashState.mode === 'auth' ? 3200 : 4800}
-        onComplete={() => setSplashState((prev) => ({ ...prev, visible: false }))}
-      />
-
-      {showingLanding ? (
+      {/* While the 3D WebGL intro plays, do not mount heavy blurred dashboard/charts behind it */}
+      {splashState.visible ? (
+        <CinematicSplashLoader
+          visible
+          durationMs={splashState.mode === 'auth' ? 3200 : 4600}
+          onComplete={() => setSplashState((prev) => ({ ...prev, visible: false }))}
+        />
+      ) : showingLanding ? (
         <EntryLandingScreen
           modelCount={dataset.models.length}
           updateCount={dataset.updates.length}
