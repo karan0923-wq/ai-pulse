@@ -26,6 +26,18 @@ import {
 } from '../lib/voiceAssistant';
 import { ApiKeyGuideAccordion } from './ApiKeyGuideAccordion';
 
+const VOICE_OPTIONS: Array<{
+  id: 'hi-female' | 'hi-male' | 'en-female' | 'en-male';
+  label: string;
+  language: VoiceLanguage;
+  gender: VoiceGender;
+}> = [
+  { id: 'hi-female', label: 'Hindi (Female)', language: 'hinglish', gender: 'female' },
+  { id: 'hi-male', label: 'Hindi (Male)', language: 'hinglish', gender: 'male' },
+  { id: 'en-female', label: 'English (Female)', language: 'english', gender: 'female' },
+  { id: 'en-male', label: 'English (Male)', language: 'english', gender: 'male' },
+];
+
 interface VoiceSettingsPanelProps {
   hasUltra: boolean;
   prefs: VoiceAssistantPrefs;
@@ -73,23 +85,29 @@ export function VoiceSettingsPanel({
     const sample =
       lang === 'hinglish'
         ? gender === 'male'
-          ? 'Namaste! Main AI Pulse assistant hoon, aapki help ke liye ready.'
-          : 'Namaste! Main AI Pulse assistant hoon, bataiye kya help karoon?'
+          ? 'Namaste! Main AI Pulse assistant hoon — sab kuchh khol raha hoon aur turant jawab dunga!'
+          : 'Namaste! Main AI Pulse assistant hoon — sab kuchh khol rahi hoon aur turant jawab dungi!'
         : gender === 'male'
-        ? 'Hi! I am your AI Pulse assistant, ready to help.'
+        ? 'Hi! I am your AI Pulse assistant, ready to help you right now.'
         : 'Hi! I am your AI Pulse assistant. How can I help you today?';
     speakText(sample, { language: lang, gender });
   };
 
-  const handleLanguageChange = (lang: VoiceLanguage) => {
+  const handleSelectPreset = (presetId: 'hi-female' | 'hi-male' | 'en-female' | 'en-male') => {
+    const found = VOICE_OPTIONS.find((p) => p.id === presetId);
+    if (!found) return;
     stopSpeaking();
-    onChangePrefs({ ...prefs, language: lang });
+    onChangePrefs({ ...prefs, language: found.language, gender: found.gender });
   };
 
-  const handleGenderChange = (gender: VoiceGender) => {
-    stopSpeaking();
-    onChangePrefs({ ...prefs, gender });
-  };
+  const activePreset =
+    prefs.language === 'hinglish'
+      ? prefs.gender === 'male'
+        ? 'hi-male'
+        : 'hi-female'
+      : prefs.gender === 'male'
+      ? 'en-male'
+      : 'en-female';
 
   const speechSupported = isSpeechRecognitionSupported();
   const shareSupported = isScreenShareSupported();
@@ -261,54 +279,37 @@ export function VoiceSettingsPanel({
         </div>
       </div>
 
-      {/* Language & Voice Gender */}
+      {/* Compact 4-Voice Selector (Built-in Browser Speech Synthesis — Zero API Needed) */}
       <div className="space-y-2.5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Language
-            </span>
-            <div className="grid grid-cols-2 gap-1.5">
-              {(['english', 'hinglish'] as const).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => handleLanguageChange(lang)}
-                  className={cn(
-                    'min-h-[40px] rounded-xl border px-3 py-2 text-xs font-bold transition',
-                    prefs.language === lang
-                      ? 'border-[#7C5CFC]/55 bg-[#7C5CFC]/15 text-primary'
-                      : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary hover:text-primary'
-                  )}
-                >
-                  {lang === 'english' ? 'Indian English (en-IN)' : 'Hinglish (hi-IN)'}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            Select Voice (4 Presets)
+          </span>
+          <span className="rounded-full border border-[#00E5A0]/40 bg-[#00E5A0]/12 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#00E5A0]">
+            Built-in Voice
+          </span>
+        </div>
 
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Voice Gender
-            </span>
-            <div className="grid grid-cols-2 gap-1.5">
-              {(['female', 'male'] as const).map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => handleGenderChange(g)}
-                  className={cn(
-                    'rounded-xl border px-3 py-2 text-xs font-bold capitalize transition',
-                    prefs.gender === g
-                      ? 'border-[#7C5CFC]/55 bg-[#7C5CFC]/15 text-primary'
-                      : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary hover:text-primary'
-                  )}
-                >
-                  {g}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-2">
+          {VOICE_OPTIONS.map((preset) => {
+            const active = activePreset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleSelectPreset(preset.id)}
+                className={cn(
+                  'flex min-h-[44px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
+                  active
+                    ? 'border-[#7C5CFC]/60 bg-[#7C5CFC]/15 text-primary ring-1 ring-inset ring-[#7C5CFC]/30'
+                    : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary hover:text-primary'
+                )}
+              >
+                <span className="truncate">{preset.label}</span>
+                {active && <span className="h-2 w-2 shrink-0 rounded-full bg-[#00E5A0]" />}
+              </button>
+            );
+          })}
         </div>
 
         {/* Active Voice Preview Row */}

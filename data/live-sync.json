@@ -1,16 +1,16 @@
 {
-  "lastSyncAt": "2026-12-25T11:44:36.820Z",
-  "durationMs": 1885,
+  "lastSyncAt": "2026-12-26T09:20:06.307Z",
+  "durationMs": 1507,
   "pricePatches": [
     {
       "id": "deepseek-v4-1-flash-1214",
       "contextWindow": 1048576,
-      "maxOutputTokens": 262144,
-      "inputPricePer1M": 0.013,
-      "outputPricePer1M": 0.21,
-      "cachedInputPricePer1M": 0.006,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.02,
+      "outputPricePer1M": 0.1,
+      "cachedInputPricePer1M": 0.018,
       "pricingTier": "Ultra-Low",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -21,7 +21,7 @@
       "outputPricePer1M": 40,
       "cachedInputPricePer1M": 0.4,
       "pricingTier": "Frontier",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -32,7 +32,7 @@
       "outputPricePer1M": 0.35,
       "cachedInputPricePer1M": 0.002,
       "pricingTier": "Ultra-Low",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -43,7 +43,7 @@
       "outputPricePer1M": 0.15,
       "cachedInputPricePer1M": null,
       "pricingTier": "Ultra-Low",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -54,7 +54,7 @@
       "outputPricePer1M": 15,
       "cachedInputPricePer1M": 0.15,
       "pricingTier": "Frontier",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -65,7 +65,7 @@
       "outputPricePer1M": 10,
       "cachedInputPricePer1M": 0.1,
       "pricingTier": "Mid",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -76,7 +76,7 @@
       "outputPricePer1M": 7.5,
       "cachedInputPricePer1M": 0.075,
       "pricingTier": "Mid",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -87,7 +87,7 @@
       "outputPricePer1M": 20,
       "cachedInputPricePer1M": 0.2,
       "pricingTier": "Frontier",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -98,7 +98,7 @@
       "outputPricePer1M": 8,
       "cachedInputPricePer1M": 0.15,
       "pricingTier": "Mid",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -109,7 +109,7 @@
       "outputPricePer1M": 20,
       "cachedInputPricePer1M": 0.2,
       "pricingTier": "Frontier",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -120,7 +120,7 @@
       "outputPricePer1M": 20,
       "cachedInputPricePer1M": 0.2,
       "pricingTier": "Frontier",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -131,18 +131,18 @@
       "outputPricePer1M": 6,
       "cachedInputPricePer1M": 0.5,
       "pricingTier": "Mid",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
       "id": "deepseek-v4-1-flash-1214",
       "contextWindow": 1048576,
       "maxOutputTokens": 943718,
-      "inputPricePer1M": 0.13,
-      "outputPricePer1M": 0.59,
-      "cachedInputPricePer1M": 0.002,
+      "inputPricePer1M": 0.05,
+      "outputPricePer1M": 0.24,
+      "cachedInputPricePer1M": 0.018,
       "pricingTier": "Ultra-Low",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -153,7 +153,7 @@
       "outputPricePer1M": 4.25,
       "cachedInputPricePer1M": 0.15,
       "pricingTier": "Mid",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -164,7 +164,7 @@
       "outputPricePer1M": 4.125,
       "cachedInputPricePer1M": 0.0825,
       "pricingTier": "Budget",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -175,7 +175,7 @@
       "outputPricePer1M": 2,
       "cachedInputPricePer1M": 0,
       "pricingTier": "Budget",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -186,7 +186,7 @@
       "outputPricePer1M": 1.507,
       "cachedInputPricePer1M": 0.2,
       "pricingTier": "Budget",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -197,7 +197,7 @@
       "outputPricePer1M": 1,
       "cachedInputPricePer1M": 0.17,
       "pricingTier": "Budget",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -208,7 +208,7 @@
       "outputPricePer1M": 0.3,
       "cachedInputPricePer1M": null,
       "pricingTier": "Ultra-Low",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -219,7 +219,7 @@
       "outputPricePer1M": 15,
       "cachedInputPricePer1M": null,
       "pricingTier": "Frontier",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -230,7 +230,7 @@
       "outputPricePer1M": 8,
       "cachedInputPricePer1M": null,
       "pricingTier": "Mid",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     },
     {
@@ -241,11 +241,61 @@
       "outputPricePer1M": 0.14,
       "cachedInputPricePer1M": null,
       "pricingTier": "Ultra-Low",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "liveSynced": true
     }
   ],
   "newModels": [
+    {
+      "id": "live-or-moonshotai-kimi-k3-2-flash",
+      "name": "Kimi K3.2 Flash",
+      "apiId": "kimi-k3.2-flash",
+      "provider": "Moonshot AI",
+      "providerId": "moonshot",
+      "family": "Kimi K3.2",
+      "releaseDate": "2026-12-25",
+      "intelligenceIndex": null,
+      "arenaElo": null,
+      "codingScore": null,
+      "codingBenchmarkLabel": "Pending AA/Arena Eval",
+      "visionScore": null,
+      "visionBenchmarkLabel": "Multimodal Supported",
+      "contextWindow": 1048576,
+      "maxOutputTokens": 943718,
+      "ttftSeconds": 0.45,
+      "throughputTps": 180,
+      "pricingTier": "Budget",
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "cachedInputPricePer1M": 0.006,
+      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
+      "licenseType": "Open",
+      "licenseName": "Open Weights (Check Card)",
+      "parameters": "See Model Card",
+      "modalities": [
+        "Text",
+        "Vision",
+        "Video",
+        "Code"
+      ],
+      "bestFor": [
+        "Newly Released",
+        "Cost Efficient"
+      ],
+      "strengths": [
+        "Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work...",
+        "Live context window: 1,048,576 tokens"
+      ],
+      "limitations": [
+        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
+        "TTFT/throughput figures are default tier estimates until measured."
+      ],
+      "sourceTag": "OpenRouter Live API",
+      "confidence": "verified",
+      "lastVerified": "2026-12-26",
+      "officialUrl": "https://openrouter.ai/moonshotai/kimi-k3.2-flash",
+      "liveSynced": true
+    },
     {
       "id": "live-or-openai-gpt-6-2-cyber",
       "name": "GPT-6.2 Cyber",
@@ -290,7 +340,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/openai/gpt-6.2-cyber",
       "liveSynced": true
     },
@@ -339,7 +389,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/anthropic/claude-opus-5.6",
       "liveSynced": true
     },
@@ -388,7 +438,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.6",
       "liveSynced": true
     },
@@ -437,7 +487,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/meta/muse-glimmer-1.5",
       "liveSynced": true
     },
@@ -488,7 +538,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/google/gemini-helium",
       "liveSynced": true
     },
@@ -537,7 +587,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/mistralai/mistral-5-flash",
       "liveSynced": true
     },
@@ -585,7 +635,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/mistralai/mistral-5-nano",
       "liveSynced": true
     },
@@ -633,7 +683,7 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/google/lyria-4",
       "liveSynced": true
     },
@@ -682,61 +732,33 @@
       ],
       "sourceTag": "OpenRouter Live API",
       "confidence": "verified",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "officialUrl": "https://openrouter.ai/google/gemini-nano-banana-3",
-      "liveSynced": true
-    },
-    {
-      "id": "live-or-minimax-minimax-m4",
-      "name": "MiniMax M4",
-      "apiId": "minimax-m4",
-      "provider": "MiniMax",
-      "providerId": "minimax",
-      "family": "MiniMax M4",
-      "releaseDate": "2026-12-03",
-      "intelligenceIndex": null,
-      "arenaElo": null,
-      "codingScore": null,
-      "codingBenchmarkLabel": "Pending AA/Arena Eval",
-      "visionScore": null,
-      "visionBenchmarkLabel": "Multimodal Supported",
-      "contextWindow": 1048576,
-      "maxOutputTokens": 524288,
-      "ttftSeconds": 0.45,
-      "throughputTps": 180,
-      "pricingTier": "Budget",
-      "inputPricePer1M": 0.8,
-      "outputPricePer1M": 3.1,
-      "cachedInputPricePer1M": 0.05,
-      "pricingNote": "Live pricing & context synced automatically from OpenRouter public models API.",
-      "licenseType": "Open",
-      "licenseName": "Open Weights (Check Card)",
-      "parameters": "See Model Card",
-      "modalities": [
-        "Text",
-        "Vision",
-        "Video"
-      ],
-      "bestFor": [
-        "Newly Released",
-        "Cost Efficient"
-      ],
-      "strengths": [
-        "MiniMax M4 is a flagship open-weight multimodal reasoning model from MiniMax, with 66B active / 2.74T total parameters. It is suited for demanding agentic workloads, including complex software engineering, long-horizon..",
-        "Live context window: 1,048,576 tokens"
-      ],
-      "limitations": [
-        "AA v5.1 & Arena Elo scores appear once independent benchmark leaderboards publish them.",
-        "TTFT/throughput figures are default tier estimates until measured."
-      ],
-      "sourceTag": "OpenRouter Live API",
-      "confidence": "verified",
-      "lastVerified": "2026-12-25",
-      "officialUrl": "https://openrouter.ai/minimax/minimax-m4",
       "liveSynced": true
     }
   ],
   "updates": [
+    {
+      "id": "live-model-6f77e936332a5a",
+      "title": "New model detected: Moonshot AI — Kimi K3.2 Flash",
+      "provider": "Moonshot AI",
+      "providerId": "moonshot",
+      "categories": [
+        "Reasoning",
+        "Coding",
+        "Multimodal",
+        "Pricing"
+      ],
+      "date": "2026-12-25",
+      "impact": "Major",
+      "summary": "Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work...",
+      "affectedModels": [
+        "Kimi K3.2 Flash"
+      ],
+      "metricBadge": "$0.3/$1.2 · Live",
+      "officialUrl": "https://openrouter.ai/moonshotai/kimi-k3.2-flash",
+      "sourceTag": "OpenRouter Live API"
+    },
     {
       "id": "live-dab3c759105159",
       "title": "Ollama v0.40.26",
@@ -918,6 +940,22 @@
       "sourceTag": "OpenAI News Official RSS"
     },
     {
+      "id": "live-afaa2a8c2fb843",
+      "title": "Bringing real-time security oversight to AI agents",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
       "id": "live-f77c3442df7b50",
       "title": "Claude Code v2.1.356",
       "provider": "Anthropic",
@@ -978,22 +1016,6 @@
       "metricBadge": "typescript - v4.3.0 ",
       "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.3.0",
       "sourceTag": "Mistral AI TypeScript SDK Releases"
-    },
-    {
-      "id": "live-afaa2a8c2fb843",
-      "title": "Bringing real-time security oversight to AI agents",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-      "sourceTag": "Google DeepMind Blog RSS"
     },
     {
       "id": "live-model-f4b151754776a6",
@@ -1204,28 +1226,6 @@
       "sourceTag": "Google AI Blog Official RSS"
     },
     {
-      "id": "live-model-46a87d94e00e2d",
-      "title": "New model detected: Mistral AI — Mistral 5 Flash",
-      "provider": "Mistral AI",
-      "providerId": "mistral",
-      "categories": [
-        "Reasoning",
-        "Coding",
-        "Multimodal",
-        "Agents",
-        "Pricing"
-      ],
-      "date": "2026-12-17",
-      "impact": "Major",
-      "summary": "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...",
-      "affectedModels": [
-        "Mistral 5 Flash"
-      ],
-      "metricBadge": "$0.084/$0.24 · Live",
-      "officialUrl": "https://openrouter.ai/mistralai/mistral-5-flash",
-      "sourceTag": "OpenRouter Live API"
-    },
-    {
       "id": "live-33d74e94d499ff",
       "title": "[Open Ecosystem] Adding segmentation and text-free pointing to vLLM for Molmo 3",
       "provider": "DeepSeek",
@@ -1309,6 +1309,40 @@
       "sourceTag": "Google AI Blog Official RSS"
     },
     {
+      "id": "live-1faedb63afecf8",
+      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Major",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
+      "id": "live-99efa0daa5ac0c",
+      "title": "Advancing frontier cyber defense with Gemini Titanium",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Major",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
       "id": "live-5b19749b58d745",
       "title": "Mistral TS SDK typescript - v4.2.0 - 2026-12-14 15:13:18",
       "provider": "Mistral AI",
@@ -1378,40 +1412,6 @@
       "metricBadge": "typescript - v4.0.0 ",
       "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.0.0",
       "sourceTag": "Mistral AI TypeScript SDK Releases"
-    },
-    {
-      "id": "live-1faedb63afecf8",
-      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Major",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
-      "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
-      "id": "live-99efa0daa5ac0c",
-      "title": "Advancing frontier cyber defense with Gemini Titanium",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Major",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
-      "sourceTag": "Google DeepMind Blog RSS"
     },
     {
       "id": "live-750bdd263a2b6a",
@@ -1542,11 +1542,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "openrouter-json",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.373Z",
+      "lastRun": "2026-12-26T09:20:05.119Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 32,
       "httpStatus": 200,
-      "durationMs": 434,
+      "durationMs": 315,
       "error": null
     },
     {
@@ -1558,11 +1558,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.475Z",
+      "lastRun": "2026-12-26T09:20:05.233Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 527,
+      "durationMs": 426,
       "error": null
     },
     {
@@ -1574,11 +1574,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.659Z",
+      "lastRun": "2026-12-26T09:20:05.773Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 707,
+      "durationMs": 963,
       "error": null
     },
     {
@@ -1590,11 +1590,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:36.820Z",
+      "lastRun": "2026-12-26T09:20:05.943Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 1865,
+      "durationMs": 1131,
       "error": null
     },
     {
@@ -1606,11 +1606,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.784Z",
+      "lastRun": "2026-12-26T09:20:05.567Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 828,
+      "durationMs": 752,
       "error": null
     },
     {
@@ -1622,11 +1622,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.617Z",
+      "lastRun": "2026-12-26T09:20:05.406Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 659,
+      "durationMs": 588,
       "error": null
     },
     {
@@ -1638,11 +1638,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.912Z",
+      "lastRun": "2026-12-26T09:20:06.307Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 953,
+      "durationMs": 1486,
       "error": null
     },
     {
@@ -1654,11 +1654,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.768Z",
+      "lastRun": "2026-12-26T09:20:05.940Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 808,
+      "durationMs": 1119,
       "error": null
     },
     {
@@ -1670,18 +1670,18 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-25T11:44:35.662Z",
+      "lastRun": "2026-12-26T09:20:05.953Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 702,
+      "durationMs": 1131,
       "error": null
     }
   ],
   "summary": {
     "sourcesOk": 9,
     "sourcesFailed": 0,
-    "openRouterCatalog": 489,
+    "openRouterCatalog": 491,
     "patchedSeedModels": 22,
     "discoveredNewModels": 10,
     "liveUpdatesCount": 42

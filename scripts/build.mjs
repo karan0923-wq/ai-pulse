@@ -57,6 +57,12 @@ async function loadViteEnv() {
       env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
       env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
       '',
+    VITE_ELEVENLABS_API_KEY: env.VITE_ELEVENLABS_API_KEY ?? '',
+    VITE_ELEVENLABS_VOICE_ID: env.VITE_ELEVENLABS_VOICE_ID ?? '',
+    VITE_ELEVENLABS_VOICE_HI_FEMALE: env.VITE_ELEVENLABS_VOICE_HI_FEMALE ?? '',
+    VITE_ELEVENLABS_VOICE_HI_MALE: env.VITE_ELEVENLABS_VOICE_HI_MALE ?? '',
+    VITE_ELEVENLABS_VOICE_EN_FEMALE: env.VITE_ELEVENLABS_VOICE_EN_FEMALE ?? '',
+    VITE_ELEVENLABS_VOICE_EN_MALE: env.VITE_ELEVENLABS_VOICE_EN_MALE ?? '',
   };
 }
 
@@ -172,6 +178,20 @@ async function buildJs(viteEnv) {
     'process.env.NODE_ENV': JSON.stringify('production'),
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(viteEnv.VITE_SUPABASE_URL),
     'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(viteEnv.VITE_SUPABASE_ANON_KEY),
+    'import.meta.env.VITE_ELEVENLABS_API_KEY': JSON.stringify(viteEnv.VITE_ELEVENLABS_API_KEY),
+    'import.meta.env.VITE_ELEVENLABS_VOICE_ID': JSON.stringify(viteEnv.VITE_ELEVENLABS_VOICE_ID),
+    'import.meta.env.VITE_ELEVENLABS_VOICE_HI_FEMALE': JSON.stringify(
+      viteEnv.VITE_ELEVENLABS_VOICE_HI_FEMALE
+    ),
+    'import.meta.env.VITE_ELEVENLABS_VOICE_HI_MALE': JSON.stringify(
+      viteEnv.VITE_ELEVENLABS_VOICE_HI_MALE
+    ),
+    'import.meta.env.VITE_ELEVENLABS_VOICE_EN_FEMALE': JSON.stringify(
+      viteEnv.VITE_ELEVENLABS_VOICE_EN_FEMALE
+    ),
+    'import.meta.env.VITE_ELEVENLABS_VOICE_EN_MALE': JSON.stringify(
+      viteEnv.VITE_ELEVENLABS_VOICE_EN_MALE
+    ),
   };
 
   const bundle = await rollup({

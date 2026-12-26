@@ -8,9 +8,13 @@ import {
   Globe,
   LogOut,
   Mic,
+  Monitor,
   ShieldCheck,
+  Smartphone,
+  Tablet,
   Upload,
   User,
+  Users,
   X,
   XCircle,
 } from 'lucide-react';
@@ -31,6 +35,10 @@ import {
 import { cn } from '../lib/format';
 import type { PaymentRequestRecord } from '../lib/paymentRequests';
 import { isIndiaRegionActive, type PaidTierId, type RegionOverride } from '../lib/pricing';
+import {
+  fetchAllDeviceSignIns,
+  type DeviceSignInRecord,
+} from '../lib/deviceTracker';
 import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
 import { VoiceSettingsPanel } from './VoiceSettingsPanel';
 
@@ -90,6 +98,9 @@ export function AccountSettingsModal({
   const [useCase, setUseCase] = useState<UserUseCase | ''>('');
   const [focusAreas, setFocusAreas] = useState<AiFocusArea[]>([]);
   const [savedNote, setSavedNote] = useState<string | null>(null);
+  const [deviceRows, setDeviceRows] = useState<DeviceSignInRecord[]>([]);
+  const [deviceSource, setDeviceSource] = useState<'supabase' | 'local'>('local');
+  const [loadingDevices, setLoadingDevices] = useState(false);
 
   // Reset draft fields & active tab only when modal transitions closed -> open
   // so Save Profile feedback and Owner Panel mode switches stay visible.
@@ -124,6 +135,26 @@ export function AccountSettingsModal({
   const adminEnabled = canAccessAdminControls(user);
   const indiaActive = isIndiaRegionActive(regionOverride);
   const pendingCount = paymentRequests.filter((r) => r.status === 'pending').length;
+
+  useEffect(() => {
+    if (!open || !owner || section !== 'owner') return;
+    let cancelled = false;
+    setLoadingDevices(true);
+    void fetchAllDeviceSignIns()
+      .then((res) => {
+        if (cancelled) return;
+        setDeviceRows(res.rows);
+        setDeviceSource(res.source);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingDevices(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, owner, section]);
+
+  const uniqueUsersCount = new Set(deviceRows.map((r) => r.email.toLowerCase())).size;
 
   const toggleFocus = (area: AiFocusArea) => {
     setFocusAreas((prev) =>
@@ -492,6 +523,100 @@ export function AccountSettingsModal({
                     {adminEnabled ? 'Unlocked' : 'Hidden'}
                   </p>
                 </div>
+              </div>
+
+              {/* Owner-Only: Users & Devices Card */}
+              <div className="space-y-2.5 border-t border-subtle pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                    <Users className="h-3.5 w-3.5 text-[#00E5A0]" />
+                    Users &amp; Devices
+                  </h3>
+                  <span className="rounded-full border border-subtle bg-[color:var(--bg-elevated)] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-muted">
+                    {deviceSource === 'supabase' ? 'Supabase Live' : 'Local Preview'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="surface-elevated rounded-xl p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                      Unique Users
+                    </p>
+                    <p className="mt-0.5 font-hero text-xl font-extrabold text-[#00E5A0]">
+                      {uniqueUsersCount}
+                    </p>
+                  </div>
+                  <div className="surface-elevated rounded-xl p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                      Total Devices / Sessions
+                    </p>
+                    <p className="mt-0.5 font-hero text-xl font-extrabold text-[#A78BFA]">
+                      {deviceRows.length}
+                    </p>
+                  </div>
+                </div>
+
+                {loadingDevices ? (
+                  <div className="rounded-xl border border-subtle bg-[color:var(--bg-elevated)]/40 p-3 text-center text-[11px] text-muted">
+                    Loading sign-in logs...
+                  </div>
+                ) : deviceRows.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-subtle bg-[color:var(--bg-elevated)]/40 p-3 text-center text-[11px] text-muted">
+                    No device sign-ins recorded yet.
+                  </div>
+                ) : (
+                  <div className="max-h-56 overflow-x-auto overflow-y-auto rounded-xl border border-subtle bg-[color:var(--bg-elevated)]/40">
+                    <table className="w-full min-w-[420px] text-left text-[11px]">
+                      <thead className="sticky top-0 border-b border-subtle bg-[color:var(--bg-surface)] font-mono text-[9.5px] uppercase tracking-wider text-muted">
+                        <tr>
+                          <th className="px-3 py-2 font-semibold">User</th>
+                          <th className="px-2 py-2 font-semibold">Device</th>
+                          <th className="px-2 py-2 font-semibold">OS / Browser</th>
+                          <th className="px-3 py-2 text-right font-semibold">Last Seen</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[color:var(--border-subtle)]">
+                        {deviceRows.map((row) => {
+                          const DevIcon =
+                            row.deviceType === 'Mobile'
+                              ? Smartphone
+                              : row.deviceType === 'Tablet'
+                              ? Tablet
+                              : Monitor;
+                          return (
+                            <tr key={row.id}>
+                              <td className="px-3 py-2">
+                                <p className="max-w-[140px] truncate font-semibold text-primary">
+                                  {row.fullName}
+                                </p>
+                                <p className="max-w-[140px] truncate font-mono text-[9.5px] text-muted">
+                                  {row.email}
+                                </p>
+                              </td>
+                              <td className="px-2 py-2 text-secondary">
+                                <span className="inline-flex items-center gap-1">
+                                  <DevIcon className="h-3 w-3 text-sky-400" />
+                                  {row.deviceType}
+                                </span>
+                              </td>
+                              <td className="px-2 py-2 text-secondary">
+                                {row.os} · {row.browser}
+                              </td>
+                              <td className="px-3 py-2 text-right font-mono text-[10px] text-muted">
+                                {new Date(row.lastSeenAt).toLocaleString([], {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
 
               {/* Owner Approval Queue: Payment Requests */}

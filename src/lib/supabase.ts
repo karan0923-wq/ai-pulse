@@ -45,6 +45,8 @@ export function startSupabaseGoogleOAuth(): { started: boolean; reason?: string 
  */
 export async function consumeSupabaseOAuthCallback(): Promise<{
   email: string;
+  userId?: string;
+  accessToken?: string;
   fullName?: string;
   avatarUrl?: string | null;
 } | null> {
@@ -63,6 +65,7 @@ export async function consumeSupabaseOAuthCallback(): Promise<{
     });
     if (!res.ok) return null;
     const data = (await res.json()) as {
+      id?: string;
       email?: string;
       user_metadata?: { full_name?: string; name?: string; avatar_url?: string };
     };
@@ -70,6 +73,8 @@ export async function consumeSupabaseOAuthCallback(): Promise<{
     if (!data.email) return null;
     return {
       email: data.email,
+      userId: data.id,
+      accessToken,
       fullName: data.user_metadata?.full_name || data.user_metadata?.name,
       avatarUrl: data.user_metadata?.avatar_url ?? null,
     };

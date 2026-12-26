@@ -77,6 +77,7 @@ export function FloatingVoiceOrb({
   const [busyAi, setBusyAi] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [reply, setReply] = useState<string | null>(null);
+  const [micHint, setMicHint] = useState<string | null>(null);
   const [showConnectApi, setShowConnectApi] = useState(false);
   const [effectiveMode, setEffectiveMode] = useState<'basic' | 'ai'>('basic');
 
@@ -188,7 +189,11 @@ export function FloatingVoiceOrb({
       const hasByok = Boolean(cfg.apiKey.trim());
 
       // 1. Direct instant navigation / control command (works in English, Hinglish, Hindi)
-      const directCmd = parseDirectNavigationCommand(clean, activePrefs.language);
+      const directCmd = parseDirectNavigationCommand(
+        clean,
+        activePrefs.language,
+        activePrefs.gender
+      );
       if (directCmd) {
         if (directCmd.type === 'stop') {
           userWantsListeningRef.current = false;
@@ -215,7 +220,8 @@ export function FloatingVoiceOrb({
             cfg,
             clean,
             activePrefs.language,
-            topSummaryRef.current
+            topSummaryRef.current,
+            activePrefs.gender
           );
           isBusyRef.current = false;
           setBusyAi(false);
@@ -230,11 +236,16 @@ export function FloatingVoiceOrb({
 
       // 3. In-App Knowledge Brain (searches ALL live models + Free/Paid AI tools)
       setEffectiveMode('basic');
-      const knowledgeReply = queryInAppKnowledge(clean, activePrefs.language, {
-        models: modelsRef.current,
-        freeTools: toolsRef.current,
-        topModelSummary: topSummaryRef.current,
-      });
+      const knowledgeReply = queryInAppKnowledge(
+        clean,
+        activePrefs.language,
+        {
+          models: modelsRef.current,
+          freeTools: toolsRef.current,
+          topModelSummary: topSummaryRef.current,
+        },
+        activePrefs.gender
+      );
 
       if (knowledgeReply) {
         if (knowledgeReply.type === 'navigate') onNavigate(knowledgeReply.tab);
@@ -309,6 +320,9 @@ export function FloatingVoiceOrb({
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         userWantsListeningRef.current = false;
         setHandsFreeActive(false);
+        setMicHint(
+          'Microphone permission denied. Allow mic access in your browser/app Settings (Lock icon → Permissions → Microphone), then tap the orb again.'
+        );
         teardownRecognition();
         return;
       }
@@ -345,6 +359,7 @@ export function FloatingVoiceOrb({
       return;
     }
     setTranscript('');
+    setMicHint(null);
     setShowConnectApi(false);
     userWantsListeningRef.current = true;
     setHandsFreeActive(true);
@@ -400,14 +415,16 @@ export function FloatingVoiceOrb({
       )}
 
       {/* Live Transcript / Reply Popover */}
-      {(transcript || reply || busyAi || showConnectApi) && visible && (
+      {(transcript || reply || micHint || busyAi || showConnectApi) && visible && (
         <div className="glass-panel-dark animate-fade-up max-w-[280px] space-y-2 rounded-2xl px-3.5 py-3 text-[11.5px] text-white shadow-2xl">
           {transcript && (
             <p className="truncate font-mono text-[10px] text-slate-400">“{transcript}”</p>
           )}
-          <p className="leading-snug text-slate-100">
-            {busyAi ? 'Thinking...' : reply}
-          </p>
+          {micHint ? (
+            <p className="leading-snug text-amber-200">{micHint}</p>
+          ) : (
+            <p className="leading-snug text-slate-100">{busyAi ? 'Thinking...' : reply}</p>
+          )}
           {showConnectApi && (
             <button
               type="button"
@@ -448,7 +465,7 @@ export function FloatingVoiceOrb({
               aria-label={handsFreeActive ? 'Stop continuous voice assistant' : 'Start continuous voice assistant'}
               title={handsFreeActive ? 'Continuous mode ON — tap to stop' : 'Tap to start hands-free continuous mode'}
               className={cn(
-                'relative flex h-14 w-14 items-center justify-center rounded-full border text-white backdrop-blur-xl transition hover:scale-105',
+                'relative flex h-14 w-14 touch-manipulation select-none items-center justify-center rounded-full border text-white backdrop-blur-xl transition active:scale-95 hover:scale-105',
                 handsFreeActive || speaking || listening
                   ? 'mic-orb-listening border-[#00E5A0]/75 bg-gradient-to-br from-[#7C5CFC] to-[#00E5A0]'
                   : 'border-white/20 bg-gradient-to-br from-[#1b1736]/95 to-[#0b1020]/95 shadow-xl shadow-[#7C5CFC]/30 hover:border-[#7C5CFC]/70'

@@ -58,6 +58,10 @@ import {
 } from './lib/voiceAssistant';
 import { clearAllAiPulseLocalData } from './lib/localDataManager';
 import {
+  recordUserSignInDevice,
+  saveSupabaseAccessToken,
+} from './lib/deviceTracker';
+import {
   approvePaymentRequest,
   loadPaymentRequests,
   rejectPaymentRequest,
@@ -318,6 +322,14 @@ export default function App() {
         oauthUser.fullName,
         oauthUser.avatarUrl
       );
+      if (oauthUser.accessToken) {
+        saveSupabaseAccessToken(oauthUser.accessToken);
+      }
+      void recordUserSignInDevice({
+        id: oauthUser.userId || result.user.id,
+        email: result.user.email,
+        fullName: result.user.fullName,
+      });
       setCurrentUser(result.user);
       setShowEntryScreen(false);
       setSignInOpen(false);
@@ -806,8 +818,23 @@ export default function App() {
     setAdminOpen(true);
   };
 
+  // Record restored session device on mount (silent best-effort upsert)
+  useEffect(() => {
+    if (!currentUser) return;
+    void recordUserSignInDevice({
+      id: currentUser.id,
+      email: currentUser.email,
+      fullName: currentUser.fullName,
+    });
+  }, [currentUser?.id]);
+
   const handleSignedIn = (result: SignInResult) => {
     setCurrentUser(result.user);
+    void recordUserSignInDevice({
+      id: result.user.id,
+      email: result.user.email,
+      fullName: result.user.fullName,
+    });
     setSignInOpen(false);
     setShowEntryScreen(false);
     try {
@@ -899,6 +926,7 @@ export default function App() {
   };
 
   const handleSignOut = () => {
+    saveSupabaseAccessToken(null);
     signOutCurrentUser();
     setCurrentUser(null);
     setOnboardingOpen(false);

@@ -221,3 +221,43 @@ drop trigger if exists trg_updates_updated_at on public.changelog_updates;
 create trigger trg_updates_updated_at
   before update on public.changelog_updates
   for each row execute function public.set_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- 10. User Sign-Ins & Device Tracking (Owner-Only Read)
+-- ---------------------------------------------------------------------------
+create table if not exists public.user_signins (
+  id uuid primary key default gen_random_uuid(),
+  user_id text not null,
+  email text not null,
+  full_name text,
+  device_type text not null default 'Desktop' check (device_type in ('Mobile', 'Tablet', 'Desktop')),
+  os text not null default 'Unknown',
+  browser text not null default 'Unknown',
+  user_agent text not null,
+  last_seen_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  unique (email, user_agent)
+);
+
+create index if not exists idx_user_signins_email on public.user_signins(email);
+create index if not exists idx_user_signins_last_seen on public.user_signins(last_seen_at desc);
+
+alter table public.user_signins enable row level security;
+
+-- Authenticated users can insert/update ONLY their own sign-in row
+create policy "Users insert own signin" on public.user_signins
+  for insert to authenticated
+  with check (lower(email) = lower(auth.jwt() ->> 'email'));
+
+create policy "Users update own signin" on public.user_signins
+  for update to authenticated
+  using (lower(email) = lower(auth.jwt() ->> 'email'))
+  with check (lower(email) = lower(auth.jwt() ->> 'email'));
+
+-- ONLY owner / admin can SELECT all sign-in & device rows
+create policy "Owner read all signins" on public.user_signins
+  for select to authenticated
+  using (
+    lower(auth.jwt() ->> 'email') = 'homehouse0923@gmail.com'
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );

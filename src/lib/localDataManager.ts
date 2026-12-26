@@ -77,6 +77,12 @@ export const AI_PULSE_STORAGE_GROUPS: Array<Omit<LocalStorageGroupStatus, 'prese
     keys: ['ai_pulse_voice_prefs_v1'],
   },
   {
+    id: 'device-logs',
+    label: 'Local Device Sign-In Logs',
+    description: 'Cached device type, OS, browser & last-seen logs for Owner-only analytics.',
+    keys: ['ai_pulse_device_logs_v1'],
+  },
+  {
     id: 'theme',
     label: 'Display Theme Preference',
     description: 'Light or dark mode appearance setting stored in this browser.',

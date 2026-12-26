@@ -6,6 +6,12 @@ declare module '*?raw' {
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_ANON_KEY?: string;
+  readonly VITE_ELEVENLABS_API_KEY?: string;
+  readonly VITE_ELEVENLABS_VOICE_ID?: string;
+  readonly VITE_ELEVENLABS_VOICE_HI_FEMALE?: string;
+  readonly VITE_ELEVENLABS_VOICE_HI_MALE?: string;
+  readonly VITE_ELEVENLABS_VOICE_EN_FEMALE?: string;
+  readonly VITE_ELEVENLABS_VOICE_EN_MALE?: string;
 }
 
 interface ImportMeta {

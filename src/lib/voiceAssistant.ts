@@ -17,13 +17,19 @@ export const VOICE_PREFS_STORAGE_KEY = 'ai_pulse_voice_prefs_v1';
 export const DEFAULT_VOICE_PREFS: VoiceAssistantPrefs = {
   enabled: false,
   mode: 'basic',
-  language: 'english', // Friendly confident Indian English by default
-  gender: 'female',
+  language: 'english', // English (Male) default for all new users/devices
+  gender: 'male',
   spokenSafetyAlerts: true,
 };
 
 export const OUT_OF_SCOPE_API_PROMPT =
   'Iske liye aapko apni Gemini ya Groq API key connect karni hogi — ek baar key daal dijiye, phir kuchh bhi poochiye main turant jawab dunga!';
+
+export function getOutOfScopePrompt(gender: VoiceGender): string {
+  return gender === 'female'
+    ? 'Iske liye aapko apni Gemini ya Groq API key connect karni hogi — ek baar key daal dijiye, phir kuchh bhi poochiye main turant jawab dungi!'
+    : OUT_OF_SCOPE_API_PROMPT;
+}
 
 function readAllVoicePrefs(): Record<string, VoiceAssistantPrefs> {
   try {
@@ -81,14 +87,20 @@ export function isScreenShareSupported(): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Clear Indian English (en-IN) First Voice Picker
+// Smart Natural/Neural Browser Voice Picker (No API Key Needed)
 // ---------------------------------------------------------------------------
 
+const NEURAL_HINT = /\b(natural|online|neural|google)\b/i;
+
 const FEMALE_HINT =
-  /heera|kalpana|swara|neerja|priya|veena|lekha|meera|zira|samantha|aria|google english \(india\)|google हिन्दी|google hindi|google uk english female|tessa|moira|karen|hazel|susan|jenny|sonia|natasha|libby|female|woman/i;
+  /swara|neerja|heera|kalpana|google हिन्दी|google hindi|google english \(india\)|google uk english female|priya|veena|lekha|meera|zira|samantha|aria|jenny|sonia|natasha|libby|tessa|moira|karen|hazel|susan|female|woman/i;
 
 const MALE_HINT =
-  /ravi|hemant|madhur|prabhat|rishi|david|mark|google uk english male|daniel|george|james|ryan|guy|andrew|brian|eric|alex|oliver|thomas|paul|male|man/i;
+  /madhur|prabhat|ravi|hemant|rishi|google uk english male|google us english male|david|mark|daniel|george|james|ryan|guy|andrew|brian|eric|alex|oliver|thomas|paul|arthur|gordon|male|man/i;
+
+function normalizeLangTag(lang: string): string {
+  return (lang || '').trim().replace(/_/g, '-').toLowerCase();
+}
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
@@ -136,55 +148,56 @@ export function ensureVoicesLoaded(
   return existing;
 }
 
+function scoreVoiceCandidate(
+  v: SpeechSynthesisVoice,
+  language: VoiceLanguage,
+  gender: VoiceGender
+): number {
+  const l = normalizeLangTag(v.lang);
+  const n = v.name;
+  let score = 0;
+
+  // Language tier priority (strongly block non-target languages on mobile)
+  if (language === 'hinglish') {
+    if (l === 'hi-in' || l.startsWith('hi')) score += 120;
+    else if (l === 'en-in' || /english india/i.test(n)) score += 70;
+    else if (l.startsWith('en-gb') || l.startsWith('en-us')) score += 30;
+    else score -= 80;
+  } else {
+    if (l === 'en-in' || /english india/i.test(n)) score += 120;
+    else if (l.startsWith('en-gb')) score += 95;
+    else if (l.startsWith('en-us')) score += 90;
+    else if (l.startsWith('en')) score += 55;
+    else score -= 120; // Prevent random non-English mobile voices
+  }
+
+  // Gender match
+  const isMaleMatch = MALE_HINT.test(n) && !/female|woman/i.test(n);
+  const isFemaleMatch = FEMALE_HINT.test(n) && !/\bmale\b|\bman\b/i.test(n);
+  if (gender === 'male' && isMaleMatch) score += 55;
+  if (gender === 'female' && isFemaleMatch) score += 55;
+  if (gender === 'male' && isFemaleMatch) score -= 45;
+  if (gender === 'female' && isMaleMatch) score -= 45;
+
+  // Prefer natural / neural / online / mobile-clear voices
+  if (NEURAL_HINT.test(n)) score += 28;
+  if (/swara|madhur|neerja|prabhat|rishi|daniel|google हिन्दी|google uk english male/i.test(n)) {
+    score += 20;
+  }
+
+  return score;
+}
+
 export function pickBestVoice(
   voices: SpeechSynthesisVoice[],
   language: VoiceLanguage,
   gender: VoiceGender
 ): SpeechSynthesisVoice | null {
   if (!voices || voices.length === 0) return null;
-
-  const isEnIn = (v: SpeechSynthesisVoice) => v.lang.toLowerCase() === 'en-in';
-  const isHiIn = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith('hi');
-  const isEnNatural = (v: SpeechSynthesisVoice) => {
-    const l = v.lang.toLowerCase();
-    return l.startsWith('en-gb') || l.startsWith('en-us') || l.startsWith('en');
-  };
-
-  const genderMatches = (v: SpeechSynthesisVoice) => {
-    const name = v.name;
-    if (gender === 'male') {
-      return MALE_HINT.test(name) && !/female|woman/i.test(name);
-    }
-    return FEMALE_HINT.test(name) && !/\bmale\b|\bman\b/i.test(name);
-  };
-
-  // Priority 1: Microsoft Heera / Ravi / Google English (India) matching gender
-  const enInGender = voices.filter((v) => isEnIn(v) && genderMatches(v));
-  if (enInGender.length > 0) return enInGender[0];
-
-  // Priority 2: If Hinglish selected, check hi-IN matching gender
-  if (language === 'hinglish') {
-    const hiGender = voices.filter((v) => isHiIn(v) && genderMatches(v));
-    if (hiGender.length > 0) return hiGender[0];
-  }
-
-  // Priority 3: Any en-IN voice (clear Indian English accent)
-  const anyEnIn = voices.filter((v) => isEnIn(v));
-  if (anyEnIn.length > 0 && gender === 'female') return anyEnIn[0];
-
-  // Priority 4: Clear en-GB / en-US voice matching requested gender
-  const enGender = voices.filter((v) => isEnNatural(v) && genderMatches(v));
-  if (enGender.length > 0) return enGender[0];
-
-  // Priority 5: Any voice matching requested gender
-  const anyGender = voices.filter((v) => genderMatches(v));
-  if (anyGender.length > 0) return anyGender[0];
-
-  // Priority 6: Fallback locale
-  const enAny = voices.filter((v) => isEnNatural(v));
-  if (enAny.length > 0) return enAny[0];
-
-  return voices[0] ?? null;
+  const ranked = [...voices].sort(
+    (a, b) => scoreVoiceCandidate(b, language, gender) - scoreVoiceCandidate(a, language, gender)
+  );
+  return ranked[0] ?? null;
 }
 
 export function getSelectedVoiceLabel(language: VoiceLanguage, gender: VoiceGender): string {
@@ -192,33 +205,93 @@ export function getSelectedVoiceLabel(language: VoiceLanguage, gender: VoiceGend
   const chosen = pickBestVoice(voices, language, gender);
   return chosen
     ? `${chosen.name} (${chosen.lang})`
-    : `${gender === 'male' ? 'Male' : 'Female'} Indian English fallback`;
+    : `${language === 'hinglish' ? 'Hindi' : 'English'} (${gender === 'male' ? 'Male' : 'Female'}) default`;
 }
 
-export function speakText(
+/**
+ * Strips markdown, emojis, URLs, and noisy punctuation, and applies clear
+ * phonetic pronunciation replacements before handing text to speechSynthesis.
+ */
+export function prepareTextForSpeech(raw: string): string {
+  let text = raw
+    // Strip URLs
+    .replace(/https?:\/\/\S+/gi, ' ')
+    // Strip markdown links [label](url) -> label
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    // Strip markdown formatting chars
+    .replace(/[*_`~#>]+/g, ' ')
+    // Replace noisy separators with gentle pause or space
+    .replace(/[—–|•]+/g, ', ')
+    // Strip most emojis / pictographs
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+    // Pronunciation replacements
+    .replace(/\bGroq\b/gi, 'Grok')
+    .replace(/\bAPIs\b/g, 'A P Is')
+    .replace(/\bAPI\b/g, 'A P I')
+    .replace(/\bUI\b/g, 'U I')
+    .replace(/\bUX\b/g, 'U X')
+    .replace(/\bLLMs\b/g, 'L L Ms')
+    .replace(/\bLLM\b/g, 'L L M')
+    .replace(/\bBYOK\b/g, 'B Y O K')
+    .replace(/\bUPI\b/g, 'U P I')
+    .replace(/\bUTR\b/g, 'U T R')
+    .replace(/\bPDF\b/g, 'P D F')
+    .replace(/\bURLs\b/g, 'U R Ls')
+    .replace(/\bURL\b/g, 'U R L')
+    .replace(/\bSEO\b/g, 'S E O')
+    .replace(/\bSaaS\b/gi, 'Sass')
+    .replace(/₹\s*/g, 'rupees ')
+    // Clean extra commas/whitespace
+    .replace(/\s*,\s*,+/g, ', ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  if (text.endsWith(',')) text = text.slice(0, -1).trim();
+  return text;
+}
+
+function speakUtteranceNow(
   text: string,
   options: { language: VoiceLanguage; gender: VoiceGender; onEnd?: () => void }
 ): void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+  const cleaned = prepareTextForSpeech(text);
+  if (!cleaned) {
     options.onEnd?.();
     return;
   }
+
   try {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
+    const utter = new SpeechSynthesisUtterance(cleaned);
     const voices = ensureVoicesLoaded();
     const chosen = pickBestVoice(voices, options.language, options.gender);
 
-    if (chosen) {
-      utter.voice = chosen;
-      utter.lang = chosen.lang;
+    // Always explicitly set utterance.lang so Android Chrome / iOS Safari never pick a random language
+    if (options.language === 'hinglish') {
+      if (chosen && normalizeLangTag(chosen.lang).startsWith('hi')) {
+        utter.voice = chosen;
+        utter.lang = 'hi-IN';
+      } else {
+        if (chosen && normalizeLangTag(chosen.lang).startsWith('en')) {
+          utter.voice = chosen;
+        }
+        utter.lang = 'hi-IN';
+      }
     } else {
-      utter.lang = options.language === 'hinglish' ? 'en-IN' : 'en-IN';
+      const chosenNorm = chosen ? normalizeLangTag(chosen.lang) : '';
+      if (chosen && chosenNorm.startsWith('en')) {
+        utter.voice = chosen;
+        if (chosenNorm === 'en-in') utter.lang = 'en-IN';
+        else if (chosenNorm.startsWith('en-gb')) utter.lang = 'en-GB';
+        else utter.lang = 'en-US';
+      } else {
+        utter.lang = 'en-IN';
+      }
     }
 
-    // Warm, confident, natural tuning
-    utter.rate = 0.98;
-    utter.pitch = options.gender === 'male' ? 0.9 : 1.02;
+    // Natural, relaxed tuning (deeper pitch for Male, warm for Female)
+    utter.rate = 0.95;
+    utter.pitch = options.gender === 'male' ? 0.92 : 1.0;
 
     if (options.onEnd) {
       let fired = false;
@@ -229,14 +302,39 @@ export function speakText(
       };
       utter.onend = done;
       utter.onerror = done;
-      // Safety net in case a browser swallows onend
-      const estMs = Math.min(18_000, Math.max(2500, text.length * 85));
+      const estMs = Math.min(20_000, Math.max(2500, cleaned.length * 90));
       window.setTimeout(done, estMs);
     }
     window.speechSynthesis.speak(utter);
   } catch {
     options.onEnd?.();
   }
+}
+
+export function speakText(
+  text: string,
+  options: { language: VoiceLanguage; gender: VoiceGender; onEnd?: () => void }
+): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    options.onEnd?.();
+    return;
+  }
+
+  const voices = ensureVoicesLoaded();
+  if (voices.length > 0) {
+    speakUtteranceNow(text, options);
+    return;
+  }
+
+  // Wait briefly for speechSynthesis.onvoiceschanged before selecting voice
+  let started = false;
+  const runOnce = () => {
+    if (started) return;
+    started = true;
+    speakUtteranceNow(text, options);
+  };
+  ensureVoicesLoaded(() => runOnce());
+  window.setTimeout(runOnce, 350);
 }
 
 export function stopSpeaking(): void {
@@ -278,11 +376,14 @@ export type VoiceCommandAction =
 
 export function parseDirectNavigationCommand(
   rawTranscript: string,
-  language: VoiceLanguage
+  language: VoiceLanguage,
+  gender: VoiceGender = 'female'
 ): VoiceCommandAction | null {
   const t = rawTranscript.trim().toLowerCase();
   if (!t) return null;
   const isHi = language === 'hinglish';
+  const openVerb = gender === 'female' ? 'khol rahi hoon' : 'khol raha hoon';
+  const pauseVerb = gender === 'female' ? 'pause ho rahi hoon' : 'pause ho raha hoon';
 
   if (/\b(screen share|scam guard|screen guard|स्क्रीन शेयर)\b/.test(t) && /\b(band|stop|off|roko|close|बंद)\b/.test(t)) {
     return {
@@ -301,7 +402,7 @@ export function parseDirectNavigationCommand(
   if (/\b(band karo|stop listening|chup|mute|close mic|mic band|चुप|बंद करो)\b/.test(t)) {
     return {
       type: 'stop',
-      reply: isHi ? 'Theek hai, main pause ho raha hoon.' : 'Alright, pausing the microphone.',
+      reply: isHi ? `Theek hai, main ${pauseVerb}.` : 'Alright, pausing the microphone.',
     };
   }
 
@@ -310,38 +411,38 @@ export function parseDirectNavigationCommand(
     if (/\b(pricing|price|plan|upgrade|ultra|pro|प्राइस|अपग्रेड)\b/.test(t)) {
       return {
         type: 'upgrade',
-        reply: isHi ? 'Pricing aur Upgrade plans khol raha hoon.' : 'Opening Pricing and Upgrade plans.',
+        reply: isHi ? `Pricing aur Upgrade plans ${openVerb}.` : 'Opening Pricing and Upgrade plans.',
       };
     }
     if (/\b(ranking|rankings|leaderboard|रैंकिंग)\b/.test(t)) {
-      return { type: 'navigate', tab: 'rankings', reply: isHi ? 'Rankings khol raha hoon.' : 'Opening Rankings.' };
+      return { type: 'navigate', tab: 'rankings', reply: isHi ? `Rankings ${openVerb}.` : 'Opening Rankings.' };
     }
     if (/\b(safety|scam|threat|radar|सेफ्टी|रडार)\b/.test(t)) {
-      return { type: 'navigate', tab: 'safety', reply: isHi ? 'Safety Radar khol raha hoon.' : 'Opening Safety Radar.' };
+      return { type: 'navigate', tab: 'safety', reply: isHi ? `Safety Radar ${openVerb}.` : 'Opening Safety Radar.' };
     }
     if (/\b(prompt|प्रॉम्प्ट)\b/.test(t)) {
-      return { type: 'navigate', tab: 'prompt-studio', reply: isHi ? 'Prompt Studio khol raha hoon.' : 'Opening Prompt Studio.' };
+      return { type: 'navigate', tab: 'prompt-studio', reply: isHi ? `Prompt Studio ${openVerb}.` : 'Opening Prompt Studio.' };
     }
     if (/\b(idea|ideas|vault|आइडिया)\b/.test(t)) {
-      return { type: 'navigate', tab: 'ideas-vault', reply: isHi ? 'Ideas Vault khol raha hoon.' : 'Opening Ideas Vault.' };
+      return { type: 'navigate', tab: 'ideas-vault', reply: isHi ? `Ideas Vault ${openVerb}.` : 'Opening Ideas Vault.' };
     }
     if (/\b(home|overview|dashboard|होम)\b/.test(t)) {
-      return { type: 'navigate', tab: 'overview', reply: isHi ? 'Home khol raha hoon.' : 'Opening Home.' };
+      return { type: 'navigate', tab: 'overview', reply: isHi ? `Home ${openVerb}.` : 'Opening Home.' };
     }
     if (/\b(update|updates|news|changelog|अपडेट)\b/.test(t)) {
-      return { type: 'navigate', tab: 'updates', reply: isHi ? 'Updates feed khol raha hoon.' : 'Opening Updates.' };
+      return { type: 'navigate', tab: 'updates', reply: isHi ? `Updates feed ${openVerb}.` : 'Opening Updates.' };
     }
     if (/\b(world|breakthrough)\b/.test(t)) {
-      return { type: 'navigate', tab: 'world-now', reply: isHi ? 'World Now radar khol raha hoon.' : 'Opening World Now.' };
+      return { type: 'navigate', tab: 'world-now', reply: isHi ? `World Now radar ${openVerb}.` : 'Opening World Now.' };
     }
     if (/\b(free|paid|tool|tools|directory|टूल)\b/.test(t)) {
-      return { type: 'navigate', tab: 'free-tools', reply: isHi ? 'Free and Paid AI directory khol raha hoon.' : 'Opening Free and Paid AI directory.' };
+      return { type: 'navigate', tab: 'free-tools', reply: isHi ? `Free and Paid AI directory ${openVerb}.` : 'Opening Free and Paid AI directory.' };
     }
     if (/\b(quiz|iq|क्विज़)\b/.test(t)) {
-      return { type: 'navigate', tab: 'ai-iq', reply: isHi ? 'AI IQ Quiz khol raha hoon.' : 'Opening AI IQ Quiz.' };
+      return { type: 'navigate', tab: 'ai-iq', reply: isHi ? `AI IQ Quiz ${openVerb}.` : 'Opening AI IQ Quiz.' };
     }
     if (/\b(which ai|capabilit)\b/.test(t)) {
-      return { type: 'navigate', tab: 'capabilities', reply: isHi ? 'Which AI matrix khol raha hoon.' : 'Opening Which AI.' };
+      return { type: 'navigate', tab: 'capabilities', reply: isHi ? `Which AI matrix ${openVerb}.` : 'Opening Which AI.' };
     }
   }
 
@@ -405,14 +506,18 @@ export interface InAppKnowledgeContext {
 export function queryInAppKnowledge(
   rawTranscript: string,
   language: VoiceLanguage,
-  ctx: InAppKnowledgeContext
+  ctx: InAppKnowledgeContext,
+  gender: VoiceGender = 'female'
 ): VoiceCommandAction | null {
-  const direct = parseDirectNavigationCommand(rawTranscript, language);
+  const direct = parseDirectNavigationCommand(rawTranscript, language, gender);
   if (direct) return direct;
 
   const t = rawTranscript.trim().toLowerCase();
   if (!t) return null;
   const isHi = language === 'hinglish';
+  const openVerb = gender === 'female' ? 'khol rahi hoon' : 'khol raha hoon';
+  const tellVerb = gender === 'female' ? 'bataungi' : 'bataunga';
+  const fineAdj = gender === 'female' ? 'bilkul badhiya hoon' : 'bilkul badhiya hoon';
 
   // Friendly greetings & identity
   if (/\b(hi|hello|hey|namaste|salam|good morning|good evening|good afternoon|नमस्ते|हैलो)\b/.test(t)) {
@@ -427,7 +532,7 @@ export function queryInAppKnowledge(
     return {
       type: 'reply',
       reply: isHi
-        ? 'Main bilkul badhiya hoon! Bataiye aaj kis topic ke liye AI tool dhoondhein?'
+        ? `Main ${fineAdj}! Bataiye aaj kis topic ke liye AI tool dhoondhein? Main turant ${tellVerb}.`
         : 'I am doing great! What AI topic or model would you like to check right now?',
     };
   }
@@ -578,15 +683,15 @@ export function queryInAppKnowledge(
       type: 'navigate',
       tab: 'ideas-vault',
       reply: isHi
-        ? 'Ideas Vault khol raha hoon jahan practical business aur freelance ideas milenge.'
+        ? `Ideas Vault ${openVerb} jahan practical business aur freelance ideas milenge.`
         : 'Opening Ideas Vault for practical business and creator ideas.',
     };
   }
 
-  // Out-of-scope general question without API key -> warm exact Hinglish guidance + Connect API button
+  // Out-of-scope general question without API key -> warm gender-matched Hinglish guidance + Connect API button
   return {
     type: 'reply',
-    reply: OUT_OF_SCOPE_API_PROMPT,
+    reply: getOutOfScopePrompt(gender),
     suggestApi: true,
   };
 }

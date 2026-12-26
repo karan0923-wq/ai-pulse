@@ -1067,15 +1067,23 @@ export async function askVoiceAssistantWithByok(
   config: ByokConfig,
   query: string,
   language: 'hinglish' | 'english',
-  topModelSummary: string
+  topModelSummary: string,
+  gender: 'female' | 'male' = 'female'
 ): Promise<{ reply: string; usedModel?: string }> {
+  const genderRule =
+    language === 'hinglish'
+      ? gender === 'female'
+        ? 'Use FEMALE Hindi/Hinglish first-person grammar (e.g., "khol rahi hoon", "bataungi", "jawab dungi", "kar rahi hoon").'
+        : 'Use MALE Hindi/Hinglish first-person grammar (e.g., "khol raha hoon", "bataunga", "jawab dunga", "kar raha hoon").'
+      : `Speak naturally as a ${gender} assistant.`;
   const langRule =
     language === 'hinglish'
       ? 'Reply in warm, confident, conversational Hinglish (Hindi + English mix in Roman script).'
-      : 'Reply in warm, friendly, confident Indian English.';
+      : 'Reply in warm, friendly, clean English.';
   const instruction = [
     'You are AI Pulse Voice Assistant inside a frontier AI tracking dashboard.',
     langRule,
+    genderRule,
     'Understand questions spoken in English, Hindi, or Hinglish seamlessly.',
     'Keep your answer crisp (2 to 3 spoken sentences max, no markdown, no bullets, no emojis).',
     topModelSummary ? `Current dashboard context: ${topModelSummary}` : '',
