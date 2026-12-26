@@ -1,6 +1,6 @@
 {
-  "lastSyncAt": "2026-12-26T10:39:06.510Z",
-  "durationMs": 1068,
+  "lastSyncAt": "2026-12-26T12:47:16.608Z",
+  "durationMs": 10051,
   "pricePatches": [
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -760,103 +760,6 @@
       "sourceTag": "OpenRouter Live API"
     },
     {
-      "id": "live-dab3c759105159",
-      "title": "Ollama v0.40.26",
-      "provider": "Meta / Muse",
-      "providerId": "meta",
-      "categories": [
-        "Coding",
-        "Agents",
-        "Pricing"
-      ],
-      "date": "2026-12-25",
-      "impact": "Standard",
-      "summary": "What's Changed More reliable tool calling with Muse Glimmer 1.0 and 1.5 ( #20728 , #20855 ) Faster responses in Claude Code on the MLX runner: the prompt cache is now kept when a client edits a reply before sending it back ( #20855 ) Fas...",
-      "affectedModels": [
-        "Llama 4 Maverick",
-        "Qwen4-35B-A3B"
-      ],
-      "metricBadge": "v0.40.26",
-      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.26",
-      "sourceTag": "Ollama Local Runtime Releases"
-    },
-    {
-      "id": "live-78a5b85d5891ba",
-      "title": "Claude Code v2.1.358",
-      "provider": "Anthropic",
-      "providerId": "anthropic",
-      "categories": [
-        "Coding"
-      ],
-      "date": "2026-12-24",
-      "impact": "Standard",
-      "summary": "What's changed Windows: Improved auto mode to check an rm in Git Bash whose target isn't written out, such as cd out && rm -rf * , instead of asking or refusing",
-      "affectedModels": [
-        "Claude Opus 5.5",
-        "Claude Sonnet 5.5"
-      ],
-      "metricBadge": "v2.1.358",
-      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
-      "sourceTag": "Anthropic Claude Code Releases"
-    },
-    {
-      "id": "live-1a8689e54e5deb",
-      "title": "Ollama v0.40.26-rc1",
-      "provider": "Meta / Muse",
-      "providerId": "meta",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-24",
-      "impact": "Standard",
-      "summary": "llama.cpp: link CoreGraphics so GGUF models load on macOS 14 ( #20870 )",
-      "affectedModels": [
-        "Llama 4 Maverick",
-        "Qwen4-35B-A3B"
-      ],
-      "metricBadge": "v0.40.26-rc1",
-      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.26-rc1",
-      "sourceTag": "Ollama Local Runtime Releases"
-    },
-    {
-      "id": "live-502d671a225479",
-      "title": "Ollama v0.40.26-rc0",
-      "provider": "Meta / Muse",
-      "providerId": "meta",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-24",
-      "impact": "Standard",
-      "summary": "parsers: new improved version of Muse Glimmer tool calling ( #20855 )",
-      "affectedModels": [
-        "Llama 4 Maverick",
-        "Qwen4-35B-A3B"
-      ],
-      "metricBadge": "v0.40.26-rc0",
-      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.26-rc0",
-      "sourceTag": "Ollama Local Runtime Releases"
-    },
-    {
-      "id": "live-7762ea24c731b1",
-      "title": "Claude Code v2.1.357",
-      "provider": "Anthropic",
-      "providerId": "anthropic",
-      "categories": [
-        "Coding"
-      ],
-      "date": "2026-12-23",
-      "impact": "Standard",
-      "summary": "What's changed Bug fixes and reliability improvements",
-      "affectedModels": [
-        "Claude Opus 5.5",
-        "Claude Sonnet 5.5"
-      ],
-      "metricBadge": "v2.1.357",
-      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.357",
-      "sourceTag": "Anthropic Claude Code Releases"
-    },
-    {
       "id": "live-ced0ea21549032",
       "title": "Animating worlds",
       "provider": "OpenAI",
@@ -887,44 +790,6 @@
       "metricBadge": "Live RSS",
       "officialUrl": "https://openai.com/index/surprising-agent-behavior-in-eim1",
       "sourceTag": "OpenAI News Official RSS"
-    },
-    {
-      "id": "live-f77c3442df7b50",
-      "title": "Claude Code v2.1.356",
-      "provider": "Anthropic",
-      "providerId": "anthropic",
-      "categories": [
-        "Coding"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "What's changed Bug fixes and reliability improvements",
-      "affectedModels": [
-        "Claude Opus 5.5",
-        "Claude Sonnet 5.5"
-      ],
-      "metricBadge": "v2.1.356",
-      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.356",
-      "sourceTag": "Anthropic Claude Code Releases"
-    },
-    {
-      "id": "live-1aba1af224f2dd",
-      "title": "Claude Code v2.1.355",
-      "provider": "Anthropic",
-      "providerId": "anthropic",
-      "categories": [
-        "Coding"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "What's changed Bug fixes and reliability improvements",
-      "affectedModels": [
-        "Claude Opus 5.5",
-        "Claude Sonnet 5.5"
-      ],
-      "metricBadge": "v2.1.355",
-      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.355",
-      "sourceTag": "Anthropic Claude Code Releases"
     },
     {
       "id": "live-afaa2a8c2fb843",
@@ -992,30 +857,6 @@
       "metricBadge": "Live RSS",
       "officialUrl": "https://openai.com/index/opening-an-openai-office-in-canada",
       "sourceTag": "OpenAI News Official RSS"
-    },
-    {
-      "id": "live-9511ef03daf4d5",
-      "title": "Mistral TS SDK typescript - v4.3.0 - 2026-12-21 18:21:15",
-      "provider": "Mistral AI",
-      "providerId": "mistral",
-      "categories": [
-        "Reasoning",
-        "Coding",
-        "Search",
-        "Multimodal",
-        "Agents",
-        "Pricing"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Stable compatibility changes Removed from the stable API surface (1): RealtimeS...",
-      "affectedModels": [
-        "Mistral Large 4",
-        "Mistral Small 4"
-      ],
-      "metricBadge": "typescript - v4.3.0 ",
-      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.3.0",
-      "sourceTag": "Mistral AI TypeScript SDK Releases"
     },
     {
       "id": "live-model-f4b151754776a6",
@@ -1127,27 +968,6 @@
       "metricBadge": "Live RSS",
       "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
       "sourceTag": "Google AI Blog Official RSS"
-    },
-    {
-      "id": "live-a0a5b15fe5ec5e",
-      "title": "Ollama v0.40.25",
-      "provider": "Meta / Muse",
-      "providerId": "meta",
-      "categories": [
-        "Search",
-        "Agents",
-        "Pricing"
-      ],
-      "date": "2026-12-19",
-      "impact": "Standard",
-      "summary": "What's Changed mlxrunner: draft the next block behind a lone verification by @jaingaurav in #20590 mlxrunner: add NemoChonk (Mistral 5) with quantized trunk import by @jaingaurav in #20649 cmd: skip opening a browser for signin on headle...",
-      "affectedModels": [
-        "Llama 4 Maverick",
-        "Qwen4-35B-A3B"
-      ],
-      "metricBadge": "v0.40.25",
-      "officialUrl": "https://github.com/ollama/ollama/releases/tag/v0.40.25",
-      "sourceTag": "Ollama Local Runtime Releases"
     },
     {
       "id": "live-model-016b0df31f397f",
@@ -1343,77 +1163,6 @@
       "sourceTag": "Google DeepMind Blog RSS"
     },
     {
-      "id": "live-5b19749b58d745",
-      "title": "Mistral TS SDK typescript - v4.2.0 - 2026-12-14 15:13:18",
-      "provider": "Mistral AI",
-      "providerId": "mistral",
-      "categories": [
-        "Reasoning",
-        "Coding",
-        "Search",
-        "Multimodal",
-        "Agents",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Standard",
-      "summary": "Generated by Speakeasy CLI 2026-12-14 14:32:59 Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Stable type changes Changed type...",
-      "affectedModels": [
-        "Mistral Large 4",
-        "Mistral Small 4"
-      ],
-      "metricBadge": "typescript - v4.2.0 ",
-      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.2.0",
-      "sourceTag": "Mistral AI TypeScript SDK Releases"
-    },
-    {
-      "id": "live-12f7eef55e177e",
-      "title": "Mistral TS SDK typescript - v4.1.0 - 2026-12-01 21:53:33",
-      "provider": "Mistral AI",
-      "providerId": "mistral",
-      "categories": [
-        "Reasoning",
-        "Coding",
-        "Search",
-        "Multimodal",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Standard",
-      "summary": "Generated by Speakeasy CLI 2026-12-01 21:21:46 Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Beta surface changes Changed typ...",
-      "affectedModels": [
-        "Mistral Large 4",
-        "Mistral Small 4"
-      ],
-      "metricBadge": "typescript - v4.1.0 ",
-      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.1.0",
-      "sourceTag": "Mistral AI TypeScript SDK Releases"
-    },
-    {
-      "id": "live-a9810a9e800db7",
-      "title": "Mistral TS SDK typescript - v4.0.0 - 2026-11-30 14:13:01",
-      "provider": "Mistral AI",
-      "providerId": "mistral",
-      "categories": [
-        "Reasoning",
-        "Coding",
-        "Search",
-        "Multimodal",
-        "Agents",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Standard",
-      "summary": "Generated by Speakeasy CLI 2026-11-30 13:54:33 Generated SDK baseline differences The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog. Generated surface details Stable compatibility changes Rem...",
-      "affectedModels": [
-        "Mistral Large 4",
-        "Mistral Small 4"
-      ],
-      "metricBadge": "typescript - v4.0.0 ",
-      "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.0.0",
-      "sourceTag": "Mistral AI TypeScript SDK Releases"
-    },
-    {
       "id": "live-750bdd263a2b6a",
       "title": "Lyria 4: Evolving music generation into co-production",
       "provider": "Google",
@@ -1446,90 +1195,6 @@
       "metricBadge": "Live RSS",
       "officialUrl": "https://deepmind.google/blog/how-gemini-4-is-helping-scientists-accelerate-their-research/",
       "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
-      "id": "live-42578477440029",
-      "title": "Gemini JS SDK v0.24.1",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Coding",
-        "Search",
-        "Agents"
-      ],
-      "date": "2025-04-29",
-      "impact": "Standard",
-      "summary": "What's Changed Revert \"Added Manual workflow to trigger publish ( #378 )\" by @IvanLH in #381 Fix incorrect command spelling in contribution documentation ( #411 ) by @code-soubhik in #412 fixed the import statement for the GoogleGenerati...",
-      "affectedModels": [
-        "Gemini 4 Carbon (High)",
-        "Gemini 4 Neon (Xhigh)"
-      ],
-      "metricBadge": "v0.24.1",
-      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.24.1",
-      "sourceTag": "Google Gemini JS SDK Releases"
-    },
-    {
-      "id": "live-6217d941882d2c",
-      "title": "Gemini JS SDK v0.24.0",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Coding",
-        "Agents"
-      ],
-      "date": "2025-03-07",
-      "impact": "Standard",
-      "summary": "What's Changed feat (file-manager) support upload with buffer by @hkt74 in #365 Adds types which will enforce format rules when using String Schemas by @IvanLH in #369 Version Packages by @IvanLH in #376 Added Manual workflow to trigger...",
-      "affectedModels": [
-        "Gemini 4 Carbon (High)",
-        "Gemini 4 Neon (Xhigh)"
-      ],
-      "metricBadge": "v0.24.0",
-      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.24.0",
-      "sourceTag": "Google Gemini JS SDK Releases"
-    },
-    {
-      "id": "live-7810c0fbac94e7",
-      "title": "Gemini JS SDK v0.23.0",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Coding",
-        "Search",
-        "Agents",
-        "Pricing"
-      ],
-      "date": "2025-03-03",
-      "impact": "Standard",
-      "summary": "What's Changed Improve compat across node versions by @rictic in #297 Fix the issues #310 and #309 by @abdelkd in #311 Swapped to NPM and ran npm audit fix to fix some dev dependencies which failed the audit. by @IvanLH in #340 fix typo...",
-      "affectedModels": [
-        "Gemini 4 Carbon (High)",
-        "Gemini 4 Neon (Xhigh)"
-      ],
-      "metricBadge": "v0.23.0",
-      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.23.0",
-      "sourceTag": "Google Gemini JS SDK Releases"
-    },
-    {
-      "id": "live-d3900fbea93c02",
-      "title": "Gemini JS SDK v0.22.0",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Coding",
-        "Search"
-      ],
-      "date": "2025-02-20",
-      "impact": "Standard",
-      "summary": "What's Changed Add samples for log prob and search grounding by @junyanxu in #273 Update FinishReason enum by @stephmilovic in #270 Fix samples and update yarn.lock by @dlarocque in #283 Fix the issue #124 by @junyanxu in #290 Fix the is...",
-      "affectedModels": [
-        "Gemini 4 Carbon (High)",
-        "Gemini 4 Neon (Xhigh)"
-      ],
-      "metricBadge": "v0.22.0",
-      "officialUrl": "https://github.com/google-gemini/deprecated-generative-ai-js/releases/tag/v0.22.0",
-      "sourceTag": "Google Gemini JS SDK Releases"
     }
   ],
   "sourceStatuses": [
@@ -1542,11 +1207,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "openrouter-json",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:05.764Z",
+      "lastRun": "2026-12-26T12:47:06.977Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 32,
       "httpStatus": 200,
-      "durationMs": 320,
+      "durationMs": 406,
       "error": null
     },
     {
@@ -1558,11 +1223,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.112Z",
+      "lastRun": "2026-12-26T12:47:07.489Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 667,
+      "durationMs": 902,
       "error": null
     },
     {
@@ -1574,12 +1239,12 @@
       "cadence": "Every 15 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.043Z",
-      "lastStatus": "ok",
-      "sampleItemsDetected": 4,
-      "httpStatus": 200,
-      "durationMs": 597,
-      "error": null
+      "lastRun": "2026-12-26T12:47:16.592Z",
+      "lastStatus": "error",
+      "sampleItemsDetected": 0,
+      "httpStatus": null,
+      "durationMs": 10003,
+      "error": "The operation was aborted due to timeout"
     },
     {
       "id": "src-google-ai-rss",
@@ -1590,11 +1255,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.509Z",
+      "lastRun": "2026-12-26T12:47:07.991Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 1063,
+      "durationMs": 1401,
       "error": null
     },
     {
@@ -1606,11 +1271,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.081Z",
+      "lastRun": "2026-12-26T12:47:07.369Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 634,
+      "durationMs": 778,
       "error": null
     },
     {
@@ -1622,11 +1287,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.024Z",
+      "lastRun": "2026-12-26T12:47:07.246Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 577,
+      "durationMs": 651,
       "error": null
     },
     {
@@ -1638,12 +1303,12 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.256Z",
-      "lastStatus": "ok",
-      "sampleItemsDetected": 4,
-      "httpStatus": 200,
-      "durationMs": 809,
-      "error": null
+      "lastRun": "2026-12-26T12:47:16.607Z",
+      "lastStatus": "error",
+      "sampleItemsDetected": 0,
+      "httpStatus": null,
+      "durationMs": 10011,
+      "error": "The operation was aborted due to timeout"
     },
     {
       "id": "src-mistral-sdk-atom",
@@ -1654,12 +1319,12 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.145Z",
-      "lastStatus": "ok",
-      "sampleItemsDetected": 4,
-      "httpStatus": 200,
-      "durationMs": 697,
-      "error": null
+      "lastRun": "2026-12-26T12:47:16.608Z",
+      "lastStatus": "error",
+      "sampleItemsDetected": 0,
+      "httpStatus": null,
+      "durationMs": 10011,
+      "error": "The operation was aborted due to timeout"
     },
     {
       "id": "src-ollama-atom",
@@ -1670,20 +1335,20 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:39:06.063Z",
-      "lastStatus": "ok",
-      "sampleItemsDetected": 4,
-      "httpStatus": 200,
-      "durationMs": 615,
-      "error": null
+      "lastRun": "2026-12-26T12:47:16.608Z",
+      "lastStatus": "error",
+      "sampleItemsDetected": 0,
+      "httpStatus": null,
+      "durationMs": 10011,
+      "error": "The operation was aborted due to timeout"
     }
   ],
   "summary": {
-    "sourcesOk": 9,
-    "sourcesFailed": 0,
+    "sourcesOk": 5,
+    "sourcesFailed": 4,
     "openRouterCatalog": 491,
     "patchedSeedModels": 22,
     "discoveredNewModels": 10,
-    "liveUpdatesCount": 42
+    "liveUpdatesCount": 26
   }
 }

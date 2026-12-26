@@ -13,6 +13,28 @@ export const LIVE_SYNC_CACHE_KEY = 'ai_pulse_live_sync_cache_v1';
 export const LIVE_SYNC_CONFIG_KEY = 'ai_pulse_live_sync_config_v1';
 export const DISCOVERED_MODELS_KEY = 'ai_pulse_discovered_models_v1';
 
+// Official lab announcement / launch dates take strict precedence over third-party
+// aggregator listing/pricing update timestamps (e.g., OpenRouter `created`).
+const OFFICIAL_RELEASE_DATE_OVERRIDES: Record<string, string> = {
+  'moonshotai/kimi-k3.2-flash': '2026-12-22',
+  'kimi-k3.2-flash': '2026-12-22',
+  'live-or-moonshotai-kimi-k3-2-flash': '2026-12-22',
+  'kimi k3.2 flash': '2026-12-22',
+};
+
+function getOfficialReleaseDateOverride(
+  ...keys: Array<string | null | undefined>
+): string | null {
+  for (const key of keys) {
+    if (!key) continue;
+    const normalized = key.trim().toLowerCase();
+    if (OFFICIAL_RELEASE_DATE_OVERRIDES[normalized]) {
+      return OFFICIAL_RELEASE_DATE_OVERRIDES[normalized];
+    }
+  }
+  return null;
+}
+
 export interface ClientSyncConfig {
   enabled: boolean;
   intervalMinutes: number;
@@ -569,16 +591,26 @@ function normalizeOpenRouterModels(
     const contextWindow = Number(item.context_length ?? 0);
     const maxOutputTokens = Number(topProvider.max_completion_tokens ?? 32768) || 32768;
     // Never default missing/invalid/future release dates to "today" / sync time.
+    // Prefer verified official announcement date over OpenRouter listing/pricing timestamp.
     const createdNum = Number(item.created);
     const rawCreatedIso =
       Number.isFinite(createdNum) && createdNum > 0
         ? new Date(createdNum * 1000).toISOString().slice(0, 10)
         : null;
-    const verifiedReleaseDate =
-      rawCreatedIso && /^\d{4}-\d{2}-\d{2}$/.test(rawCreatedIso) && rawCreatedIso >= '2015-01-01' && rawCreatedIso <= today
+    const aggregatorDate =
+      rawCreatedIso &&
+      /^\d{4}-\d{2}-\d{2}$/.test(rawCreatedIso) &&
+      rawCreatedIso >= '2015-01-01' &&
+      rawCreatedIso <= today
         ? rawCreatedIso
         : null;
+    const officialOverride = getOfficialReleaseDateOverride(rawId, modelSlug, String(item.name ?? ''));
+    const verifiedReleaseDate = officialOverride ?? aggregatorDate;
     const releaseDate = verifiedReleaseDate ?? '';
+    const pricingUpdatedAt =
+      aggregatorDate && officialOverride && aggregatorDate !== officialOverride
+        ? aggregatorDate
+        : undefined;
 
     const matchedSeed =
       seedByApiSlug.get(modelSlug.toLowerCase()) ||
@@ -639,6 +671,8 @@ function normalizeOpenRouterModels(
       autoDiscovered: true,
       family: cleanName.split(' ').slice(0, 2).join(' '),
       releaseDate,
+      ...(pricingUpdatedAt ? { pricingUpdatedAt } : {}),
+      lastSyncedAt: new Date().toISOString(),
       intelligenceIndex: null,
       arenaElo: null,
       codingScore: null,
@@ -1076,7 +1110,19 @@ export function mergeLiveModels(
   mergedSeed.forEach((m) => byId.set(m.id, m));
   (payload.newModels ?? []).forEach((m) => {
     if (!byId.has(m.id) && !userIds.has(m.id)) {
-      byId.set(m.id, { ...m, liveSynced: true });
+      const officialOverride = getOfficialReleaseDateOverride(m.id, m.apiId, m.name);
+      const pricingUpdatedAt =
+        m.pricingUpdatedAt ??
+        (officialOverride && m.releaseDate && m.releaseDate !== officialOverride
+          ? m.releaseDate
+          : undefined);
+      byId.set(m.id, {
+        ...m,
+        releaseDate: officialOverride ?? m.releaseDate,
+        ...(pricingUpdatedAt ? { pricingUpdatedAt } : {}),
+        lastSyncedAt: m.lastSyncedAt ?? payload.lastSyncAt ?? undefined,
+        liveSynced: true,
+      });
     }
   });
   userImportedModels.forEach((m) => byId.set(m.id, m));
@@ -1112,7 +1158,32 @@ export function mergeLiveUpdates(
   (payload.updates ?? []).forEach((u) => {
     const key = makeKey(u);
     if (!byId.has(u.id) && !seenKeys.has(key)) {
-      recordUpdate({ ...u, liveSynced: true });
+      const affectedName = u.affectedModels?.[0];
+      const officialOverride = getOfficialReleaseDateOverride(u.id, affectedName, u.title);
+      if (officialOverride && u.date !== officialOverride && u.id.startsWith('live-model-')) {
+        // Keep the aggregator's later date cleanly labeled as a Pricing / API Update
+        recordUpdate({
+          ...u,
+          id: `${u.id}-pricing`,
+          title: `Pricing / API Update: ${u.provider} · ${affectedName ?? u.title}`,
+          impact: 'Price Drop',
+          liveSynced: true,
+        });
+        // And ensure the official launch entry shows the true release date
+        recordUpdate({
+          ...u,
+          title: `New Model Launch: ${u.provider} · ${affectedName ?? u.title}`,
+          date: officialOverride,
+          impact: 'Major',
+          liveSynced: true,
+        });
+      } else {
+        recordUpdate({
+          ...u,
+          date: officialOverride ?? u.date,
+          liveSynced: true,
+        });
+      }
     }
   });
 
@@ -1120,7 +1191,8 @@ export function mergeLiveUpdates(
   // appears at the top of the Updates feed even if the RSS/updates array didn't include it.
   const todayUtc = new Date().toISOString().slice(0, 10);
   (payload.newModels ?? []).forEach((m) => {
-    const rd = (m.releaseDate ?? '').trim().slice(0, 10);
+    const officialOverride = getOfficialReleaseDateOverride(m.id, m.apiId, m.name);
+    const rd = (officialOverride ?? m.releaseDate ?? '').trim().slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(rd) || rd < '2015-01-01' || rd > todayUtc) return;
     const synthId = `live-model-${m.id}`;
     const nameKey = m.name.trim().toLowerCase();
