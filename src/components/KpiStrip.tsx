@@ -35,7 +35,7 @@ export function KpiStrip({
   // Never mix RSS/runtime changelog items (like Ollama updates) or crawl timestamps into this metric.
   const todayUtc = getTodayUtcIso();
   const latestModel = models
-    .filter((m) => isValidVerifiedReleaseDate(m.releaseDate, todayUtc))
+    .filter((m) => m.releaseDateVerified !== false && isValidVerifiedReleaseDate(m.releaseDate, todayUtc))
     .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))[0];
   const latestDate = latestModel?.releaseDate ?? null;
   const latestLabel = latestModel

@@ -8,9 +8,11 @@ import {
 import {
   loadLastSeenUpdateId,
   loadUpdateAlertsEnabled,
+  markUpdateOptInDismissed,
   requestUpdateNotificationPermission,
   saveLastSeenUpdateId,
   saveUpdateAlertsEnabled,
+  shouldShowUpdateOptInModal,
   showNativeUpdateNotification,
 } from './lib/updateAlerts';
 import { AccountSettingsModal } from './components/AccountSettingsModal';
@@ -43,6 +45,7 @@ import { SchemaPipelineView } from './components/SchemaPipelineView';
 import { SecurityPrivacyView } from './components/SecurityPrivacyView';
 import { SidebarNav } from './components/SidebarNav';
 import { TermsOfServiceModal } from './components/TermsOfServiceModal';
+import { UpdateAlertsOptInModal } from './components/UpdateAlertsOptInModal';
 import { UpdatesFeed } from './components/UpdatesFeed';
 import { UpgradeProModal } from './components/UpgradeProModal';
 import { WorldNowRadar } from './components/WorldNowRadar';
@@ -438,6 +441,8 @@ export default function App() {
   const [syncing, setSyncing] = useState(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
   const [alertsEnabled, setAlertsEnabled] = useState<boolean>(() => loadUpdateAlertsEnabled());
+  const [optInAlertsOpen, setOptInAlertsOpen] = useState(false);
+  const promptedAlertsForSessionRef = useRef(false);
   const syncStateRef = useRef<LiveSyncPayload>(syncState);
   syncStateRef.current = syncState;
   const datasetRef = useRef<DatasetState>(dataset);
@@ -470,6 +475,23 @@ export default function App() {
       showToast('In-app update alerts enabled for new AI models & releases.');
     }
   }, [showToast]);
+
+  const handleAllowOptInAlerts = useCallback(async () => {
+    setOptInAlertsOpen(false);
+    const perm = await requestUpdateNotificationPermission();
+    setAlertsEnabled(true);
+    saveUpdateAlertsEnabled(true);
+    if (perm === 'granted') {
+      showToast('Update alerts enabled! You will get instant notifications for new AI launches.');
+    } else {
+      showToast('In-app update alerts enabled for new AI launches.');
+    }
+  }, [showToast]);
+
+  const handleDismissOptInAlerts = useCallback(() => {
+    setOptInAlertsOpen(false);
+    markUpdateOptInDismissed();
+  }, []);
 
   // Listen for Service Worker notification click -> open Updates tab
   useEffect(() => {
@@ -1073,6 +1095,17 @@ export default function App() {
   // Never mount the Home dashboard behind the loader for unauthenticated or Landing visitors
   const showingLanding = showEntryScreen || !currentUser;
 
+  // Automatically show lightweight notification opt-in popup after login / sign-up
+  useEffect(() => {
+    if (!currentUser || showingLanding || signInOpen || onboardingOpen) return;
+    if (promptedAlertsForSessionRef.current) return;
+    if (shouldShowUpdateOptInModal()) {
+      promptedAlertsForSessionRef.current = true;
+      const t = window.setTimeout(() => setOptInAlertsOpen(true), 800);
+      return () => window.clearTimeout(t);
+    }
+  }, [currentUser, showingLanding, signInOpen, onboardingOpen]);
+
   if (missingPath) {
     return (
       <NotFoundView
@@ -1641,6 +1674,8 @@ export default function App() {
         onSignOut={handleSignOut}
         voicePrefs={voicePrefs}
         onChangeVoicePrefs={handleUpdateVoicePrefs}
+        alertsEnabled={alertsEnabled}
+        onToggleAlerts={() => void handleToggleUpdateAlerts()}
         screenSharing={screenSharing}
         screenStatus={screenStatus}
         onStartScreenShare={() => void startScreenShareGuard()}
@@ -1657,6 +1692,12 @@ export default function App() {
           setPaymentRequests(records);
           showToast('Payment submitted! Approval within 24 hours.');
         }}
+      />
+
+      <UpdateAlertsOptInModal
+        open={optInAlertsOpen}
+        onAllow={() => void handleAllowOptInAlerts()}
+        onLater={handleDismissOptInAlerts}
       />
 
       {/* Minimal Non-Intrusive Cookie / Local Storage Notice */}

@@ -1,6 +1,6 @@
 {
-  "lastSyncAt": "2026-12-26T12:47:16.608Z",
-  "durationMs": 10051,
+  "lastSyncAt": "2026-12-26T13:02:16.794Z",
+  "durationMs": 10078,
   "pricePatches": [
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -760,6 +760,25 @@
       "sourceTag": "OpenRouter Live API"
     },
     {
+      "id": "live-78a5b85d5891ba",
+      "title": "Claude Code v2.1.358",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-24",
+      "impact": "Standard",
+      "summary": "What's changed Windows: Improved auto mode to check an rm in Git Bash whose target isn't written out, such as cd out && rm -rf * , instead of asking or refusing",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.358",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
       "id": "live-ced0ea21549032",
       "title": "Animating worlds",
       "provider": "OpenAI",
@@ -792,20 +811,23 @@
       "sourceTag": "OpenAI News Official RSS"
     },
     {
-      "id": "live-afaa2a8c2fb843",
-      "title": "Bringing real-time security oversight to AI agents",
-      "provider": "Google",
-      "providerId": "google",
+      "id": "live-7762ea24c731b1",
+      "title": "Claude Code v2.1.357",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
       "categories": [
-        "Agents"
+        "Coding"
       ],
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "impact": "Standard",
-      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-      "sourceTag": "Google DeepMind Blog RSS"
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.357",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.357",
+      "sourceTag": "Anthropic Claude Code Releases"
     },
     {
       "id": "live-edc00c45eb8e67",
@@ -857,6 +879,44 @@
       "metricBadge": "Live RSS",
       "officialUrl": "https://openai.com/index/opening-an-openai-office-in-canada",
       "sourceTag": "OpenAI News Official RSS"
+    },
+    {
+      "id": "live-f77c3442df7b50",
+      "title": "Claude Code v2.1.356",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.356",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.356",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-1aba1af224f2dd",
+      "title": "Claude Code v2.1.355",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.355",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.355",
+      "sourceTag": "Anthropic Claude Code Releases"
     },
     {
       "id": "live-model-f4b151754776a6",
@@ -922,54 +982,6 @@
       "sourceTag": "OpenRouter Live API"
     },
     {
-      "id": "live-299ce63ae57c34",
-      "title": "[Open Ecosystem] Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
-      "provider": "DeepSeek",
-      "providerId": "deepseek",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-21",
-      "impact": "Standard",
-      "summary": "Published via Hugging Face Open-Weights Blog.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
-      "sourceTag": "Hugging Face Open-Weights Blog"
-    },
-    {
-      "id": "live-83925b7c3225d9",
-      "title": "[Open Ecosystem] From Prompt to Action: Agentic Control of Microduck in Isaac Sim and Jetson Orin Nano",
-      "provider": "DeepSeek",
-      "providerId": "deepseek",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-21",
-      "impact": "Standard",
-      "summary": "Published via Hugging Face Open-Weights Blog.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
-      "sourceTag": "Hugging Face Open-Weights Blog"
-    },
-    {
-      "id": "live-dd3765ecbabdf1",
-      "title": "70 of our most helpful tips and prompts of 2026",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Search"
-      ],
-      "date": "2026-12-21",
-      "impact": "Standard",
-      "summary": "Here are 70 of Google's most helpful AI tips and prompts from 2026 for Gemini, Gemini Notebook, AI Mode in Search, Google Photos, and more.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
-      "sourceTag": "Google AI Blog Official RSS"
-    },
-    {
       "id": "live-model-016b0df31f397f",
       "title": "New model detected: Meta / Muse — Muse Glimmer 1.5",
       "provider": "Meta / Muse",
@@ -1009,192 +1021,6 @@
       "metricBadge": "$1.5/$7.5 · Live",
       "officialUrl": "https://openrouter.ai/google/gemini-helium",
       "sourceTag": "OpenRouter Live API"
-    },
-    {
-      "id": "live-f553c70aa53883",
-      "title": "[Open Ecosystem] The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
-      "provider": "DeepSeek",
-      "providerId": "deepseek",
-      "categories": [
-        "Reasoning",
-        "Agents"
-      ],
-      "date": "2026-12-18",
-      "impact": "Major",
-      "summary": "Published via Hugging Face Open-Weights Blog.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://huggingface.co/blog/qwen4-harness-adapters",
-      "sourceTag": "Hugging Face Open-Weights Blog"
-    },
-    {
-      "id": "live-1e1ddce30df1cd",
-      "title": "Google’s 2026 year in review: Research breakthroughs for the agentic era",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Search",
-        "Agents"
-      ],
-      "date": "2026-12-18",
-      "impact": "Standard",
-      "summary": "Look back on a year of progress at Google that transformed how people work, create, and solve problems.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
-      "sourceTag": "Google AI Blog Official RSS"
-    },
-    {
-      "id": "live-33d74e94d499ff",
-      "title": "[Open Ecosystem] Adding segmentation and text-free pointing to vLLM for Molmo 3",
-      "provider": "DeepSeek",
-      "providerId": "deepseek",
-      "categories": [
-        "Pricing"
-      ],
-      "date": "2026-12-17",
-      "impact": "Price Drop",
-      "summary": "Published via Hugging Face Open-Weights Blog.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://huggingface.co/blog/allenai/molmo3-vllm",
-      "sourceTag": "Hugging Face Open-Weights Blog"
-    },
-    {
-      "id": "live-1c192c07c22b99",
-      "title": "[Open Ecosystem] Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
-      "provider": "DeepSeek",
-      "providerId": "deepseek",
-      "categories": [
-        "Reasoning",
-        "Pricing"
-      ],
-      "date": "2026-12-17",
-      "impact": "Standard",
-      "summary": "Published via Hugging Face Open-Weights Blog.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
-      "sourceTag": "Hugging Face Open-Weights Blog"
-    },
-    {
-      "id": "live-643f258611463f",
-      "title": "Introducing EmbeddingGemma for Biomedicine",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Search",
-        "Multimodal"
-      ],
-      "date": "2026-12-17",
-      "impact": "Major",
-      "summary": "Build private, multimodal search and classification across text, images, and single-cell data with EmbeddingGemma for biomedicine.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
-      "sourceTag": "Google AI Blog Official RSS"
-    },
-    {
-      "id": "live-d5879e1b4a1677",
-      "title": "Try the new Google Finance app on iOS for real-time market data and instant insights.",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-17",
-      "impact": "Standard",
-      "summary": "The new Google Finance app is now on iOS. Track portfolios with real-time data and get instant AI insights. Download the app today.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
-      "sourceTag": "Google AI Blog Official RSS"
-    },
-    {
-      "id": "live-b678292ab6a60a",
-      "title": "What artists taught us about creative tools in 2026",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Multimodal",
-        "Agents"
-      ],
-      "date": "2026-12-17",
-      "impact": "Standard",
-      "summary": "Filmmakers, musicians, designers, and curators showed us what they need from creative tools. Here are 4 takeaways from 2026.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/",
-      "sourceTag": "Google AI Blog Official RSS"
-    },
-    {
-      "id": "live-1faedb63afecf8",
-      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Major",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
-      "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
-      "id": "live-99efa0daa5ac0c",
-      "title": "Advancing frontier cyber defense with Gemini Titanium",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Major",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
-      "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
-      "id": "live-750bdd263a2b6a",
-      "title": "Lyria 4: Evolving music generation into co-production",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Multimodal"
-      ],
-      "date": "2026-12-15",
-      "impact": "Standard",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
-      "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
-      "id": "live-f03c6c15c9ad38",
-      "title": "How Gemini 4 is helping scientists accelerate their research",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Search",
-        "Pricing"
-      ],
-      "date": "2026-12-15",
-      "impact": "Major",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/how-gemini-4-is-helping-scientists-accelerate-their-research/",
-      "sourceTag": "Google DeepMind Blog RSS"
     }
   ],
   "sourceStatuses": [
@@ -1207,11 +1033,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "openrouter-json",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:06.977Z",
+      "lastRun": "2026-12-26T13:02:12.167Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 32,
       "httpStatus": 200,
-      "durationMs": 406,
+      "durationMs": 5425,
       "error": null
     },
     {
@@ -1223,11 +1049,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:07.489Z",
+      "lastRun": "2026-12-26T13:02:12.409Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 902,
+      "durationMs": 5631,
       "error": null
     },
     {
@@ -1239,12 +1065,12 @@
       "cadence": "Every 15 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:16.592Z",
-      "lastStatus": "error",
-      "sampleItemsDetected": 0,
-      "httpStatus": null,
-      "durationMs": 10003,
-      "error": "The operation was aborted due to timeout"
+      "lastRun": "2026-12-26T13:02:16.411Z",
+      "lastStatus": "ok",
+      "sampleItemsDetected": 4,
+      "httpStatus": 200,
+      "durationMs": 9632,
+      "error": null
     },
     {
       "id": "src-google-ai-rss",
@@ -1255,12 +1081,12 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:07.991Z",
-      "lastStatus": "ok",
-      "sampleItemsDetected": 5,
-      "httpStatus": 200,
-      "durationMs": 1401,
-      "error": null
+      "lastRun": "2026-12-26T13:02:16.790Z",
+      "lastStatus": "error",
+      "sampleItemsDetected": 0,
+      "httpStatus": null,
+      "durationMs": 10009,
+      "error": "The operation was aborted due to timeout"
     },
     {
       "id": "src-deepmind-rss",
@@ -1271,12 +1097,12 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:07.369Z",
-      "lastStatus": "ok",
-      "sampleItemsDetected": 5,
-      "httpStatus": 200,
-      "durationMs": 778,
-      "error": null
+      "lastRun": "2026-12-26T13:02:16.791Z",
+      "lastStatus": "error",
+      "sampleItemsDetected": 0,
+      "httpStatus": null,
+      "durationMs": 10008,
+      "error": "The operation was aborted due to timeout"
     },
     {
       "id": "src-huggingface-rss",
@@ -1287,12 +1113,12 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:07.246Z",
-      "lastStatus": "ok",
-      "sampleItemsDetected": 5,
-      "httpStatus": 200,
-      "durationMs": 651,
-      "error": null
+      "lastRun": "2026-12-26T13:02:16.791Z",
+      "lastStatus": "error",
+      "sampleItemsDetected": 0,
+      "httpStatus": null,
+      "durationMs": 10006,
+      "error": "The operation was aborted due to timeout"
     },
     {
       "id": "src-gemini-sdk-atom",
@@ -1303,11 +1129,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:16.607Z",
+      "lastRun": "2026-12-26T13:02:16.792Z",
       "lastStatus": "error",
       "sampleItemsDetected": 0,
       "httpStatus": null,
-      "durationMs": 10011,
+      "durationMs": 10005,
       "error": "The operation was aborted due to timeout"
     },
     {
@@ -1319,11 +1145,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:16.608Z",
+      "lastRun": "2026-12-26T13:02:16.793Z",
       "lastStatus": "error",
       "sampleItemsDetected": 0,
       "httpStatus": null,
-      "durationMs": 10011,
+      "durationMs": 10005,
       "error": "The operation was aborted due to timeout"
     },
     {
@@ -1335,20 +1161,20 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T12:47:16.608Z",
+      "lastRun": "2026-12-26T13:02:16.794Z",
       "lastStatus": "error",
       "sampleItemsDetected": 0,
       "httpStatus": null,
-      "durationMs": 10011,
+      "durationMs": 10006,
       "error": "The operation was aborted due to timeout"
     }
   ],
   "summary": {
-    "sourcesOk": 5,
-    "sourcesFailed": 4,
+    "sourcesOk": 3,
+    "sourcesFailed": 6,
     "openRouterCatalog": 491,
     "patchedSeedModels": 22,
     "discoveredNewModels": 10,
-    "liveUpdatesCount": 26
+    "liveUpdatesCount": 15
   }
 }

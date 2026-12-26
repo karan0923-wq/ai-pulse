@@ -1,5 +1,28 @@
 export const UPDATE_ALERTS_ENABLED_KEY = 'ai_pulse_update_alerts_enabled';
 export const LAST_SEEN_UPDATE_ID_KEY = 'ai_pulse_last_seen_update_id';
+export const UPDATE_ALERTS_DISMISSED_AT_KEY = 'ai_pulse_update_alerts_dismissed_at';
+const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function markUpdateOptInDismissed(): void {
+  try {
+    localStorage.setItem(UPDATE_ALERTS_DISMISSED_AT_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage limits
+  }
+}
+
+export function shouldShowUpdateOptInModal(): boolean {
+  if (!isNotificationApiSupported()) return false;
+  if (Notification.permission !== 'default') return false;
+  if (loadUpdateAlertsEnabled()) return false;
+  try {
+    const dismissedAt = Number(localStorage.getItem(UPDATE_ALERTS_DISMISSED_AT_KEY) || '0');
+    if (dismissedAt > 0 && Date.now() - dismissedAt < DISMISS_COOLDOWN_MS) return false;
+  } catch {
+    // Ignore storage limits
+  }
+  return true;
+}
 
 export function loadUpdateAlertsEnabled(): boolean {
   try {

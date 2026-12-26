@@ -68,6 +68,8 @@ interface AccountSettingsModalProps {
   onSignOut: () => void;
   voicePrefs: VoiceAssistantPrefs;
   onChangeVoicePrefs: (next: VoiceAssistantPrefs) => void;
+  alertsEnabled?: boolean;
+  onToggleAlerts?: () => void;
   screenSharing: boolean;
   screenStatus: string | null;
   onStartScreenShare: () => void;
@@ -92,6 +94,8 @@ export function AccountSettingsModal({
   onSignOut,
   voicePrefs,
   onChangeVoicePrefs,
+  alertsEnabled = false,
+  onToggleAlerts,
   screenSharing,
   screenStatus,
   onStartScreenShare,
@@ -467,6 +471,32 @@ export function AccountSettingsModal({
                   </button>
                 )}
               </div>
+
+              {onToggleAlerts && (
+                <div className="surface-elevated flex items-center justify-between gap-3 rounded-xl px-4 py-3">
+                  <div>
+                    <p className="text-xs font-bold text-primary">AI Update Alerts</p>
+                    <p className="text-[11px] text-muted">
+                      Get instant in-app &amp; browser alerts when new AI models or updates launch.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={alertsEnabled}
+                    onClick={onToggleAlerts}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                      alertsEnabled ? 'bg-[#00E5A0]' : 'bg-slate-600'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                        alertsEnabled ? 'translate-x-5' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
 
               {savedNote && (
                 <div className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-emerald-700 dark:text-emerald-300">

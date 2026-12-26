@@ -590,8 +590,8 @@ function normalizeOpenRouterModels(
         : null;
     const contextWindow = Number(item.context_length ?? 0);
     const maxOutputTokens = Number(topProvider.max_completion_tokens ?? 32768) || 32768;
-    // Never default missing/invalid/future release dates to "today" / sync time.
-    // Prefer verified official announcement date over OpenRouter listing/pricing timestamp.
+    // GLOBAL GUARDRAIL: Never use third-party aggregator `created`/`updated`/crawl timestamps
+    // as a model's official releaseDate for ANY model. Keep aggregator dates strictly in pricingUpdatedAt.
     const createdNum = Number(item.created);
     const rawCreatedIso =
       Number.isFinite(createdNum) && createdNum > 0
@@ -605,12 +605,10 @@ function normalizeOpenRouterModels(
         ? rawCreatedIso
         : null;
     const officialOverride = getOfficialReleaseDateOverride(rawId, modelSlug, String(item.name ?? ''));
-    const verifiedReleaseDate = officialOverride ?? aggregatorDate;
+    const verifiedReleaseDate = officialOverride ?? null;
     const releaseDate = verifiedReleaseDate ?? '';
-    const pricingUpdatedAt =
-      aggregatorDate && officialOverride && aggregatorDate !== officialOverride
-        ? aggregatorDate
-        : undefined;
+    const releaseDateVerified = Boolean(verifiedReleaseDate);
+    const pricingUpdatedAt = aggregatorDate ?? undefined;
 
     const matchedSeed =
       seedByApiSlug.get(modelSlug.toLowerCase()) ||
@@ -671,6 +669,7 @@ function normalizeOpenRouterModels(
       autoDiscovered: true,
       family: cleanName.split(' ').slice(0, 2).join(' '),
       releaseDate,
+      releaseDateVerified,
       ...(pricingUpdatedAt ? { pricingUpdatedAt } : {}),
       lastSyncedAt: new Date().toISOString(),
       intelligenceIndex: null,
@@ -1111,14 +1110,14 @@ export function mergeLiveModels(
   (payload.newModels ?? []).forEach((m) => {
     if (!byId.has(m.id) && !userIds.has(m.id)) {
       const officialOverride = getOfficialReleaseDateOverride(m.id, m.apiId, m.name);
+      const isVerified = Boolean(officialOverride) || m.releaseDateVerified === true;
       const pricingUpdatedAt =
         m.pricingUpdatedAt ??
-        (officialOverride && m.releaseDate && m.releaseDate !== officialOverride
-          ? m.releaseDate
-          : undefined);
+        (!isVerified && m.releaseDate ? m.releaseDate : undefined);
       byId.set(m.id, {
         ...m,
-        releaseDate: officialOverride ?? m.releaseDate,
+        releaseDate: officialOverride ?? (isVerified ? m.releaseDate : ''),
+        releaseDateVerified: isVerified,
         ...(pricingUpdatedAt ? { pricingUpdatedAt } : {}),
         lastSyncedAt: m.lastSyncedAt ?? payload.lastSyncAt ?? undefined,
         liveSynced: true,

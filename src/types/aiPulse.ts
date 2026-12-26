@@ -49,7 +49,8 @@ export interface AIModel {
   providerDomain?: string; // Official lab domain for 3-layer <ToolLogo /> favicon fallback
   autoDiscovered?: boolean; // Set true for models auto-added by New AI Radar
   family: string;
-  releaseDate: string; // Official announcement / launch date (YYYY-MM-DD)
+  releaseDate: string; // Official announcement / launch date (YYYY-MM-DD), empty if unverified
+  releaseDateVerified?: boolean; // True ONLY when releaseDate comes from a verified official launch source
   pricingUpdatedAt?: string; // Third-party aggregator listing / pricing update date (YYYY-MM-DD)
   lastSyncedAt?: string; // When AI Pulse last fetched live API metadata (ISO timestamp)
   intelligenceIndex: number | null; // Artificial Analysis Intelligence Index v5.1 (0-100 scale)
@@ -213,7 +214,8 @@ export interface FreeTool {
   summary?: string; // Backwards compat
   tags: string[];
   abilities?: string[]; // Backwards compat
-  releaseDate: string; // Official announcement / launch date (YYYY-MM-DD)
+  releaseDate: string; // Official announcement / launch date (YYYY-MM-DD), empty if unverified
+  releaseDateVerified?: boolean; // True ONLY when releaseDate comes from a verified official launch source
   pricingUpdatedAt?: string; // Third-party aggregator listing / pricing update date (YYYY-MM-DD)
   lastSyncedAt?: string; // When AI Pulse last fetched live API metadata (ISO timestamp)
   isNew?: boolean;
