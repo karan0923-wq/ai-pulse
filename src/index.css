@@ -9,12 +9,12 @@
 
 :root {
   --bg-canvas: #f3f5f9;
-  --bg-surface: rgba(255, 255, 255, 0.65);
+  --bg-surface: rgba(255, 255, 255, 0.78);
   --bg-surface-solid: #ffffff;
-  --bg-elevated: rgba(255, 255, 255, 0.50);
-  --bg-hover: rgba(255, 255, 255, 0.82);
+  --bg-elevated: rgba(255, 255, 255, 0.62);
+  --bg-hover: rgba(255, 255, 255, 0.92);
   --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.14);
+  --border-strong: rgba(15, 23, 42, 0.15);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.90);
   --glass-blur: 20px;
   --glass-blur-elevated: 28px;

@@ -246,7 +246,7 @@ export function SidebarNav({
       {/* Desktop Slim Vertical Rail */}
       <aside
         aria-label="Primary sidebar navigation"
-        className="sticky top-0 z-40 hidden h-screen w-[80px] shrink-0 flex-col items-center justify-between border-r border-subtle bg-[color:var(--bg-surface)]/85 py-3 backdrop-blur-xl md:flex"
+        className="glass-nav sticky top-0 z-40 hidden h-screen w-[80px] shrink-0 flex-col items-center justify-between border-r border-subtle py-3 md:flex"
       >
         {/* Top Logo + Popover Menu */}
         <div ref={menuRef} className="relative flex flex-col items-center">

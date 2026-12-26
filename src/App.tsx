@@ -579,6 +579,31 @@ export default function App() {
     markLocationPromptDismissed();
   }, []);
 
+  // Clean up stale OAuth error params from the URL bar (?error=... / error_code=bad_oauth_state)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const oauthErr = params.get('error');
+    const oauthCode = params.get('error_code');
+    if (oauthErr || oauthCode) {
+      const desc = params.get('error_description');
+      if (oauthCode === 'bad_oauth_state') {
+        showToast('Sign-in link expired — please try signing in again.');
+      } else if (desc) {
+        showToast(desc.replace(/\+/g, ' ').slice(0, 120));
+      }
+      params.delete('error');
+      params.delete('error_code');
+      params.delete('error_description');
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash
+      );
+    }
+  }, [showToast]);
+
   // Listen for Service Worker notification click -> open Updates tab
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1216,7 +1241,13 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050507]">
+    <div
+      className={
+        showingLanding
+          ? 'flex min-h-screen flex-col bg-[#050507]'
+          : 'flex min-h-screen flex-col bg-transparent text-primary'
+      }
+    >
       {/* Hyperspace Warp Tunnel Preloader (2.8s smooth fade-out directly into Landing / Workspace) */}
       <CinematicSplashLoader
         visible={splashState.visible}
