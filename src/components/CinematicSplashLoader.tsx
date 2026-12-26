@@ -45,7 +45,7 @@ const TUNNEL_FRAGMENT_SHADER = `
   float fbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
       p = p * 2.04 + vec2(1.7, 9.2);
       a *= 0.5;
@@ -230,7 +230,7 @@ export function CinematicSplashLoader({
 
     const width = window.innerWidth;
     const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.setClearColor(0x020409, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -250,7 +250,7 @@ export function CinematicSplashLoader({
     const tunnelGroup = new THREE.Group();
     scene.add(tunnelGroup);
 
-    const tunnelGeo = new THREE.CylinderGeometry(3.2, 3.2, 46, 56, 36, true);
+    const tunnelGeo = new THREE.CylinderGeometry(3.2, 3.2, 46, 36, 20, true);
     tunnelGeo.rotateX(Math.PI / 2);
     const tunnelMat = new THREE.ShaderMaterial({
       vertexShader: TUNNEL_VERTEX_SHADER,
@@ -269,8 +269,8 @@ export function CinematicSplashLoader({
     tunnelGroup.add(tunnelMesh);
     disposables.push(tunnelGeo, tunnelMat);
 
-    // 320 true 3D perspective warp light streaks inside the tunnel
-    const streakCount = 320;
+    // 180 crisp 3D perspective warp light streaks (balanced for silky 60fps on mobile)
+    const streakCount = 180;
     const streakVerts = new Float32Array(streakCount * 6);
     const streakColors = new Float32Array(streakCount * 6);
     const streakMeta: Array<{ x: number; y: number; z: number; len: number; speed: number }> = [];
@@ -317,7 +317,7 @@ export function CinematicSplashLoader({
     // ------------------------------------------------------------------
     // PHASE 2: Deep 3D Space Starfield + Photorealistic 3D Earth
     // ------------------------------------------------------------------
-    const starCount = 3800;
+    const starCount = 2400;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
     const cWhite = new THREE.Color('#ffffff');
@@ -366,14 +366,19 @@ export function CinematicSplashLoader({
     nightTex.colorSpace = THREE.SRGBColorSpace;
     disposables.push(dayTex, nightTex, specTex, cloudsTex);
 
-    const sunDir = new THREE.Vector3(-4.8, 2.3, 3.2).normalize();
+    const sunDir = new THREE.Vector3(-3.8, 2.1, 4.4).normalize();
 
     const earthGroup = new THREE.Group();
     earthGroup.position.set(0, -0.32, 0);
-    earthGroup.rotation.z = 0.18;
+    earthGroup.rotation.z = 0.16;
     scene.add(earthGroup);
 
-    const earthGeo = new THREE.SphereGeometry(1.5, 72, 72);
+    // Frame India / South Asia (~20°N, 78°E) prominently toward the camera (+Z)
+    // In Three.js SphereGeometry: -PI/2 brings 0°E to +Z; subtract 78° to center India.
+    const INDIA_BASE_ROT_Y = -Math.PI / 2 - (78 * Math.PI) / 180; // ~ -2.932 rad
+    const INDIA_TILT_X = 0.28;
+
+    const earthGeo = new THREE.SphereGeometry(1.5, 48, 48);
     const earthMat = new THREE.ShaderMaterial({
       vertexShader: EARTH_VERTEX_SHADER,
       fragmentShader: EARTH_FRAGMENT_SHADER,
@@ -385,31 +390,31 @@ export function CinematicSplashLoader({
       },
     });
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-    earthMesh.rotation.y = -1.9;
+    earthMesh.rotation.set(INDIA_TILT_X, INDIA_BASE_ROT_Y, 0);
     earthGroup.add(earthMesh);
     disposables.push(earthGeo, earthMat);
 
-    // Rotating semi-transparent cloud layer
-    const cloudGeo = new THREE.SphereGeometry(1.522, 64, 64);
+    // Subtle semi-transparent rotating cloud layer (kept light so India stays clearly visible)
+    const cloudGeo = new THREE.SphereGeometry(1.522, 40, 40);
     const cloudMat = new THREE.MeshPhongMaterial({
       map: cloudsTex,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.34,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
     const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
-    cloudMesh.rotation.y = -1.6;
+    cloudMesh.rotation.set(INDIA_TILT_X, INDIA_BASE_ROT_Y + 0.35, 0);
     earthGroup.add(cloudMesh);
     disposables.push(cloudGeo, cloudMat);
 
-    const sunLight = new THREE.DirectionalLight(0xeef6ff, 1.5);
+    const sunLight = new THREE.DirectionalLight(0xeef6ff, 1.45);
     sunLight.position.copy(sunDir).multiplyScalar(12);
     scene.add(sunLight);
     scene.add(new THREE.AmbientLight(0x10203a, 0.35));
 
     // Bright blue Fresnel atmospheric glow halo
-    const atmosGeo = new THREE.SphereGeometry(1.75, 64, 64);
+    const atmosGeo = new THREE.SphereGeometry(1.75, 40, 40);
     const atmosMat = new THREE.ShaderMaterial({
       vertexShader: ATMOS_VERTEX_SHADER,
       fragmentShader: ATMOS_FRAGMENT_SHADER,
@@ -429,7 +434,7 @@ export function CinematicSplashLoader({
     orbitGroup.rotation.y = -0.24;
     earthGroup.add(orbitGroup);
 
-    const orbitArcGeo = new THREE.TorusGeometry(2.08, 0.0055, 10, 200, Math.PI * 1.48);
+    const orbitArcGeo = new THREE.TorusGeometry(2.08, 0.0055, 8, 128, Math.PI * 1.48);
     const orbitArcMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
@@ -462,13 +467,24 @@ export function CinematicSplashLoader({
     };
     window.addEventListener('resize', handleResize);
 
+    // Pre-compile all WebGL shaders & warm up GPU before starting animation clock (zero frame hitch!)
+    tunnelGroup.visible = true;
+    earthGroup.visible = true;
+    renderer.compile(scene, camera);
+
+    const headAngle = Math.PI * 1.48;
+    const headX = Math.cos(headAngle) * 2.08;
+    const headY = Math.sin(headAngle) * 2.08;
+    pulseDot.position.set(headX, headY, 0);
+
     const startTime = performance.now();
     let lastTime = startTime;
+    let lastFov = camera.fov;
     let rafId = 0;
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       const sec = elapsed / 1000;
       const t = Math.min(1, elapsed / durationMs);
@@ -477,7 +493,7 @@ export function CinematicSplashLoader({
       // Phase split:
       // 0.00 – 0.46 (~0s – 2.2s): High-speed 3D wormhole warp tunnel
       // 0.40 – 0.56: Bright cyan lens-flare portal exit & seamless reveal
-      // 0.46 – 1.00 (~2.2s – 4.8s): Photorealistic 3D rotating Earth framing
+      // 0.46 – 1.00 (~2.2s – 4.8s): Photorealistic 3D rotating Earth centered on India
       const endZ = width < 640 ? 5.6 : 4.25;
 
       if (reducedMotion) {
@@ -501,43 +517,47 @@ export function CinematicSplashLoader({
             const s = streakMeta[i];
             s.z += s.speed * speedMult * dt;
             if (s.z > 22) s.z = -22;
-            posArr[i * 6] = s.x;
-            posArr[i * 6 + 1] = s.y;
-            posArr[i * 6 + 2] = s.z;
-            posArr[i * 6 + 3] = s.x;
-            posArr[i * 6 + 4] = s.y;
-            posArr[i * 6 + 5] = s.z - s.len * speedMult;
+            const i6 = i * 6;
+            posArr[i6] = s.x;
+            posArr[i6 + 1] = s.y;
+            posArr[i6 + 2] = s.z;
+            posArr[i6 + 3] = s.x;
+            posArr[i6 + 4] = s.y;
+            posArr[i6 + 5] = s.z - s.len * speedMult;
           }
           streakGeo.attributes.position.needsUpdate = true;
         }
 
         // Earth fades/scales in right behind the portal exit
         earthGroup.visible = t >= 0.32;
+        let nextFov = 46;
         if (t < 0.44) {
           const wT = t / 0.44;
           camera.position.z = 21.0 - Math.pow(wT, 1.35) * 11.5;
           camera.position.x = Math.sin(wT * Math.PI) * 0.22;
           camera.position.y = Math.cos(wT * Math.PI * 0.5) * 0.15;
-          camera.fov = 46 + Math.sin(wT * Math.PI) * 18;
+          nextFov = 46 + Math.sin(wT * Math.PI) * 18;
         } else {
           const eT = Math.min(1, (t - 0.44) / 0.56);
           const eased = 1 - Math.pow(1 - eT, 3.0);
           camera.position.z = 9.5 + (endZ - 9.5) * eased;
           camera.position.x = -0.35 * (1 - eased);
           camera.position.y = 0.65 * (1 - eased) + 0.12 * eased;
-          camera.fov = 46 + (1 - eased) * 6;
+          nextFov = 46 + (1 - eased) * 6;
         }
-        camera.updateProjectionMatrix();
+        if (Math.abs(nextFov - lastFov) > 0.05) {
+          camera.fov = nextFov;
+          camera.updateProjectionMatrix();
+          lastFov = nextFov;
+        }
         camera.lookAt(0, -0.18, 0);
       }
 
-      // Smooth Earth, cloud & orbital arc rotation
-      earthMesh.rotation.y = -1.9 + sec * 0.085;
-      cloudMesh.rotation.y = -1.6 + sec * 0.118;
-      starPoints.rotation.y = sec * 0.012;
-      orbitGroup.rotation.z = sec * 0.22;
-      const headAngle = Math.PI * 1.48;
-      pulseDot.position.set(Math.cos(headAngle) * 2.08, Math.sin(headAngle) * 2.08, 0);
+      // Gentle slow rotation keeping India / South Asia prominently centered on the lit face
+      earthMesh.rotation.y = INDIA_BASE_ROT_Y + sec * 0.042;
+      cloudMesh.rotation.y = INDIA_BASE_ROT_Y + 0.35 + sec * 0.062;
+      starPoints.rotation.y = sec * 0.01;
+      orbitGroup.rotation.z = sec * 0.2;
 
       renderer?.render(scene, camera);
 
