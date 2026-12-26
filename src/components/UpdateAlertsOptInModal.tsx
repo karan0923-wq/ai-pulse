@@ -1,14 +1,18 @@
-import { BellRing, X } from 'lucide-react';
+import { BellRing, MapPin, X } from 'lucide-react';
 
 interface UpdateAlertsOptInModalProps {
   open: boolean;
   onAllow: () => void;
+  onAllowLocation?: () => void;
+  locationBusy?: boolean;
   onLater: () => void;
 }
 
 export function UpdateAlertsOptInModal({
   open,
   onAllow,
+  onAllowLocation,
+  locationBusy = false,
   onLater,
 }: UpdateAlertsOptInModalProps) {
   if (!open) return null;
@@ -40,23 +44,36 @@ export function UpdateAlertsOptInModal({
           </h3>
           <p className="text-xs leading-relaxed text-slate-300">
             Allow notifications to get instant alerts whenever new AI models or major updates
-            launch.
+            launch. You can also optionally share your exact city/region for account security logs.
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+        <div className="flex flex-col gap-2 pt-1">
           <button
             type="button"
             onClick={onAllow}
-            className="neon-pill-btn inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white"
+            className="neon-pill-btn inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white"
           >
             <BellRing className="h-3.5 w-3.5" />
             Allow Notifications
           </button>
+
+          {onAllowLocation && (
+            <button
+              type="button"
+              disabled={locationBusy}
+              onClick={onAllowLocation}
+              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-[#00E5A0]/45 bg-[#00E5A0]/12 px-4 py-2 text-xs font-bold text-[#00E5A0] transition hover:bg-[#00E5A0]/20 disabled:opacity-60"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              {locationBusy ? 'Detecting location…' : 'Allow Location (Optional)'}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onLater}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
+            className="inline-flex min-h-[38px] w-full items-center justify-center rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
           >
             Maybe Later
           </button>

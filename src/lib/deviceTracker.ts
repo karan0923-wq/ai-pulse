@@ -19,6 +19,7 @@ export interface DeviceSignInRecord {
   browser: string;
   location: string | null;
   countryCode: string | null;
+  locationSource: 'gps' | 'ip' | null;
   userAgent: string;
   lastSeenAt: string;
   createdAt: string;
@@ -26,6 +27,158 @@ export interface DeviceSignInRecord {
 }
 
 export const DEVICE_LOGS_STORAGE_KEY = 'ai_pulse_device_logs_v1';
+export const LOCATION_DISMISSED_KEY = 'location_permission_dismissed';
+
+export function isLocationPromptDismissed(): boolean {
+  try {
+    return localStorage.getItem(LOCATION_DISMISSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function markLocationPromptDismissed(): void {
+  try {
+    localStorage.setItem(LOCATION_DISMISSED_KEY, 'true');
+  } catch {
+    // Ignore storage limits
+  }
+}
+
+/**
+ * Requests optional browser GPS permission and reverse-geocodes exact City/District, State, Country
+ * via OpenStreetMap Nominatim (free, HTTPS, no API key), then updates `public.user_signins`.
+ */
+export async function requestAndSaveGpsLocation(user: {
+  id: string;
+  email: string;
+  fullName?: string;
+}): Promise<{ ok: boolean; location: string | null; error?: string }> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    return { ok: false, location: null, error: 'Geolocation is not supported on this device.' };
+  }
+
+  let coords: GeolocationCoordinates;
+  try {
+    coords = await new Promise<GeolocationCoordinates>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve(pos.coords),
+        (err) => reject(err),
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 }
+      );
+    });
+  } catch {
+    markLocationPromptDismissed();
+    return { ok: false, location: null, error: 'Location permission declined.' };
+  }
+
+  const lat = coords.latitude;
+  const lon = coords.longitude;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+
+  let location: string | null = null;
+  let countryCode: string | null = null;
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=10&addressdetails=1`,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      }
+    );
+    if (!res.ok) return { ok: false, location: null, error: 'Reverse geocoding failed.' };
+    const data = (await res.json()) as {
+      address?: {
+        city?: string;
+        town?: string;
+        village?: string;
+        state_district?: string;
+        county?: string;
+        state?: string;
+        country?: string;
+        country_code?: string;
+      };
+    };
+    const addr = data?.address ?? {};
+    const place = (
+      addr.city ||
+      addr.town ||
+      addr.village ||
+      addr.state_district ||
+      addr.county ||
+      ''
+    ).trim();
+    const state = (addr.state || '').trim();
+    const country = (addr.country || '').trim();
+    if (!place && !state) {
+      return { ok: false, location: null, error: 'Could not determine city from coordinates.' };
+    }
+    const parts = [place, state, country].filter(Boolean);
+    location = parts.join(', ');
+    countryCode = addr.country_code ? addr.country_code.trim().toUpperCase() : null;
+  } catch {
+    return { ok: false, location: null, error: 'Network error reverse-geocoding location.' };
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+
+  const info = parseDeviceInfo();
+  const now = new Date().toISOString();
+  const email = user.email.trim().toLowerCase();
+  const fullName = (user.fullName ?? '').trim() || email.split('@')[0];
+
+  // Update local log cache
+  const logs = loadLocalDeviceLogs();
+  const idx = logs.findIndex(
+    (l) => l.email.toLowerCase() === email && l.userAgent === info.userAgent
+  );
+  if (idx >= 0) {
+    logs[idx] = {
+      ...logs[idx],
+      location,
+      countryCode,
+      locationSource: 'gps',
+      lastSeenAt: now,
+    };
+    saveLocalDeviceLogs(logs);
+  }
+
+  const token = getSupabaseAccessToken();
+  if (isSupabaseConfigured() && SUPABASE_URL && SUPABASE_ANON_KEY && token) {
+    try {
+      await supabaseAuthFetch(
+        `${SUPABASE_URL}/rest/v1/user_signins?on_conflict=user_id,device_type,os,browser`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify({
+            user_id: String(user.id),
+            email,
+            full_name: fullName,
+            device_type: info.deviceType,
+            device_model: info.deviceModel,
+            os: info.os,
+            browser: info.browser,
+            location,
+            country_code: countryCode,
+            location_source: 'gps',
+            user_agent: info.userAgent,
+            last_seen_at: now,
+          }),
+        }
+      );
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  return { ok: true, location };
+}
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -201,6 +354,19 @@ export async function recordUserSignInDevice(user: {
     (l) => l.email.toLowerCase() === email && l.userAgent === info.userAgent
   );
 
+  const existingLocation = existingIdx >= 0 ? logs[existingIdx].location : null;
+  const existingSource = existingIdx >= 0 ? logs[existingIdx].locationSource : null;
+  const keepGps = existingSource === 'gps' && Boolean(existingLocation);
+  const finalLocation = keepGps ? existingLocation : (location ?? existingLocation ?? null);
+  const finalCountryCode = keepGps
+    ? (logs[existingIdx]?.countryCode ?? countryCode ?? null)
+    : (countryCode ?? logs[existingIdx]?.countryCode ?? null);
+  const finalLocationSource: 'gps' | 'ip' | null = keepGps
+    ? 'gps'
+    : location
+    ? 'ip'
+    : existingSource ?? null;
+
   let localRecord: DeviceSignInRecord;
   if (existingIdx >= 0) {
     localRecord = {
@@ -211,8 +377,9 @@ export async function recordUserSignInDevice(user: {
       deviceModel: info.deviceModel,
       os: info.os,
       browser: info.browser,
-      location: location ?? logs[existingIdx].location ?? null,
-      countryCode: countryCode ?? logs[existingIdx].countryCode ?? null,
+      location: finalLocation,
+      countryCode: finalCountryCode,
+      locationSource: finalLocationSource,
       lastSeenAt: now,
       source: 'local',
     };
@@ -227,8 +394,9 @@ export async function recordUserSignInDevice(user: {
       deviceModel: info.deviceModel,
       os: info.os,
       browser: info.browser,
-      location,
-      countryCode,
+      location: finalLocation,
+      countryCode: finalCountryCode,
+      locationSource: finalLocationSource,
       userAgent: info.userAgent,
       lastSeenAt: now,
       createdAt: now,
@@ -257,8 +425,9 @@ export async function recordUserSignInDevice(user: {
             device_model: info.deviceModel,
             os: info.os,
             browser: info.browser,
-            location,
-            country_code: countryCode,
+            location: finalLocation,
+            country_code: finalCountryCode,
+            location_source: finalLocationSource,
             user_agent: info.userAgent,
             last_seen_at: now,
           }),
@@ -313,6 +482,10 @@ export async function fetchAllDeviceSignIns(): Promise<{
             browser: String(r.browser ?? 'Other'),
             location: r.location ? String(r.location) : null,
             countryCode: r.country_code ? String(r.country_code) : null,
+            locationSource:
+              r.location_source === 'gps' || r.location_source === 'ip'
+                ? r.location_source
+                : null,
             userAgent: String(r.user_agent ?? ''),
             lastSeenAt: String(r.last_seen_at ?? new Date().toISOString()),
             createdAt: String(r.created_at ?? new Date().toISOString()),

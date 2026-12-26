@@ -789,13 +789,24 @@ export function AccountSettingsModal({
                               </td>
                               <td className="px-2 py-2 text-secondary">
                                 {row.location ? (
-                                  <span
-                                    className="inline-flex max-w-[155px] items-center gap-1 truncate"
-                                    title={row.location}
-                                  >
+                                  <div className="flex max-w-[165px] items-center gap-1">
                                     <MapPin className="h-3 w-3 shrink-0 text-[#00E5A0]" />
-                                    <span className="truncate">{row.location}</span>
-                                  </span>
+                                    <span className="truncate" title={row.location}>
+                                      {row.location}
+                                    </span>
+                                    {row.locationSource && (
+                                      <span
+                                        className={cn(
+                                          'shrink-0 rounded px-1 py-0.2 font-mono text-[8.5px] font-bold uppercase',
+                                          row.locationSource === 'gps'
+                                            ? 'bg-emerald-500/20 text-emerald-400'
+                                            : 'bg-sky-500/15 text-sky-400'
+                                        )}
+                                      >
+                                        {row.locationSource}
+                                      </span>
+                                    )}
+                                  </div>
                                 ) : (
                                   <span className="text-muted">—</span>
                                 )}

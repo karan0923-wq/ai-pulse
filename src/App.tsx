@@ -79,7 +79,9 @@ import {
 } from './lib/voiceAssistant';
 import { clearAllAiPulseLocalData } from './lib/localDataManager';
 import {
+  markLocationPromptDismissed,
   recordUserSignInDevice,
+  requestAndSaveGpsLocation,
   saveSupabaseAccessToken,
 } from './lib/deviceTracker';
 import {
@@ -497,6 +499,7 @@ export default function App() {
     };
   }, [currentUser?.email]);
   const [optInAlertsOpen, setOptInAlertsOpen] = useState(false);
+  const [optInLocationBusy, setOptInLocationBusy] = useState(false);
   const promptedAlertsForSessionRef = useRef(false);
   const syncStateRef = useRef<LiveSyncPayload>(syncState);
   syncStateRef.current = syncState;
@@ -546,7 +549,24 @@ export default function App() {
   const handleDismissOptInAlerts = useCallback(() => {
     setOptInAlertsOpen(false);
     markUpdateOptInDismissed();
+    markLocationPromptDismissed();
   }, []);
+
+  const handleAllowOptInLocation = useCallback(async () => {
+    if (!currentUser) return;
+    setOptInLocationBusy(true);
+    const res = await requestAndSaveGpsLocation({
+      id: currentUser.id,
+      email: currentUser.email,
+      fullName: currentUser.fullName,
+    });
+    setOptInLocationBusy(false);
+    if (res.ok && res.location) {
+      showToast(`Location updated: ${res.location}`);
+    } else {
+      showToast(res.error || 'Location skipped — using approximate IP region.');
+    }
+  }, [currentUser, showToast]);
 
   // Listen for Service Worker notification click -> open Updates tab
   useEffect(() => {
@@ -1752,6 +1772,8 @@ export default function App() {
       <UpdateAlertsOptInModal
         open={optInAlertsOpen}
         onAllow={() => void handleAllowOptInAlerts()}
+        onAllowLocation={() => void handleAllowOptInLocation()}
+        locationBusy={optInLocationBusy}
         onLater={handleDismissOptInAlerts}
       />
 
