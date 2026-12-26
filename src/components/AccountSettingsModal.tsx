@@ -82,6 +82,8 @@ interface AccountSettingsModalProps {
   onChangeVoicePrefs: (next: VoiceAssistantPrefs) => void;
   alertsEnabled?: boolean;
   onToggleAlerts?: () => void;
+  onUpdateGpsLocation?: () => void;
+  gpsBusy?: boolean;
   screenSharing: boolean;
   screenStatus: string | null;
   onStartScreenShare: () => void;
@@ -108,6 +110,8 @@ export function AccountSettingsModal({
   onChangeVoicePrefs,
   alertsEnabled = false,
   onToggleAlerts,
+  onUpdateGpsLocation,
+  gpsBusy = false,
   screenSharing,
   screenStatus,
   onStartScreenShare,
@@ -538,6 +542,26 @@ export function AccountSettingsModal({
                         alertsEnabled ? 'translate-x-5' : 'translate-x-1'
                       }`}
                     />
+                  </button>
+                </div>
+              )}
+
+              {onUpdateGpsLocation && (
+                <div className="surface-elevated flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-primary">Device Location (GPS)</p>
+                    <p className="text-[11px] text-muted">
+                      Replace approximate IP city with your exact city/district in security logs.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={gpsBusy}
+                    onClick={onUpdateGpsLocation}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#00E5A0]/45 bg-[#00E5A0]/15 px-3 py-1.5 text-[11px] font-bold text-[#00E5A0] transition hover:bg-[#00E5A0]/25 disabled:opacity-60"
+                  >
+                    <MapPin className="h-3.5 w-3.5" />
+                    {gpsBusy ? 'Detecting…' : 'Update Exact Location (GPS)'}
                   </button>
                 </div>
               )}

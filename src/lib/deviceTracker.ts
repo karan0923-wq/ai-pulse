@@ -45,6 +45,20 @@ export function markLocationPromptDismissed(): void {
   }
 }
 
+export function hasLocalGpsLocationForCurrentDevice(email?: string | null): boolean {
+  if (!email) return false;
+  const norm = email.trim().toLowerCase();
+  const info = parseDeviceInfo();
+  const logs = loadLocalDeviceLogs();
+  return logs.some(
+    (l) =>
+      l.email.toLowerCase() === norm &&
+      l.userAgent === info.userAgent &&
+      l.locationSource === 'gps' &&
+      Boolean(l.location)
+  );
+}
+
 /**
  * Requests optional browser GPS permission and reverse-geocodes exact City/District, State, Country
  * via OpenStreetMap Nominatim (free, HTTPS, no API key), then updates `public.user_signins`.

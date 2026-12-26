@@ -39,6 +39,7 @@ import { HeroOverviewHeader } from './components/HeroOverviewHeader';
 import { IdeasVault } from './components/IdeasVault';
 import { InstallAppModal, type BeforeInstallPromptEvent } from './components/InstallAppModal';
 import { KpiStrip } from './components/KpiStrip';
+import { LocationOptInModal } from './components/LocationOptInModal';
 import { ModelDetailDrawer } from './components/ModelDetailDrawer';
 import { NotFoundView } from './components/NotFoundView';
 import { ProfileOnboardingModal } from './components/ProfileOnboardingModal';
@@ -79,6 +80,8 @@ import {
 } from './lib/voiceAssistant';
 import { clearAllAiPulseLocalData } from './lib/localDataManager';
 import {
+  hasLocalGpsLocationForCurrentDevice,
+  isLocationPromptDismissed,
   markLocationPromptDismissed,
   recordUserSignInDevice,
   requestAndSaveGpsLocation,
@@ -499,8 +502,10 @@ export default function App() {
     };
   }, [currentUser?.email]);
   const [optInAlertsOpen, setOptInAlertsOpen] = useState(false);
+  const [optInLocationOpen, setOptInLocationOpen] = useState(false);
   const [optInLocationBusy, setOptInLocationBusy] = useState(false);
   const promptedAlertsForSessionRef = useRef(false);
+  const promptedLocationForSessionRef = useRef(false);
   const syncStateRef = useRef<LiveSyncPayload>(syncState);
   syncStateRef.current = syncState;
   const datasetRef = useRef<DatasetState>(dataset);
@@ -561,12 +566,18 @@ export default function App() {
       fullName: currentUser.fullName,
     });
     setOptInLocationBusy(false);
+    setOptInLocationOpen(false);
     if (res.ok && res.location) {
-      showToast(`Location updated: ${res.location}`);
+      showToast(`Location updated (GPS): ${res.location}`);
     } else {
       showToast(res.error || 'Location skipped — using approximate IP region.');
     }
   }, [currentUser, showToast]);
+
+  const handleDismissOptInLocation = useCallback(() => {
+    setOptInLocationOpen(false);
+    markLocationPromptDismissed();
+  }, []);
 
   // Listen for Service Worker notification click -> open Updates tab
   useEffect(() => {
@@ -1181,6 +1192,17 @@ export default function App() {
     }
   }, [currentUser, showingLanding, signInOpen, onboardingOpen]);
 
+  // Decoupled Location Opt-In: show even if Notifications were already allowed or dismissed!
+  useEffect(() => {
+    if (!currentUser || showingLanding || signInOpen || onboardingOpen || optInAlertsOpen) return;
+    if (promptedLocationForSessionRef.current) return;
+    if (isLocationPromptDismissed()) return;
+    if (hasLocalGpsLocationForCurrentDevice(currentUser.email)) return;
+    promptedLocationForSessionRef.current = true;
+    const t = window.setTimeout(() => setOptInLocationOpen(true), 1200);
+    return () => window.clearTimeout(t);
+  }, [currentUser, showingLanding, signInOpen, onboardingOpen, optInAlertsOpen]);
+
   if (missingPath) {
     return (
       <NotFoundView
@@ -1751,6 +1773,8 @@ export default function App() {
         onChangeVoicePrefs={handleUpdateVoicePrefs}
         alertsEnabled={alertsEnabled}
         onToggleAlerts={() => void handleToggleUpdateAlerts()}
+        onUpdateGpsLocation={() => void handleAllowOptInLocation()}
+        gpsBusy={optInLocationBusy}
         screenSharing={screenSharing}
         screenStatus={screenStatus}
         onStartScreenShare={() => void startScreenShareGuard()}
@@ -1775,6 +1799,13 @@ export default function App() {
         onAllowLocation={() => void handleAllowOptInLocation()}
         locationBusy={optInLocationBusy}
         onLater={handleDismissOptInAlerts}
+      />
+
+      <LocationOptInModal
+        open={optInLocationOpen}
+        busy={optInLocationBusy}
+        onAllow={() => void handleAllowOptInLocation()}
+        onLater={handleDismissOptInLocation}
       />
 
       {/* Minimal Non-Intrusive Cookie / Local Storage Notice */}
