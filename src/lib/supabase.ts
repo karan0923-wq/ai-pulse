@@ -3,6 +3,159 @@ import type { AIModel, ChangelogUpdate } from '../types/aiPulse';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
+export const SUPABASE_ACCESS_TOKEN_KEY = 'ai_pulse_sb_access_token_v1';
+export const SUPABASE_REFRESH_TOKEN_KEY = 'ai_pulse_sb_refresh_token_v1';
+export const SESSION_EXPIRED_MESSAGE = 'Session expired — please sign in again';
+
+export function saveSupabaseSessionTokens(
+  accessToken: string | null | undefined,
+  refreshToken?: string | null
+): void {
+  try {
+    if (!accessToken) {
+      localStorage.removeItem(SUPABASE_ACCESS_TOKEN_KEY);
+      localStorage.removeItem(SUPABASE_REFRESH_TOKEN_KEY);
+      return;
+    }
+    localStorage.setItem(SUPABASE_ACCESS_TOKEN_KEY, accessToken);
+    if (refreshToken) {
+      localStorage.setItem(SUPABASE_REFRESH_TOKEN_KEY, refreshToken);
+    }
+  } catch {
+    // Ignore storage limits
+  }
+}
+
+export function getStoredSupabaseAccessToken(): string | null {
+  try {
+    return localStorage.getItem(SUPABASE_ACCESS_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredSupabaseRefreshToken(): string | null {
+  try {
+    return localStorage.getItem(SUPABASE_REFRESH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function isJwtExpiringSoon(token: string, skewSeconds = 60): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now() + skewSeconds * 1000;
+  } catch {
+    return false;
+  }
+}
+
+let inFlightRefresh: Promise<string | null> | null = null;
+
+/**
+ * Refreshes the expired Supabase access token using the stored refresh_token
+ * (`POST /auth/v1/token?grant_type=refresh_token`). Deduplicates concurrent calls.
+ */
+export async function refreshSupabaseAccessToken(): Promise<string | null> {
+  if (!isSupabaseConfigured()) return null;
+  const refreshToken = getStoredSupabaseRefreshToken();
+  if (!refreshToken) return null;
+
+  if (inFlightRefresh) return inFlightRefresh;
+
+  inFlightRefresh = (async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY!,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      if (!res.ok) {
+        return null;
+      }
+      const data = (await res.json()) as {
+        access_token?: string;
+        refresh_token?: string;
+      };
+      if (!data.access_token) return null;
+      saveSupabaseSessionTokens(data.access_token, data.refresh_token ?? refreshToken);
+      return data.access_token;
+    } catch {
+      return null;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
+/**
+ * Returns a fresh Supabase access token, proactively refreshing if expired or expiring within 60s.
+ */
+export async function getFreshSupabaseAccessToken(): Promise<string | null> {
+  const token = getStoredSupabaseAccessToken();
+  if (!token) return null;
+  if (!isJwtExpiringSoon(token, 60)) return token;
+  const refreshed = await refreshSupabaseAccessToken();
+  return refreshed ?? token;
+}
+
+export interface SupabaseAuthFetchResult {
+  response: Response;
+  sessionExpired: boolean;
+}
+
+/**
+ * Authenticated Supabase REST fetch wrapper:
+ * 1. Fetches a fresh access token before calling (auto-refresh if expiring soon).
+ * 2. If the response returns 401 or PGRST303 ("JWT expired"), refreshes the session once
+ *    and retries the request automatically with the new Bearer token.
+ */
+export async function supabaseAuthFetch(
+  url: string,
+  init: RequestInit = {}
+): Promise<SupabaseAuthFetchResult> {
+  const buildHeaders = (bearer: string | null) => {
+    const base = new Headers(init.headers ?? {});
+    if (!base.has('apikey')) base.set('apikey', SUPABASE_ANON_KEY ?? '');
+    base.set('Authorization', `Bearer ${bearer || SUPABASE_ANON_KEY || ''}`);
+    return base;
+  };
+
+  let token = await getFreshSupabaseAccessToken();
+  let res = await fetch(url, { ...init, headers: buildHeaders(token) });
+
+  if (res.status === 401) {
+    const cloneText = await res.clone().text().catch(() => '');
+    const isJwtError =
+      res.status === 401 || /PGRST303|JWT expired|invalid jwt/i.test(cloneText);
+    if (isJwtError) {
+      const refreshed = await refreshSupabaseAccessToken();
+      if (refreshed) {
+        token = refreshed;
+        res = await fetch(url, { ...init, headers: buildHeaders(token) });
+      } else {
+        return { response: res, sessionExpired: true };
+      }
+    }
+  }
+
+  if (res.status === 401) {
+    return { response: res, sessionExpired: true };
+  }
+  return { response: res, sessionExpired: false };
+}
+
 export function isSupabaseConfigured(): boolean {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
@@ -88,9 +241,12 @@ export async function supabaseSignInWithPassword(input: {
     }
     const userObj = (data.user as Record<string, unknown> | undefined) ?? {};
     const meta = (userObj.user_metadata as Record<string, unknown> | undefined) ?? {};
+    const accessToken = typeof data.access_token === 'string' ? data.access_token : undefined;
+    const refreshToken = typeof data.refresh_token === 'string' ? data.refresh_token : undefined;
+    if (accessToken) saveSupabaseSessionTokens(accessToken, refreshToken);
     return {
       ok: true,
-      accessToken: typeof data.access_token === 'string' ? data.access_token : undefined,
+      accessToken,
       userId: typeof userObj.id === 'string' ? userObj.id : undefined,
       email: typeof userObj.email === 'string' ? userObj.email : input.email,
       fullName: typeof meta.full_name === 'string' ? meta.full_name : undefined,
@@ -140,6 +296,8 @@ export async function supabaseSignUpWithPassword(input: {
     }
     const userObj = (data.user as Record<string, unknown> | undefined) ?? data;
     const accessToken = typeof data.access_token === 'string' ? data.access_token : undefined;
+    const refreshToken = typeof data.refresh_token === 'string' ? data.refresh_token : undefined;
+    if (accessToken) saveSupabaseSessionTokens(accessToken, refreshToken);
     return {
       ok: true,
       accessToken,
@@ -166,7 +324,9 @@ export async function consumeSupabaseOAuthCallback(): Promise<{
   try {
     const params = new URLSearchParams(hash.replace(/^#/, ''));
     const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
     if (!accessToken) return null;
+    saveSupabaseSessionTokens(accessToken, refreshToken);
     const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       headers: {
         apikey: SUPABASE_ANON_KEY!,

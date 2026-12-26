@@ -1,4 +1,10 @@
-import { isSupabaseConfigured } from './supabase';
+import {
+  getStoredSupabaseAccessToken,
+  isSupabaseConfigured,
+  saveSupabaseSessionTokens,
+  SESSION_EXPIRED_MESSAGE,
+  supabaseAuthFetch,
+} from './supabase';
 
 export type DeviceType = 'Mobile' | 'Tablet' | 'Desktop';
 
@@ -17,26 +23,16 @@ export interface DeviceSignInRecord {
 }
 
 export const DEVICE_LOGS_STORAGE_KEY = 'ai_pulse_device_logs_v1';
-const SUPABASE_TOKEN_STORAGE_KEY = 'ai_pulse_sb_access_token_v1';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 export function saveSupabaseAccessToken(token: string | null): void {
-  try {
-    if (!token) localStorage.removeItem(SUPABASE_TOKEN_STORAGE_KEY);
-    else localStorage.setItem(SUPABASE_TOKEN_STORAGE_KEY, token);
-  } catch {
-    // Ignore
-  }
+  saveSupabaseSessionTokens(token);
 }
 
 export function getSupabaseAccessToken(): string | null {
-  try {
-    return localStorage.getItem(SUPABASE_TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return getStoredSupabaseAccessToken();
 }
 
 export function parseDeviceInfo(uaRaw?: string): {
@@ -145,13 +141,11 @@ export async function recordUserSignInDevice(user: {
   const token = getSupabaseAccessToken();
   if (isSupabaseConfigured() && SUPABASE_URL && SUPABASE_ANON_KEY && token) {
     try {
-      const res = await fetch(
+      const { response: res } = await supabaseAuthFetch(
         `${SUPABASE_URL}/rest/v1/user_signins?on_conflict=user_id,device_type,os,browser`,
         {
           method: 'POST',
           headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
             Prefer: 'resolution=merge-duplicates,return=minimal',
           },
@@ -195,15 +189,12 @@ export async function fetchAllDeviceSignIns(): Promise<{
   const token = getSupabaseAccessToken();
   if (isSupabaseConfigured() && SUPABASE_URL && SUPABASE_ANON_KEY && token) {
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/user_signins?select=*&order=last_seen_at.desc&limit=200`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const { response: res, sessionExpired } = await supabaseAuthFetch(
+        `${SUPABASE_URL}/rest/v1/user_signins?select=*&order=last_seen_at.desc&limit=200`
       );
+      if (sessionExpired) {
+        return { source: 'supabase', rows: [], error: SESSION_EXPIRED_MESSAGE };
+      }
       if (res.ok) {
         const data = (await res.json()) as Array<Record<string, unknown>>;
         return {

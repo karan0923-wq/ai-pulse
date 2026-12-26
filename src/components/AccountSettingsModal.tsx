@@ -666,6 +666,26 @@ export function AccountSettingsModal({
                 </div>
               </div>
 
+              {/* Clean Session Expired Banner (when refresh token is missing/invalid) */}
+              {(deviceError?.includes('Session expired') ||
+                paymentError?.includes('Session expired') ||
+                grantError?.includes('Session expired')) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/45 bg-amber-500/12 px-3.5 py-2.5 text-[11px] text-amber-200">
+                  <span>Session expired — please sign in again.</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onSignOut();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1 text-[11px] font-bold text-slate-950 transition hover:bg-amber-400"
+                  >
+                    <LogOut className="h-3 w-3" />
+                    Sign Out
+                  </button>
+                </div>
+              )}
+
               {/* Owner-Only: Users & Devices Card */}
               <div className="space-y-2.5 border-t border-subtle pt-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">

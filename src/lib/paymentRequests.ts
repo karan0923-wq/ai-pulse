@@ -1,6 +1,10 @@
 import { grantPlanToUser } from './authService';
 import { getSupabaseAccessToken } from './deviceTracker';
-import { isSupabaseConfigured } from './supabase';
+import {
+  isSupabaseConfigured,
+  SESSION_EXPIRED_MESSAGE,
+  supabaseAuthFetch,
+} from './supabase';
 
 export const PAYMENT_REQUESTS_KEY = 'ai_pulse_payment_requests_v1';
 
@@ -79,15 +83,12 @@ export async function fetchPaymentRequestsFromSupabase(): Promise<{
   const token = getSupabaseAccessToken();
   if (isSupabaseConfigured() && SUPABASE_URL && SUPABASE_ANON_KEY && token) {
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/payment_requests?select=*&order=created_at.desc&limit=200`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const { response: res, sessionExpired } = await supabaseAuthFetch(
+        `${SUPABASE_URL}/rest/v1/payment_requests?select=*&order=created_at.desc&limit=200`
       );
+      if (sessionExpired) {
+        return { source: 'supabase', rows: [], error: SESSION_EXPIRED_MESSAGE };
+      }
       if (res.ok) {
         const data = (await res.json()) as Array<Record<string, unknown>>;
         return {
@@ -149,25 +150,29 @@ export async function submitUpiPaymentRequestAsync(input: {
 
   if (isSupabaseConfigured() && SUPABASE_URL && SUPABASE_ANON_KEY && token && isUuid) {
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/payment_requests`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation',
-        },
-        body: JSON.stringify({
-          user_id: input.userId,
-          email,
-          full_name: fullName,
-          plan_name: plan,
-          billing_cycle: billingCycle,
-          amount_inr: amountInr,
-          utr_number: utrId,
-          status: 'pending',
-        }),
-      });
+      const { response: res, sessionExpired } = await supabaseAuthFetch(
+        `${SUPABASE_URL}/rest/v1/payment_requests`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation',
+          },
+          body: JSON.stringify({
+            user_id: input.userId,
+            email,
+            full_name: fullName,
+            plan_name: plan,
+            billing_cycle: billingCycle,
+            amount_inr: amountInr,
+            utr_number: utrId,
+            status: 'pending',
+          }),
+        }
+      );
+      if (sessionExpired) {
+        return { ok: false, error: SESSION_EXPIRED_MESSAGE };
+      }
 
       if (res.status === 409) {
         return {
@@ -266,13 +271,11 @@ export async function reviewPaymentRequestAsync(
     token
   ) {
     try {
-      const res = await fetch(
+      const { response: res, sessionExpired } = await supabaseAuthFetch(
         `${SUPABASE_URL}/rest/v1/payment_requests?id=eq.${encodeURIComponent(request.id)}`,
         {
           method: 'PATCH',
           headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
             Prefer: 'return=representation',
           },
@@ -282,6 +285,9 @@ export async function reviewPaymentRequestAsync(
           }),
         }
       );
+      if (sessionExpired) {
+        return { ok: false, error: SESSION_EXPIRED_MESSAGE };
+      }
       if (!res.ok) {
         return { ok: false, error: `Update failed (${res.status}). Check Owner RLS policy.` };
       }

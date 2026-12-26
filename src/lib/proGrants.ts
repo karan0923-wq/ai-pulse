@@ -1,5 +1,8 @@
-import { getSupabaseAccessToken } from './deviceTracker';
-import { isSupabaseConfigured } from './supabase';
+import {
+  isSupabaseConfigured,
+  SESSION_EXPIRED_MESSAGE,
+  supabaseAuthFetch,
+} from './supabase';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -88,11 +91,8 @@ export function getCachedProGrantExpiry(email?: string | null): string | null {
   return cached.expiresAt;
 }
 
-function authHeaders(prefer?: string): Record<string, string> {
-  const token = getSupabaseAccessToken();
+function jsonHeaders(prefer?: string): Record<string, string> {
   return {
-    apikey: SUPABASE_ANON_KEY ?? '',
-    Authorization: `Bearer ${token || SUPABASE_ANON_KEY || ''}`,
     'Content-Type': 'application/json',
     ...(prefer ? { Prefer: prefer } : {}),
   };
@@ -140,7 +140,7 @@ export async function checkCurrentUserProGrant(email?: string | null): Promise<{
 
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,expires_at&email=eq.${encodeURIComponent(norm)}&limit=1`;
-    const res = await fetch(url, { method: 'GET', headers: authHeaders() });
+    const { response: res } = await supabaseAuthFetch(url, { method: 'GET' });
     if (!res.ok) {
       const cached = readCachedGrant();
       const active = Boolean(cached && cached.email === norm && isGrantActive(cached.expiresAt));
@@ -188,7 +188,10 @@ export async function fetchAllProGrants(): Promise<{
   }
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,granted_by,note,expires_at,created_at&order=created_at.desc`;
-    const res = await fetch(url, { method: 'GET', headers: authHeaders() });
+    const { response: res, sessionExpired } = await supabaseAuthFetch(url, { method: 'GET' });
+    if (sessionExpired) {
+      return { rows: [], error: SESSION_EXPIRED_MESSAGE };
+    }
     if (!res.ok) {
       const text = await res.text();
       return { rows: [], error: `Could not load pro_grants (${res.status}): ${text.slice(0, 120)}` };
@@ -221,9 +224,9 @@ export async function grantProByEmail(
 
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?on_conflict=email`;
-    const res = await fetch(url, {
+    const { response: res, sessionExpired } = await supabaseAuthFetch(url, {
       method: 'POST',
-      headers: authHeaders('return=representation,resolution=merge-duplicates'),
+      headers: jsonHeaders('return=representation,resolution=merge-duplicates'),
       body: JSON.stringify({
         email,
         granted_by: PROTECTED_OWNER_EMAIL,
@@ -231,6 +234,9 @@ export async function grantProByEmail(
         expires_at: expiresAt,
       }),
     });
+    if (sessionExpired) {
+      return { record: null, error: SESSION_EXPIRED_MESSAGE };
+    }
     if (!res.ok) {
       const text = await res.text();
       return { record: null, error: `Failed to grant Pro (${res.status}): ${text.slice(0, 120)}` };
@@ -257,7 +263,10 @@ export async function revokeProGrant(
   }
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?id=eq.${encodeURIComponent(record.id)}`;
-    const res = await fetch(url, { method: 'DELETE', headers: authHeaders() });
+    const { response: res, sessionExpired } = await supabaseAuthFetch(url, { method: 'DELETE' });
+    if (sessionExpired) {
+      return { ok: false, error: SESSION_EXPIRED_MESSAGE };
+    }
     if (!res.ok) {
       const text = await res.text();
       return { ok: false, error: `Failed to revoke (${res.status}): ${text.slice(0, 120)}` };
