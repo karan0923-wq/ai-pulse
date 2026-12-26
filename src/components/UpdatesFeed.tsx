@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, ExternalLink, RotateCcw, Sparkles, Tag } from 'lucide-react';
-import { cn, daysAgoFrom, formatDateShort } from '../lib/format';
+import { Bell, BellRing, Bookmark, ExternalLink, RotateCcw, Sparkles, Tag } from 'lucide-react';
+import { cn, daysAgoFrom, formatDateShort, getTodayUtcIso } from '../lib/format';
 import { matchesStrictAndQuery } from '../lib/globalSearch';
 import type { ChangelogUpdate, UpdateCategory } from '../types/aiPulse';
 import { ProviderLogo } from './ProviderLogo';
@@ -11,6 +11,8 @@ interface UpdatesFeedProps {
   bookmarkedIds: Set<string>;
   onToggleBookmark: (id: string) => void;
   importedUpdateIds: Set<string>;
+  alertsEnabled?: boolean;
+  onToggleAlerts?: () => void;
   limit?: number;
   onViewAll?: () => void;
 }
@@ -33,17 +35,18 @@ const CATEGORY_COLORS: Record<UpdateCategory, string> = {
   Pricing: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
 };
 
-const REFERENCE_DATE = '2026-12-20';
-
 export function UpdatesFeed({
   updates,
   globalQuery,
   bookmarkedIds,
   onToggleBookmark,
   importedUpdateIds,
+  alertsEnabled = false,
+  onToggleAlerts,
   limit,
   onViewAll,
 }: UpdatesFeedProps) {
+  const referenceDate = getTodayUtcIso();
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | UpdateCategory>('ALL');
   const [dateRange, setDateRange] = useState<'all' | '7d' | '30d' | '90d' | 'custom'>('all');
@@ -64,9 +67,9 @@ export function UpdatesFeed({
         if (providerFilter !== 'ALL' && u.provider !== providerFilter) return false;
         if (categoryFilter !== 'ALL' && !u.categories.includes(categoryFilter)) return false;
 
-        if (dateRange === '7d' && daysAgoFrom(REFERENCE_DATE, u.date) > 7) return false;
-        if (dateRange === '30d' && daysAgoFrom(REFERENCE_DATE, u.date) > 30) return false;
-        if (dateRange === '90d' && daysAgoFrom(REFERENCE_DATE, u.date) > 90) return false;
+        if (dateRange === '7d' && daysAgoFrom(referenceDate, u.date) > 7) return false;
+        if (dateRange === '30d' && daysAgoFrom(referenceDate, u.date) > 30) return false;
+        if (dateRange === '90d' && daysAgoFrom(referenceDate, u.date) > 90) return false;
         if (dateRange === 'custom') {
           if (fromDate && u.date < fromDate) return false;
           if (toDate && u.date > toDate) return false;
@@ -128,7 +131,26 @@ export function UpdatesFeed({
               Latest model launches, feature drops &amp; pricing changes ({filtered.length} matching).
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {onToggleAlerts && (
+              <button
+                type="button"
+                onClick={onToggleAlerts}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition',
+                  alertsEnabled
+                    ? 'border-[#00E5A0]/45 bg-[#00E5A0]/15 text-emerald-700 dark:text-[#00E5A0]'
+                    : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary hover:border-[#7C5CFC]/45 hover:text-primary'
+                )}
+              >
+                {alertsEnabled ? (
+                  <BellRing className="h-3.5 w-3.5" />
+                ) : (
+                  <Bell className="h-3.5 w-3.5" />
+                )}
+                {alertsEnabled ? 'Alerts On' : 'Enable Update Alerts'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setSavedOnly((v) => !v)}

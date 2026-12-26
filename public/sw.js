@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-pulse-shell-v25';
+const CACHE_NAME = 'ai-pulse-shell-v26';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -68,5 +68,25 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(req).then((hit) => hit || caches.match('/index.html')))
+  );
+});
+
+// Clicking a native AI Pulse update notification focuses/opens the Updates tab
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/?tab=updates';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
+      for (const client of clientsArr) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({ type: 'AI_PULSE_OPEN_UPDATES' });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
   );
 });

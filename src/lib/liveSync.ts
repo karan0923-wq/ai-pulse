@@ -1091,27 +1091,59 @@ export function mergeLiveUpdates(
 ): ChangelogUpdate[] {
   const byId = new Map<string, ChangelogUpdate>();
   const seenKeys = new Set<string>();
+  const seenModelNames = new Set<string>();
 
   const makeKey = (u: ChangelogUpdate) => `${u.provider.toLowerCase()}|${u.title.toLowerCase()}`;
 
-  userImportedUpdates.forEach((u) => {
+  const recordUpdate = (u: ChangelogUpdate) => {
     byId.set(u.id, u);
     seenKeys.add(makeKey(u));
-  });
+    (u.affectedModels ?? []).forEach((name) => {
+      if (name) seenModelNames.add(name.trim().toLowerCase());
+    });
+  };
+
+  userImportedUpdates.forEach(recordUpdate);
 
   seedUpdates.forEach((u) => {
-    if (!byId.has(u.id)) {
-      byId.set(u.id, u);
-      seenKeys.add(makeKey(u));
-    }
+    if (!byId.has(u.id)) recordUpdate(u);
   });
 
   (payload.updates ?? []).forEach((u) => {
     const key = makeKey(u);
     if (!byId.has(u.id) && !seenKeys.has(key)) {
-      byId.set(u.id, { ...u, liveSynced: true });
-      seenKeys.add(key);
+      recordUpdate({ ...u, liveSynced: true });
     }
+  });
+
+  // Automatically ensure every discovered live model with a verified, non-future releaseDate
+  // appears at the top of the Updates feed even if the RSS/updates array didn't include it.
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  (payload.newModels ?? []).forEach((m) => {
+    const rd = (m.releaseDate ?? '').trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rd) || rd < '2015-01-01' || rd > todayUtc) return;
+    const synthId = `live-model-${m.id}`;
+    const nameKey = m.name.trim().toLowerCase();
+    if (byId.has(synthId) || seenModelNames.has(nameKey)) return;
+
+    const synthUpdate: ChangelogUpdate = {
+      id: synthId,
+      title: `New Model: ${m.provider} · ${m.name}`,
+      provider: m.provider,
+      providerId: m.providerId,
+      categories: inferCategories(`${m.name} ${m.modalities.join(' ')} ${m.bestFor.join(' ')}`),
+      date: rd,
+      impact: 'Major',
+      summary:
+        m.strengths[0] ||
+        `Newly tracked release from ${m.provider} with ${m.contextWindow.toLocaleString()} token context.`,
+      affectedModels: [m.name],
+      metricBadge: `$${m.inputPricePer1M}/$${m.outputPricePer1M} · New`,
+      officialUrl: m.officialUrl,
+      sourceTag: 'OpenRouter Auto-Radar',
+      liveSynced: true,
+    };
+    recordUpdate(synthUpdate);
   });
 
   return Array.from(byId.values()).sort((a, b) => b.date.localeCompare(a.date));

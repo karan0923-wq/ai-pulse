@@ -1,5 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import {
+  formatDateShort,
+  getTodayUtcIso,
+  isValidVerifiedReleaseDate,
+} from './lib/format';
+import {
+  loadLastSeenUpdateId,
+  loadUpdateAlertsEnabled,
+  requestUpdateNotificationPermission,
+  saveLastSeenUpdateId,
+  saveUpdateAlertsEnabled,
+  showNativeUpdateNotification,
+} from './lib/updateAlerts';
 import { AccountSettingsModal } from './components/AccountSettingsModal';
 import { AdminImportDrawer } from './components/AdminImportDrawer';
 import { AiIqQuiz } from './components/AiIqQuiz';
@@ -424,58 +437,140 @@ export default function App() {
   const [syncState, setSyncState] = useState<LiveSyncPayload>(() => loadCachedClientSync());
   const [syncing, setSyncing] = useState(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
+  const [alertsEnabled, setAlertsEnabled] = useState<boolean>(() => loadUpdateAlertsEnabled());
   const syncStateRef = useRef<LiveSyncPayload>(syncState);
   syncStateRef.current = syncState;
+  const datasetRef = useRef<DatasetState>(dataset);
+  datasetRef.current = dataset;
+  const alertsEnabledRef = useRef<boolean>(alertsEnabled);
+  alertsEnabledRef.current = alertsEnabled;
   const skipNextDatasetPersistRef = useRef(false);
   const skipNextThemePersistRef = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setSyncToast(msg);
-    setTimeout(() => setSyncToast(null), 4200);
+    setTimeout(() => setSyncToast(null), 5200);
+  }, []);
+
+  const handleToggleUpdateAlerts = useCallback(async () => {
+    if (alertsEnabledRef.current) {
+      setAlertsEnabled(false);
+      saveUpdateAlertsEnabled(false);
+      showToast('Update alerts turned off.');
+      return;
+    }
+    const perm = await requestUpdateNotificationPermission();
+    setAlertsEnabled(true);
+    saveUpdateAlertsEnabled(true);
+    if (perm === 'granted') {
+      showToast('Update alerts enabled! You will get browser & in-app alerts for new AI drops.');
+    } else if (perm === 'denied') {
+      showToast('In-app update alerts enabled (browser notifications blocked in site settings).');
+    } else {
+      showToast('In-app update alerts enabled for new AI models & releases.');
+    }
+  }, [showToast]);
+
+  // Listen for Service Worker notification click -> open Updates tab
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'updates') {
+      setActiveTab('updates');
+      setShowEntryScreen(false);
+    }
+    if (!('serviceWorker' in navigator)) return;
+    const handleSwMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'AI_PULSE_OPEN_UPDATES') {
+        setActiveTab('updates');
+        setShowEntryScreen(false);
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', handleSwMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', handleSwMessage);
   }, []);
 
   // Apply live payload cleanly while preserving curated scores + user manual imports
   const applyLivePayload = useCallback(
     (payload: LiveSyncPayload, announce = false) => {
       setSyncState(payload);
-      if (payload.lastSyncAt || (payload.updates && payload.updates.length > 0)) {
-        setDataset((prev) => {
-          const userImportedModels = prev.models.filter((m) =>
-            prev.importedModelIds.includes(m.id)
-          );
-          const userImportedUpdates = prev.updates.filter((u) =>
-            prev.importedUpdateIds.includes(u.id)
-          );
-          return {
-            ...prev,
-            models: mergeLiveModels(getSeedModels(), userImportedModels, payload),
-            updates: mergeLiveUpdates(getSeedUpdates(), userImportedUpdates, payload),
-            lastUpdatedAt: payload.lastSyncAt ?? prev.lastUpdatedAt,
+      let newModelsCount = 0;
+      let latestModelDateLabel = '—';
+      let newestUpdateEntry: { id: string; provider: string; label: string; date: string } | null = null;
+
+      if (payload.lastSyncAt || (payload.updates && payload.updates.length > 0) || (payload.newModels && payload.newModels.length > 0)) {
+        const prevDataset = datasetRef.current;
+        const prevIds = new Set(prevDataset.models.map((m) => m.id));
+        const prevNames = new Set(prevDataset.models.map((m) => m.name.trim().toLowerCase()));
+
+        const userImportedModels = prevDataset.models.filter((m) =>
+          prevDataset.importedModelIds.includes(m.id)
+        );
+        const userImportedUpdates = prevDataset.updates.filter((u) =>
+          prevDataset.importedUpdateIds.includes(u.id)
+        );
+
+        const mergedModels = mergeLiveModels(getSeedModels(), userImportedModels, payload);
+        const mergedUpdates = mergeLiveUpdates(getSeedUpdates(), userImportedUpdates, payload);
+
+        const newlyDetected = mergedModels.filter(
+          (m) => !prevIds.has(m.id) && !prevNames.has(m.name.trim().toLowerCase())
+        );
+        newModelsCount = newlyDetected.length;
+
+        const todayUtc = getTodayUtcIso();
+        const latestModel = mergedModels
+          .filter((m) => isValidVerifiedReleaseDate(m.releaseDate, todayUtc))
+          .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))[0];
+        if (latestModel) {
+          latestModelDateLabel = formatDateShort(latestModel.releaseDate);
+        }
+
+        const topUpdate = mergedUpdates[0];
+        if (topUpdate) {
+          newestUpdateEntry = {
+            id: topUpdate.id,
+            provider: topUpdate.provider,
+            label: topUpdate.affectedModels[0] ?? topUpdate.title,
+            date: topUpdate.date,
           };
-        });
+        }
+
+        setDataset((prev) => ({
+          ...prev,
+          models: mergedModels,
+          updates: mergedUpdates,
+          lastUpdatedAt: payload.lastSyncAt ?? prev.lastUpdatedAt,
+        }));
       }
 
-      if (payload.summary && (payload.summary.newlyAddedModels ?? 0) > 0) {
-        const added = payload.summary.newlyAddedModels ?? 0;
-        showToast(
-          `+${added} new AI model${added === 1 ? '' : 's'} discovered & added`
-        );
-      } else if (announce) {
+      // Check last_seen_update_id for ChatGPT / Gemini-style update alerts
+      if (newestUpdateEntry) {
+        const lastSeenId = loadLastSeenUpdateId();
+        if (!lastSeenId) {
+          // Seed silently on first load so we don't spam the user
+          saveLastSeenUpdateId(newestUpdateEntry.id);
+        } else if (newestUpdateEntry.id !== lastSeenId) {
+          saveLastSeenUpdateId(newestUpdateEntry.id);
+          const dateShort = formatDateShort(newestUpdateEntry.date).replace(/,\s*\d{4}$/, '');
+          const alertBody = `${newestUpdateEntry.provider} · ${newestUpdateEntry.label} (${dateShort})`;
+          showToast(`New AI Update: ${alertBody}`);
+          if (alertsEnabledRef.current) {
+            void showNativeUpdateNotification('New AI Update · AI Pulse', alertBody, newestUpdateEntry.id);
+          }
+          return;
+        }
+      }
+
+      if (newModelsCount > 0 || announce) {
         if (payload.serverMode === 'offline') {
           showToast(payload.lastError ?? 'Offline — showing cached data.');
-        } else if (payload.summary) {
-          const total = payload.summary.sourcesOk + payload.summary.sourcesFailed;
-          if (payload.summary.sourcesOk === 0) {
-            showToast(payload.lastError ?? 'Could not reach live feeds — showing cached data.');
-          } else if (payload.summary.sourcesFailed > 0) {
-            showToast(
-              `Partial sync: ${payload.summary.sourcesOk}/${total} feeds updated · ${payload.summary.discoveredNewModels} live models · ${payload.summary.liveUpdatesCount} updates`
-            );
-          } else {
-            showToast(
-              `Synced ${payload.summary.sourcesOk}/${total} feeds: ${payload.summary.patchedSeedModels} prices · ${payload.summary.discoveredNewModels} live models · +${payload.summary.liveUpdatesCount} updates`
-            );
-          }
+        } else if (payload.summary && payload.summary.sourcesOk === 0) {
+          showToast(payload.lastError ?? 'Could not reach live feeds — showing cached data.');
+        } else {
+          showToast(
+            `Synced · ${newModelsCount} new model${newModelsCount === 1 ? '' : 's'} found · Latest: ${latestModelDateLabel}`
+          );
         }
       }
     },
@@ -571,10 +666,10 @@ export default function App() {
     }
   }, [applyLivePayload, performClientSync]);
 
-  // Scheduled client-side background refresh based on user's selected interval
+  // Scheduled client-side background refresh (sensible 10–15+ min minimum; no aggressive polling)
   useEffect(() => {
     if (!syncState.enabled) return;
-    const intervalMs = Math.max(1, syncState.intervalMinutes) * 60_000;
+    const intervalMs = Math.max(10, syncState.intervalMinutes) * 60_000;
     const timer = window.setInterval(() => {
       if (navigator.onLine !== false) {
         void performClientSync(false);
@@ -1130,6 +1225,8 @@ export default function App() {
               bookmarkedIds={bookmarkedSet}
               onToggleBookmark={handleToggleBookmark}
               importedUpdateIds={importedUpdateSet}
+              alertsEnabled={alertsEnabled}
+              onToggleAlerts={() => void handleToggleUpdateAlerts()}
               limit={8}
               onViewAll={() => setActiveTab('updates')}
             />
@@ -1183,6 +1280,8 @@ export default function App() {
               bookmarkedIds={bookmarkedSet}
               onToggleBookmark={handleToggleBookmark}
               importedUpdateIds={importedUpdateSet}
+              alertsEnabled={alertsEnabled}
+              onToggleAlerts={() => void handleToggleUpdateAlerts()}
             />
           </div>
         )}
