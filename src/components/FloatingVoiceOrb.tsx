@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Camera,
+  Crown,
   KeyRound,
   Lock,
   Mic,
@@ -49,6 +50,7 @@ interface SpeechRecognitionEventLike {
 
 interface FloatingVoiceOrbProps {
   visible: boolean;
+  hasUltra: boolean;
   prefs: VoiceAssistantPrefs;
   models: AIModel[];
   freeTools: FreeTool[];
@@ -74,6 +76,7 @@ function isRunningAsInstalledPwa(): boolean {
 
 export function FloatingVoiceOrb({
   visible,
+  hasUltra,
   prefs,
   models,
   freeTools,
@@ -98,6 +101,7 @@ export function FloatingVoiceOrb({
   const [micHint, setMicHint] = useState<string | null>(null);
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [showConnectApi, setShowConnectApi] = useState(false);
+  const [showUpgradeCta, setShowUpgradeCta] = useState(false);
   const [effectiveMode, setEffectiveMode] = useState<'basic' | 'ai'>('basic');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,6 +112,8 @@ export function FloatingVoiceOrb({
   const resumeTimerRef = useRef<number | null>(null);
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
+  const hasUltraRef = useRef(hasUltra);
+  hasUltraRef.current = hasUltra;
   const modelsRef = useRef(models);
   modelsRef.current = models;
   const toolsRef = useRef(freeTools);
@@ -180,11 +186,12 @@ export function FloatingVoiceOrb({
   );
 
   const speakReply = useCallback(
-    (text: string, suggestApi = false) => {
+    (text: string, suggestApi = false, suggestUpgrade = false) => {
       teardownRecognition();
       clearResumeTimer();
       setReply(text);
       setShowConnectApi(suggestApi);
+      setShowUpgradeCta(suggestUpgrade);
       isSpeakingRef.current = true;
       setSpeaking(true);
 
@@ -235,6 +242,16 @@ export function FloatingVoiceOrb({
         if (directCmd.type === 'navigate') onNavigate(directCmd.tab);
         else if (directCmd.type === 'upgrade') onOpenUpgrade();
         else if (directCmd.type === 'screen-share-on') {
+          if (!hasUltraRef.current) {
+            speakReply(
+              activePrefs.language === 'hinglish'
+                ? 'Live screen share aur Gemini Vision analysis Ultra plan mein unlock hota hai.'
+                : 'Live screen sharing and Gemini Vision analysis are available on the Ultra plan.',
+              false,
+              true
+            );
+            return;
+          }
           if (isRunningAsInstalledPwa() && isScreenShareSupported()) {
             onStartScreenShare();
           } else {
@@ -246,12 +263,13 @@ export function FloatingVoiceOrb({
         return;
       }
 
-      // 2. API-Key Gated Full AI Mode (with Gemini Vision frame if sharing/attached!)
-      if (hasByok && (activePrefs.mode === 'ai' || Boolean(frameToSend))) {
+      // 2. API-Key + Ultra Gated Full AI Mode (with Gemini Vision frame if sharing/attached!)
+      if (hasUltraRef.current && hasByok && (activePrefs.mode === 'ai' || Boolean(frameToSend))) {
         setEffectiveMode('ai');
         isBusyRef.current = true;
         setBusyAi(true);
         setShowConnectApi(false);
+        setShowUpgradeCta(false);
         try {
           const res = await askVoiceAssistantWithByok(
             cfg,
@@ -271,7 +289,19 @@ export function FloatingVoiceOrb({
         }
       }
 
-      // If user attached a screenshot or is sharing without an API key -> prompt to connect key
+      // If user attached a screenshot or is sharing without Ultra -> prompt to upgrade
+      if (frameToSend && !hasUltraRef.current) {
+        speakReply(
+          activePrefs.language === 'hinglish'
+            ? 'Gemini Vision se screen ya screenshot analyze karne ke liye Ultra plan unlock karein.'
+            : 'Upgrade to Ultra to analyze your screen or screenshots with Gemini Vision.',
+          false,
+          true
+        );
+        return;
+      }
+
+      // If user has Ultra and attached a screenshot or is sharing without an API key -> prompt to connect key
       if (frameToSend && !hasByok) {
         speakReply(
           activePrefs.language === 'hinglish'
@@ -413,6 +443,7 @@ export function FloatingVoiceOrb({
     setTranscript('');
     setMicHint(null);
     setShowConnectApi(false);
+    setShowUpgradeCta(false);
     userWantsListeningRef.current = true;
     setHandsFreeActive(true);
     startRecognitionInstance();
@@ -441,13 +472,12 @@ export function FloatingVoiceOrb({
     stopSpeaking();
     isSpeakingRef.current = false;
     setSpeaking(false);
-    if (!prefs.enabled) stopAll();
-  }, [prefs.language, prefs.gender, prefs.enabled, stopAll]);
+  }, [prefs.language, prefs.gender]);
 
   useEffect(() => {
     const cfg = loadByokConfig();
-    setEffectiveMode(prefs.mode === 'ai' && cfg.apiKey.trim() ? 'ai' : 'basic');
-  }, [prefs.mode, visible, panelOpen]);
+    setEffectiveMode(hasUltra && prefs.mode === 'ai' && cfg.apiKey.trim() ? 'ai' : 'basic');
+  }, [hasUltra, prefs.mode, visible, panelOpen]);
 
   useEffect(() => {
     if (!visible) stopAll();
@@ -490,7 +520,14 @@ export function FloatingVoiceOrb({
       )}
 
       {/* Gemini-Live-Style Corner Assistant Panel */}
-      {(panelOpen || transcript || reply || micHint || busyAi || attachedImage || showConnectApi) &&
+      {(panelOpen ||
+        transcript ||
+        reply ||
+        micHint ||
+        busyAi ||
+        attachedImage ||
+        showConnectApi ||
+        showUpgradeCta) &&
         visible && (
           <div className="glass-panel-dark animate-fade-up w-[min(300px,calc(100vw-32px))] space-y-2.5 rounded-2xl p-3.5 text-[11.5px] text-white shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
@@ -550,54 +587,88 @@ export function FloatingVoiceOrb({
               </p>
             )}
 
-            {/* Screen Share (Installed PWA Only) + Mobile Screenshot Fallback */}
+            {/* Screen Share (Ultra + Installed PWA Only) + Screenshot Vision Fallback */}
             <div className="space-y-1.5 border-t border-white/10 pt-2">
-              {isInstalledPwa ? (
-                shareApiSupported ? (
-                  screenSharing ? (
-                    <button
-                      type="button"
-                      onClick={onStopScreenShare}
-                      className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-rose-500"
-                    >
-                      <MonitorOff className="h-3.5 w-3.5" />
-                      Stop Sharing
-                    </button>
+              {!hasUltra ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenUpgrade}
+                    className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-3 py-1.5 text-[11px] font-bold text-[#DDD6FE] transition hover:bg-[#7C5CFC]/25"
+                  >
+                    <Crown className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                    Ultra · Share Entire Screen (₹99)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenUpgrade}
+                    className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-semibold text-slate-300 transition hover:border-[#00E5A0]/45 hover:text-white"
+                  >
+                    <Lock className="h-3 w-3 text-[#00E5A0]" />
+                    Ultra · Gemini Vision Screenshot
+                  </button>
+                </>
+              ) : (
+                <>
+                  {isInstalledPwa ? (
+                    shareApiSupported ? (
+                      screenSharing ? (
+                        <button
+                          type="button"
+                          onClick={onStopScreenShare}
+                          className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-rose-500"
+                        >
+                          <MonitorOff className="h-3.5 w-3.5" />
+                          Stop Sharing
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={onStartScreenShare}
+                          className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-200 transition hover:bg-sky-500/25"
+                        >
+                          <MonitorCheck className="h-3.5 w-3.5" />
+                          Share Entire Screen
+                        </button>
+                      )
+                    ) : (
+                      <p className="text-[10px] leading-snug text-amber-200">
+                        Screen sharing is not supported on this mobile browser — use Capture / Upload Screenshot below.
+                      </p>
+                    )
                   ) : (
                     <button
                       type="button"
-                      onClick={onStartScreenShare}
-                      className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-200 transition hover:bg-sky-500/25"
+                      onClick={onOpenInstall}
+                      className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:border-[#7C5CFC]/50 hover:text-white"
                     >
-                      <MonitorCheck className="h-3.5 w-3.5" />
-                      Share Entire Screen
+                      <Lock className="h-3 w-3 text-[#A78BFA]" />
+                      <span>Install the app from Settings to unlock Screen Share.</span>
                     </button>
-                  )
-                ) : (
-                  <p className="text-[10px] leading-snug text-amber-200">
-                    Screen sharing is not supported on this mobile browser — use Capture / Upload Screenshot below.
-                  </p>
-                )
-              ) : (
-                <button
-                  type="button"
-                  onClick={onOpenInstall}
-                  className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:border-[#7C5CFC]/50 hover:text-white"
-                >
-                  <Lock className="h-3 w-3 text-[#A78BFA]" />
-                  <span>Install the app from Settings to unlock Screen Share.</span>
-                </button>
-              )}
+                  )}
 
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/[0.12]"
+                  >
+                    <Camera className="h-3.5 w-3.5 text-[#00E5A0]" />
+                    Capture / Upload Screenshot
+                  </button>
+                </>
+              )}
+            </div>
+
+            {showUpgradeCta && !hasUltra && (
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/[0.12]"
+                onClick={onOpenUpgrade}
+                className="neon-pill-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
               >
-                <Camera className="h-3.5 w-3.5 text-[#00E5A0]" />
-                Capture / Upload Screenshot
+                <Crown className="h-3.5 w-3.5" />
+                Upgrade to Ultra (₹99)
               </button>
-            </div>
+            )}
 
             {showConnectApi && (
               <button
@@ -659,7 +730,7 @@ export function FloatingVoiceOrb({
                   <Sparkles className="h-2.5 w-2.5 text-[#C4B5FD]" /> AI
                 </>
               ) : (
-                'Basic'
+                'Local'
               )}
             </span>
           </div>
