@@ -1,6 +1,6 @@
 {
-  "lastSyncAt": "2026-12-26T10:30:06.807Z",
-  "durationMs": 1444,
+  "lastSyncAt": "2026-12-26T10:39:06.510Z",
+  "durationMs": 1068,
   "pricePatches": [
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -838,6 +838,25 @@
       "sourceTag": "Ollama Local Runtime Releases"
     },
     {
+      "id": "live-7762ea24c731b1",
+      "title": "Claude Code v2.1.357",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-23",
+      "impact": "Standard",
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.357",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.357",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
       "id": "live-ced0ea21549032",
       "title": "Animating worlds",
       "provider": "OpenAI",
@@ -870,23 +889,58 @@
       "sourceTag": "OpenAI News Official RSS"
     },
     {
-      "id": "live-7762ea24c731b1",
-      "title": "Claude Code v2.1.357",
+      "id": "live-f77c3442df7b50",
+      "title": "Claude Code v2.1.356",
       "provider": "Anthropic",
       "providerId": "anthropic",
       "categories": [
         "Coding"
       ],
-      "date": "2026-12-23",
+      "date": "2026-12-22",
       "impact": "Standard",
       "summary": "What's changed Bug fixes and reliability improvements",
       "affectedModels": [
         "Claude Opus 5.5",
         "Claude Sonnet 5.5"
       ],
-      "metricBadge": "v2.1.357",
-      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.357",
+      "metricBadge": "v2.1.356",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.356",
       "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-1aba1af224f2dd",
+      "title": "Claude Code v2.1.355",
+      "provider": "Anthropic",
+      "providerId": "anthropic",
+      "categories": [
+        "Coding"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "What's changed Bug fixes and reliability improvements",
+      "affectedModels": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5"
+      ],
+      "metricBadge": "v2.1.355",
+      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.355",
+      "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-afaa2a8c2fb843",
+      "title": "Bringing real-time security oversight to AI agents",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "sourceTag": "Google DeepMind Blog RSS"
     },
     {
       "id": "live-edc00c45eb8e67",
@@ -938,60 +992,6 @@
       "metricBadge": "Live RSS",
       "officialUrl": "https://openai.com/index/opening-an-openai-office-in-canada",
       "sourceTag": "OpenAI News Official RSS"
-    },
-    {
-      "id": "live-afaa2a8c2fb843",
-      "title": "Bringing real-time security oversight to AI agents",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-      "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
-      "id": "live-f77c3442df7b50",
-      "title": "Claude Code v2.1.356",
-      "provider": "Anthropic",
-      "providerId": "anthropic",
-      "categories": [
-        "Coding"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "What's changed Bug fixes and reliability improvements",
-      "affectedModels": [
-        "Claude Opus 5.5",
-        "Claude Sonnet 5.5"
-      ],
-      "metricBadge": "v2.1.356",
-      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.356",
-      "sourceTag": "Anthropic Claude Code Releases"
-    },
-    {
-      "id": "live-1aba1af224f2dd",
-      "title": "Claude Code v2.1.355",
-      "provider": "Anthropic",
-      "providerId": "anthropic",
-      "categories": [
-        "Coding"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "What's changed Bug fixes and reliability improvements",
-      "affectedModels": [
-        "Claude Opus 5.5",
-        "Claude Sonnet 5.5"
-      ],
-      "metricBadge": "v2.1.355",
-      "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.355",
-      "sourceTag": "Anthropic Claude Code Releases"
     },
     {
       "id": "live-9511ef03daf4d5",
@@ -1542,11 +1542,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "openrouter-json",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:05.758Z",
+      "lastRun": "2026-12-26T10:39:05.764Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 32,
       "httpStatus": 200,
-      "durationMs": 393,
+      "durationMs": 320,
       "error": null
     },
     {
@@ -1558,11 +1558,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:05.849Z",
+      "lastRun": "2026-12-26T10:39:06.112Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 482,
+      "durationMs": 667,
       "error": null
     },
     {
@@ -1574,11 +1574,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:06.400Z",
+      "lastRun": "2026-12-26T10:39:06.043Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 1032,
+      "durationMs": 597,
       "error": null
     },
     {
@@ -1590,11 +1590,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:06.507Z",
+      "lastRun": "2026-12-26T10:39:06.509Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 1137,
+      "durationMs": 1063,
       "error": null
     },
     {
@@ -1606,11 +1606,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:06.362Z",
+      "lastRun": "2026-12-26T10:39:06.081Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 992,
+      "durationMs": 634,
       "error": null
     },
     {
@@ -1622,11 +1622,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:05.978Z",
+      "lastRun": "2026-12-26T10:39:06.024Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 607,
+      "durationMs": 577,
       "error": null
     },
     {
@@ -1638,11 +1638,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:06.807Z",
+      "lastRun": "2026-12-26T10:39:06.256Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 1435,
+      "durationMs": 809,
       "error": null
     },
     {
@@ -1654,11 +1654,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:06.487Z",
+      "lastRun": "2026-12-26T10:39:06.145Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 1115,
+      "durationMs": 697,
       "error": null
     },
     {
@@ -1670,11 +1670,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:30:06.495Z",
+      "lastRun": "2026-12-26T10:39:06.063Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 1124,
+      "durationMs": 615,
       "error": null
     }
   ],

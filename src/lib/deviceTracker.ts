@@ -156,7 +156,7 @@ export async function recordUserSignInDevice(user: {
             Prefer: 'resolution=merge-duplicates,return=minimal',
           },
           body: JSON.stringify({
-            user_id: user.id,
+            user_id: String(user.id),
             email,
             full_name: fullName,
             device_type: info.deviceType,
@@ -226,18 +226,25 @@ export async function fetchAllDeviceSignIns(): Promise<{
       const errBody = await res.text().catch(() => '');
       console.error('[deviceTracker] Supabase user_signins fetch failed:', res.status, errBody);
       return {
-        source: 'local',
-        rows: loadLocalDeviceLogs(),
-        error: `Supabase fetch failed (${res.status}). Check Owner RLS policy or re-sign in.`,
+        source: 'supabase',
+        rows: [],
+        error: `Supabase user_signins error (${res.status}): ${errBody.slice(0, 140) || 'Check RLS policies & re-sign in.'}`,
       };
     } catch (err) {
       console.error('[deviceTracker] Supabase user_signins fetch network error:', err);
       return {
-        source: 'local',
-        rows: loadLocalDeviceLogs(),
+        source: 'supabase',
+        rows: [],
         error: 'Network error fetching user_signins from Supabase.',
       };
     }
+  }
+  if (isSupabaseConfigured() && !token) {
+    return {
+      source: 'supabase',
+      rows: [],
+      error: 'No active Supabase session token found. Please sign out and sign in with Google again.',
+    };
   }
   return { source: 'local', rows: loadLocalDeviceLogs() };
 }

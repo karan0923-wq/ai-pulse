@@ -258,25 +258,19 @@ create index if not exists idx_user_signins_last_seen on public.user_signins(las
 
 alter table public.user_signins enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, insert, update on public.user_signins to authenticated;
+
 drop policy if exists "Users insert own signin" on public.user_signins;
 create policy "Users insert own signin" on public.user_signins
   for insert to authenticated
-  with check (
-    auth.uid()::text = user_id
-    or lower(email) = lower(auth.jwt() ->> 'email')
-  );
+  with check (auth.uid()::text = user_id);
 
 drop policy if exists "Users update own signin" on public.user_signins;
 create policy "Users update own signin" on public.user_signins
   for update to authenticated
-  using (
-    auth.uid()::text = user_id
-    or lower(email) = lower(auth.jwt() ->> 'email')
-  )
-  with check (
-    auth.uid()::text = user_id
-    or lower(email) = lower(auth.jwt() ->> 'email')
-  );
+  using (auth.uid()::text = user_id)
+  with check (auth.uid()::text = user_id);
 
 drop policy if exists "Owner read all signins" on public.user_signins;
 create policy "Owner read all signins" on public.user_signins
