@@ -286,10 +286,10 @@ export function SidebarNav({
                 title={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group relative flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center transition',
+                  'group relative flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center',
                   active
-                    ? 'bg-violet-500/18 text-violet-600 ring-1 ring-inset ring-violet-500/40 dark:text-violet-300'
-                    : 'text-secondary hover:bg-[color:var(--bg-hover)] hover:text-primary'
+                    ? 'glass-3d-nav-item-active text-violet-700 dark:text-violet-200'
+                    : 'glass-3d-nav-item text-secondary hover:text-primary'
                 )}
               >
                 <Icon className={cn('h-4 w-4 transition', active && 'scale-105')} />

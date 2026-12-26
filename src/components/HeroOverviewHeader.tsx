@@ -122,8 +122,8 @@ export function HeroOverviewHeader({
           ahead of every breakthrough in real time.
         </p>
 
-        {/* Sleek Wide Glassmorphic Floating Prompt / Search Bar */}
-        <div className="hero-search-glow relative mt-8 flex w-full max-w-2xl items-center rounded-2xl border border-slate-900/10 bg-white/85 p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl transition dark:border-white/12 dark:bg-white/[0.06] dark:shadow-black/35">
+        {/* Sleek Wide 3D Glassmorphic Floating Prompt / Search Bar */}
+        <div className="hero-search-glow glass-sheen relative mt-8 flex w-full max-w-2xl items-center rounded-2xl border border-white/85 bg-white/60 p-1.5 shadow-[0_12px_32px_-6px_rgba(15,23,42,0.10),0_4px_10px_-2px_rgba(15,23,42,0.05),inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(15,23,42,0.04)] backdrop-blur-2xl transition dark:border-white/12 dark:bg-[#121624]/55 dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.6),inset_0_1.5px_0_rgba(255,255,255,0.18),inset_0_-1.5px_2px_rgba(0,0,0,0.35)]">
           <Sparkles className="ml-3.5 h-[18px] w-[18px] shrink-0 text-indigo-600 dark:text-indigo-300" />
           <input
             type="text"
@@ -167,7 +167,7 @@ export function HeroOverviewHeader({
                 className="group relative flex flex-col items-center gap-2 focus:outline-none"
               >
                 <span
-                  className={`relative flex h-14 w-14 items-center justify-center rounded-full border bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-200 group-hover:-translate-y-1.5 group-hover:scale-105 group-hover:shadow-lg dark:shadow-none ${action.accent}`}
+                  className={`glass-sheen relative flex h-14 w-14 items-center justify-center rounded-full border bg-gradient-to-br shadow-[0_10px_24px_-6px_rgba(15,23,42,0.12),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-1.5px_2px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-200 ease-out group-hover:-translate-y-1 group-hover:scale-105 group-active:translate-y-0 group-active:scale-95 dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.6),inset_0_1.5px_0_rgba(255,255,255,0.18),inset_0_-1.5px_2px_rgba(0,0,0,0.35)] ${action.accent}`}
                 >
                   <Icon className="h-5 w-5" />
                   {showNewBadge && (

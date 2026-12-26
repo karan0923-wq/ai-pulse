@@ -171,7 +171,7 @@ export function Header({
               type="button"
               onClick={onOpenInstall}
               title="Install on laptop/phone or download offline copy"
-              className="hidden h-9 items-center gap-1.5 rounded-xl border border-subtle bg-[color:var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-secondary transition hover:border-strong hover:text-primary sm:inline-flex"
+              className="glass-3d-pill hidden h-9 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-secondary hover:text-primary sm:inline-flex"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="hidden xl:inline">Get App</span>
@@ -181,7 +181,7 @@ export function Header({
               type="button"
               onClick={onToggleTheme}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-subtle bg-[color:var(--bg-surface)] p-1.5 text-secondary transition hover:border-strong hover:text-primary sm:inline-flex"
+              className="glass-3d-pill hidden h-9 w-9 items-center justify-center rounded-xl p-1.5 text-secondary hover:text-primary sm:inline-flex"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -213,7 +213,7 @@ export function Header({
                   onClick={onOpenAccount}
                   title={`Account Center (${planLabel})`}
                   aria-label={`Account Center (${planLabel})`}
-                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-subtle bg-[color:var(--bg-surface)] p-1 text-xs font-semibold text-primary transition hover:border-violet-500/45 sm:pl-1 sm:pr-2.5"
+                  className="glass-3d-pill inline-flex h-9 shrink-0 items-center gap-2 rounded-full p-1 text-xs font-semibold text-primary sm:pl-1 sm:pr-2.5"
                 >
                   <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-lime-400/25 font-display text-[10px] font-extrabold text-primary sm:h-6 sm:w-6">
                     {initials}
