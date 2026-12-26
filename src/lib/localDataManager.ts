@@ -34,7 +34,7 @@ export const AI_PULSE_STORAGE_GROUPS: Array<Omit<LocalStorageGroupStatus, 'prese
     id: 'auth-profile',
     label: 'Account Session & Local Profile',
     description: 'Your signed-in local profile, display name, role, preferred AI focus, and plan preview state (Supabase profiles-ready).',
-    keys: ['ai_pulse_auth_session_v1', 'ai_pulse_auth_profiles_v1', 'ai_pulse_region_override_v1'],
+    keys: ['ai_pulse_auth_session_v1', 'ai_pulse_auth_profiles_v1', 'ai_pulse_region_override_v1', 'ai_pulse_sb_access_token_v1'],
   },
   {
     id: 'payment-requests',

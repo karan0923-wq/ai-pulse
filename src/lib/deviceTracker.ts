@@ -17,15 +17,15 @@ export interface DeviceSignInRecord {
 }
 
 export const DEVICE_LOGS_STORAGE_KEY = 'ai_pulse_device_logs_v1';
-const SUPABASE_TOKEN_SESSION_KEY = 'ai_pulse_sb_access_token';
+const SUPABASE_TOKEN_STORAGE_KEY = 'ai_pulse_sb_access_token_v1';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 export function saveSupabaseAccessToken(token: string | null): void {
   try {
-    if (!token) sessionStorage.removeItem(SUPABASE_TOKEN_SESSION_KEY);
-    else sessionStorage.setItem(SUPABASE_TOKEN_SESSION_KEY, token);
+    if (!token) localStorage.removeItem(SUPABASE_TOKEN_STORAGE_KEY);
+    else localStorage.setItem(SUPABASE_TOKEN_STORAGE_KEY, token);
   } catch {
     // Ignore
   }
@@ -33,7 +33,7 @@ export function saveSupabaseAccessToken(token: string | null): void {
 
 export function getSupabaseAccessToken(): string | null {
   try {
-    return sessionStorage.getItem(SUPABASE_TOKEN_SESSION_KEY);
+    return localStorage.getItem(SUPABASE_TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -146,7 +146,7 @@ export async function recordUserSignInDevice(user: {
   if (isSupabaseConfigured() && SUPABASE_URL && SUPABASE_ANON_KEY && token) {
     try {
       const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/user_signins?on_conflict=email,user_agent`,
+        `${SUPABASE_URL}/rest/v1/user_signins?on_conflict=user_id,device_type,os,browser`,
         {
           method: 'POST',
           headers: {
@@ -170,9 +170,13 @@ export async function recordUserSignInDevice(user: {
       if (res.ok) {
         return { ...localRecord, source: 'supabase' };
       }
-    } catch {
-      // Silently keep local fallback log
+      const errBody = await res.text().catch(() => '');
+      console.error('[deviceTracker] Supabase user_signins upsert failed:', res.status, errBody);
+    } catch (err) {
+      console.error('[deviceTracker] Supabase user_signins upsert network error:', err);
     }
+  } else if (isSupabaseConfigured() && !token) {
+    console.warn('[deviceTracker] Skipped Supabase user_signins upsert: no active access token.');
   }
 
   return localRecord;
@@ -186,6 +190,7 @@ export async function recordUserSignInDevice(user: {
 export async function fetchAllDeviceSignIns(): Promise<{
   rows: DeviceSignInRecord[];
   source: 'supabase' | 'local';
+  error?: string;
 }> {
   const token = getSupabaseAccessToken();
   if (isSupabaseConfigured() && SUPABASE_URL && SUPABASE_ANON_KEY && token) {
@@ -218,8 +223,20 @@ export async function fetchAllDeviceSignIns(): Promise<{
           })),
         };
       }
-    } catch {
-      // Fallback to local
+      const errBody = await res.text().catch(() => '');
+      console.error('[deviceTracker] Supabase user_signins fetch failed:', res.status, errBody);
+      return {
+        source: 'local',
+        rows: loadLocalDeviceLogs(),
+        error: `Supabase fetch failed (${res.status}). Check Owner RLS policy or re-sign in.`,
+      };
+    } catch (err) {
+      console.error('[deviceTracker] Supabase user_signins fetch network error:', err);
+      return {
+        source: 'local',
+        rows: loadLocalDeviceLogs(),
+        error: 'Network error fetching user_signins from Supabase.',
+      };
     }
   }
   return { source: 'local', rows: loadLocalDeviceLogs() };

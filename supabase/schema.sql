@@ -236,25 +236,49 @@ create table if not exists public.user_signins (
   user_agent text not null,
   last_seen_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  unique (email, user_agent)
+  unique (user_id, device_type, os, browser)
 );
 
+-- If upgrading an existing table created with unique (email, user_agent):
+alter table public.user_signins drop constraint if exists user_signins_email_user_agent_key;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'user_signins_user_device_unique'
+  ) then
+    alter table public.user_signins
+      add constraint user_signins_user_device_unique unique (user_id, device_type, os, browser);
+  end if;
+exception when duplicate_table or duplicate_object then null;
+end $$;
+
 create index if not exists idx_user_signins_email on public.user_signins(email);
+create index if not exists idx_user_signins_user_id on public.user_signins(user_id);
 create index if not exists idx_user_signins_last_seen on public.user_signins(last_seen_at desc);
 
 alter table public.user_signins enable row level security;
 
--- Authenticated users can insert/update ONLY their own sign-in row
+drop policy if exists "Users insert own signin" on public.user_signins;
 create policy "Users insert own signin" on public.user_signins
   for insert to authenticated
-  with check (lower(email) = lower(auth.jwt() ->> 'email'));
+  with check (
+    auth.uid()::text = user_id
+    or lower(email) = lower(auth.jwt() ->> 'email')
+  );
 
+drop policy if exists "Users update own signin" on public.user_signins;
 create policy "Users update own signin" on public.user_signins
   for update to authenticated
-  using (lower(email) = lower(auth.jwt() ->> 'email'))
-  with check (lower(email) = lower(auth.jwt() ->> 'email'));
+  using (
+    auth.uid()::text = user_id
+    or lower(email) = lower(auth.jwt() ->> 'email')
+  )
+  with check (
+    auth.uid()::text = user_id
+    or lower(email) = lower(auth.jwt() ->> 'email')
+  );
 
--- ONLY owner / admin can SELECT all sign-in & device rows
+drop policy if exists "Owner read all signins" on public.user_signins;
 create policy "Owner read all signins" on public.user_signins
   for select to authenticated
   using (

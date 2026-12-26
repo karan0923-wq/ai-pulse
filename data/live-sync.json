@@ -1,6 +1,6 @@
 {
-  "lastSyncAt": "2026-12-26T10:22:09.779Z",
-  "durationMs": 4480,
+  "lastSyncAt": "2026-12-26T10:30:06.807Z",
+  "durationMs": 1444,
   "pricePatches": [
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -940,6 +940,22 @@
       "sourceTag": "OpenAI News Official RSS"
     },
     {
+      "id": "live-afaa2a8c2fb843",
+      "title": "Bringing real-time security oversight to AI agents",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
       "id": "live-f77c3442df7b50",
       "title": "Claude Code v2.1.356",
       "provider": "Anthropic",
@@ -1000,22 +1016,6 @@
       "metricBadge": "typescript - v4.3.0 ",
       "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.3.0",
       "sourceTag": "Mistral AI TypeScript SDK Releases"
-    },
-    {
-      "id": "live-afaa2a8c2fb843",
-      "title": "Bringing real-time security oversight to AI agents",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-      "sourceTag": "Google DeepMind Blog RSS"
     },
     {
       "id": "live-model-f4b151754776a6",
@@ -1309,6 +1309,40 @@
       "sourceTag": "Google AI Blog Official RSS"
     },
     {
+      "id": "live-1faedb63afecf8",
+      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Major",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
+      "id": "live-99efa0daa5ac0c",
+      "title": "Advancing frontier cyber defense with Gemini Titanium",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Reasoning",
+        "Pricing"
+      ],
+      "date": "2026-12-16",
+      "impact": "Major",
+      "summary": "Published via Google DeepMind Blog RSS.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+      "sourceTag": "Google DeepMind Blog RSS"
+    },
+    {
       "id": "live-5b19749b58d745",
       "title": "Mistral TS SDK typescript - v4.2.0 - 2026-12-14 15:13:18",
       "provider": "Mistral AI",
@@ -1378,40 +1412,6 @@
       "metricBadge": "typescript - v4.0.0 ",
       "officialUrl": "https://github.com/mistralai/client-ts/releases/tag/v4.0.0",
       "sourceTag": "Mistral AI TypeScript SDK Releases"
-    },
-    {
-      "id": "live-1faedb63afecf8",
-      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Major",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
-      "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
-      "id": "live-99efa0daa5ac0c",
-      "title": "Advancing frontier cyber defense with Gemini Titanium",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Reasoning",
-        "Pricing"
-      ],
-      "date": "2026-12-16",
-      "impact": "Major",
-      "summary": "Published via Google DeepMind Blog RSS.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
-      "sourceTag": "Google DeepMind Blog RSS"
     },
     {
       "id": "live-750bdd263a2b6a",
@@ -1542,11 +1542,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "openrouter-json",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.052Z",
+      "lastRun": "2026-12-26T10:30:05.758Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 32,
       "httpStatus": 200,
-      "durationMs": 3750,
+      "durationMs": 393,
       "error": null
     },
     {
@@ -1558,11 +1558,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:08.939Z",
+      "lastRun": "2026-12-26T10:30:05.849Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 3635,
+      "durationMs": 482,
       "error": null
     },
     {
@@ -1574,11 +1574,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.277Z",
+      "lastRun": "2026-12-26T10:30:06.400Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 3971,
+      "durationMs": 1032,
       "error": null
     },
     {
@@ -1590,11 +1590,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.779Z",
+      "lastRun": "2026-12-26T10:30:06.507Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 4472,
+      "durationMs": 1137,
       "error": null
     },
     {
@@ -1606,11 +1606,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.481Z",
+      "lastRun": "2026-12-26T10:30:06.362Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 4173,
+      "durationMs": 992,
       "error": null
     },
     {
@@ -1622,11 +1622,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.380Z",
+      "lastRun": "2026-12-26T10:30:05.978Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 4071,
+      "durationMs": 607,
       "error": null
     },
     {
@@ -1638,11 +1638,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.612Z",
+      "lastRun": "2026-12-26T10:30:06.807Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 4302,
+      "durationMs": 1435,
       "error": null
     },
     {
@@ -1654,11 +1654,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.447Z",
+      "lastRun": "2026-12-26T10:30:06.487Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 4137,
+      "durationMs": 1115,
       "error": null
     },
     {
@@ -1670,11 +1670,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T10:22:09.367Z",
+      "lastRun": "2026-12-26T10:30:06.495Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 4057,
+      "durationMs": 1124,
       "error": null
     }
   ],

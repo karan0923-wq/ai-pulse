@@ -8,6 +8,7 @@ import {
   LogOut,
   Mic,
   Monitor,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
   Tablet,
@@ -105,6 +106,7 @@ export function AccountSettingsModal({
   const [deviceSource, setDeviceSource] = useState<'supabase' | 'local'>('local');
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [deviceError, setDeviceError] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [livePayments, setLivePayments] = useState<PaymentRequestRecord[] | null>(null);
   const [paymentSource, setPaymentSource] = useState<'supabase' | 'local'>('local');
   const [loadingPayments, setLoadingPayments] = useState(false);
@@ -149,6 +151,7 @@ export function AccountSettingsModal({
         if (cancelled) return;
         setDeviceRows(Array.isArray(res?.rows) ? res.rows : []);
         setDeviceSource(res?.source === 'supabase' ? 'supabase' : 'local');
+        if (res?.error) setDeviceError(res.error);
       })
       .catch(() => {
         if (cancelled) return;
@@ -181,7 +184,7 @@ export function AccountSettingsModal({
     return () => {
       cancelled = true;
     };
-  }, [open, user, owner, section]);
+  }, [open, user, owner, section, refreshTick]);
 
   if (!open || !user) return null;
 
@@ -597,11 +600,22 @@ export function AccountSettingsModal({
                     <Users className="h-3.5 w-3.5 text-[#00E5A0]" />
                     Users &amp; Devices
                   </h3>
-                  {deviceSource === 'supabase' && (
-                    <span className="rounded-full border border-[#00E5A0]/40 bg-[#00E5A0]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#00E5A0]">
-                      Supabase Live
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {deviceSource === 'supabase' && (
+                      <span className="rounded-full border border-[#00E5A0]/40 bg-[#00E5A0]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#00E5A0]">
+                        Supabase Live
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      disabled={loadingDevices}
+                      onClick={() => setRefreshTick((n) => n + 1)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-subtle bg-[color:var(--bg-elevated)] px-2 py-1 text-[10px] font-semibold text-secondary transition hover:text-primary disabled:opacity-50"
+                    >
+                      <RefreshCw className={cn('h-3 w-3', loadingDevices && 'animate-spin')} />
+                      Refresh
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
