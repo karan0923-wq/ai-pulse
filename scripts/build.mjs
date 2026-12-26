@@ -63,6 +63,7 @@ async function loadViteEnv() {
     VITE_ELEVENLABS_VOICE_HI_MALE: env.VITE_ELEVENLABS_VOICE_HI_MALE ?? '',
     VITE_ELEVENLABS_VOICE_EN_FEMALE: env.VITE_ELEVENLABS_VOICE_EN_FEMALE ?? '',
     VITE_ELEVENLABS_VOICE_EN_MALE: env.VITE_ELEVENLABS_VOICE_EN_MALE ?? '',
+    VITE_TURNSTILE_SITE_KEY: env.VITE_TURNSTILE_SITE_KEY ?? '',
   };
 }
 
@@ -191,6 +192,9 @@ async function buildJs(viteEnv) {
     ),
     'import.meta.env.VITE_ELEVENLABS_VOICE_EN_MALE': JSON.stringify(
       viteEnv.VITE_ELEVENLABS_VOICE_EN_MALE
+    ),
+    'import.meta.env.VITE_TURNSTILE_SITE_KEY': JSON.stringify(
+      viteEnv.VITE_TURNSTILE_SITE_KEY
     ),
   };
 

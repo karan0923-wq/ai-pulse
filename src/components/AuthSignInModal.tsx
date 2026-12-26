@@ -24,7 +24,14 @@ import {
   type UserUseCase,
 } from '../lib/authService';
 import { cn } from '../lib/format';
-import { isSupabaseConfigured, startSupabaseGoogleOAuth } from '../lib/supabase';
+import {
+  isSupabaseConfigured,
+  startSupabaseGoogleOAuth,
+  supabaseSignInWithPassword,
+  supabaseSignUpWithPassword,
+} from '../lib/supabase';
+import { saveSupabaseAccessToken } from '../lib/deviceTracker';
+import { TURNSTILE_SITE_KEY, TurnstileWidget } from './TurnstileWidget';
 
 interface AuthSignInModalProps {
   open: boolean;
@@ -87,8 +94,16 @@ export function AuthSignInModal({
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const supabaseLive = isSupabaseConfigured();
+  const requireTurnstile = Boolean(TURNSTILE_SITE_KEY && supabaseLive);
+
+  const resetCaptcha = () => {
+    setCaptchaToken('');
+    setTurnstileResetSignal((n) => n + 1);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -100,6 +115,8 @@ export function AuthSignInModal({
     setShowPassword(false);
     setError(null);
     setSubmitting(false);
+    setCaptchaToken('');
+    setTurnstileResetSignal((n) => n + 1);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -139,11 +156,48 @@ export function AuthSignInModal({
   const handleSignInSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (requireTurnstile && !captchaToken) {
+      setError('Please complete the security check below before signing in.');
+      return;
+    }
     setSubmitting(true);
     try {
+      if (supabaseLive) {
+        const sbRes = await supabaseSignInWithPassword({
+          email,
+          password,
+          captchaToken: captchaToken || undefined,
+        });
+        if (sbRes.ok && sbRes.email) {
+          if (sbRes.accessToken) saveSupabaseAccessToken(sbRes.accessToken);
+          const localRes = signInWithGoogleProfile(
+            sbRes.email,
+            sbRes.fullName,
+            null,
+            sbRes.userId
+          );
+          setPassword('');
+          resetCaptcha();
+          onSignedIn(localRes);
+          return;
+        }
+        // Try local account fallback only when Turnstile isn't strictly blocking bad creds
+        const res = await signInWithEmailPassword(email, password);
+        if (!res.ok) {
+          setError(sbRes.error ?? res.error);
+          resetCaptcha();
+          return;
+        }
+        setPassword('');
+        resetCaptcha();
+        onSignedIn(res.result);
+        return;
+      }
+
       const res = await signInWithEmailPassword(email, password);
       if (!res.ok) {
         setError(res.error);
+        resetCaptcha();
         if (res.needsPasswordSetup) {
           setMode('signup');
           setSignUpStep('password');
@@ -151,6 +205,7 @@ export function AuthSignInModal({
         return;
       }
       setPassword('');
+      resetCaptcha();
       onSignedIn(res.result);
     } finally {
       setSubmitting(false);
@@ -193,9 +248,46 @@ export function AuthSignInModal({
       setError('Please pick a username (at least 2 characters).');
       return;
     }
+    if (requireTurnstile && !captchaToken) {
+      setError('Please complete the security check below before creating your account.');
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
+      if (supabaseLive) {
+        const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+        const sbRes = await supabaseSignUpWithPassword({
+          email,
+          password,
+          fullName,
+          username: username.trim().replace(/^@+/, '').toLowerCase(),
+          captchaToken: captchaToken || undefined,
+        });
+        if (!sbRes.ok) {
+          setError(sbRes.error ?? 'Could not create account.');
+          resetCaptcha();
+          return;
+        }
+        if (sbRes.accessToken) saveSupabaseAccessToken(sbRes.accessToken);
+        const localRes = signInWithGoogleProfile(
+          sbRes.email || email,
+          fullName,
+          null,
+          sbRes.userId
+        );
+        setPassword('');
+        setConfirmPassword('');
+        resetCaptcha();
+        if (sbRes.needsEmailConfirmation) {
+          setError('Account created! Please check your email inbox to confirm your address before signing in.');
+          setMode('signin');
+          return;
+        }
+        onSignedIn(localRes);
+        return;
+      }
+
       const res = await signUpWithEmailPassword({
         email,
         password,
@@ -206,10 +298,12 @@ export function AuthSignInModal({
       });
       if (!res.ok) {
         setError(res.error);
+        resetCaptcha();
         return;
       }
       setPassword('');
       setConfirmPassword('');
+      resetCaptcha();
       onSignedIn(res.result);
     } finally {
       setSubmitting(false);
@@ -415,6 +509,20 @@ export function AuthSignInModal({
                       </button>
                     </div>
 
+                    <TurnstileWidget
+                      theme="dark"
+                      resetSignal={turnstileResetSignal}
+                      onVerify={(token) => {
+                        setCaptchaToken(token);
+                        setError(null);
+                      }}
+                      onExpire={() => setCaptchaToken('')}
+                      onError={() => {
+                        setCaptchaToken('');
+                        setError('Security check failed to load — please refresh and retry.');
+                      }}
+                    />
+
                     <button
                       type="submit"
                       disabled={submitting}
@@ -597,6 +705,20 @@ export function AuthSignInModal({
                             </option>
                           ))}
                         </select>
+
+                        <TurnstileWidget
+                          theme="dark"
+                          resetSignal={turnstileResetSignal}
+                          onVerify={(token) => {
+                            setCaptchaToken(token);
+                            setError(null);
+                          }}
+                          onExpire={() => setCaptchaToken('')}
+                          onError={() => {
+                            setCaptchaToken('');
+                            setError('Security check failed to load — please refresh and retry.');
+                          }}
+                        />
 
                         <button
                           type="submit"

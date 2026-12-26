@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly VITE_ELEVENLABS_VOICE_HI_MALE?: string;
   readonly VITE_ELEVENLABS_VOICE_EN_FEMALE?: string;
   readonly VITE_ELEVENLABS_VOICE_EN_MALE?: string;
+  readonly VITE_TURNSTILE_SITE_KEY?: string;
 }
 
 interface ImportMeta {

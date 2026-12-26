@@ -43,6 +43,116 @@ export function startSupabaseGoogleOAuth(): { started: boolean; reason?: string 
  * Parses an incoming Supabase OAuth redirect fragment (`#access_token=...`) if present
  * and fetches the authenticated user's real Google email & profile metadata.
  */
+export interface SupabaseAuthResponse {
+  ok: boolean;
+  accessToken?: string;
+  userId?: string;
+  email?: string;
+  fullName?: string;
+  error?: string;
+  needsEmailConfirmation?: boolean;
+}
+
+/**
+ * Supabase GoTrue email+password sign-in (`options: { captchaToken }` equivalent).
+ * Sends `gotrue_meta_security.captcha_token` when Turnstile token is provided.
+ */
+export async function supabaseSignInWithPassword(input: {
+  email: string;
+  password: string;
+  captchaToken?: string;
+}): Promise<SupabaseAuthResponse> {
+  if (!isSupabaseConfigured()) return { ok: false, error: 'Supabase not configured.' };
+  try {
+    const body: Record<string, unknown> = {
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+    };
+    if (input.captchaToken) {
+      body.gotrue_meta_security = { captcha_token: input.captchaToken };
+    }
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY!,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: String(data.error_description ?? data.msg ?? data.message ?? 'Invalid email or password.'),
+      };
+    }
+    const userObj = (data.user as Record<string, unknown> | undefined) ?? {};
+    const meta = (userObj.user_metadata as Record<string, unknown> | undefined) ?? {};
+    return {
+      ok: true,
+      accessToken: typeof data.access_token === 'string' ? data.access_token : undefined,
+      userId: typeof userObj.id === 'string' ? userObj.id : undefined,
+      email: typeof userObj.email === 'string' ? userObj.email : input.email,
+      fullName: typeof meta.full_name === 'string' ? meta.full_name : undefined,
+    };
+  } catch {
+    return { ok: false, error: 'Network error connecting to authentication server.' };
+  }
+}
+
+/**
+ * Supabase GoTrue email+password sign-up (`options: { captchaToken }` equivalent).
+ */
+export async function supabaseSignUpWithPassword(input: {
+  email: string;
+  password: string;
+  fullName?: string;
+  username?: string;
+  captchaToken?: string;
+}): Promise<SupabaseAuthResponse> {
+  if (!isSupabaseConfigured()) return { ok: false, error: 'Supabase not configured.' };
+  try {
+    const body: Record<string, unknown> = {
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+      data: {
+        full_name: input.fullName ?? '',
+        username: input.username ?? '',
+      },
+    };
+    if (input.captchaToken) {
+      body.gotrue_meta_security = { captcha_token: input.captchaToken };
+    }
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY!,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: String(data.error_description ?? data.msg ?? data.message ?? 'Could not create account.'),
+      };
+    }
+    const userObj = (data.user as Record<string, unknown> | undefined) ?? data;
+    const accessToken = typeof data.access_token === 'string' ? data.access_token : undefined;
+    return {
+      ok: true,
+      accessToken,
+      userId: typeof userObj.id === 'string' ? userObj.id : undefined,
+      email: typeof userObj.email === 'string' ? userObj.email : input.email,
+      fullName: input.fullName,
+      needsEmailConfirmation: !accessToken,
+    };
+  } catch {
+    return { ok: false, error: 'Network error connecting to authentication server.' };
+  }
+}
+
 export async function consumeSupabaseOAuthCallback(): Promise<{
   email: string;
   userId?: string;
