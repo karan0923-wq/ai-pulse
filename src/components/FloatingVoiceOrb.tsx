@@ -8,19 +8,22 @@ import {
   MicOff,
   MonitorCheck,
   MonitorOff,
+  RotateCcw,
   ShieldAlert,
   Sparkles,
   VolumeX,
   X,
 } from 'lucide-react';
-import { askVoiceAssistantWithByok, loadByokConfig } from '../lib/byokClient';
+import {
+  askVoiceAssistantWithByok,
+  loadByokConfig,
+  type VoiceChatMessage,
+} from '../lib/byokClient';
 import { cn } from '../lib/format';
 import {
   ensureVoicesLoaded,
   isScreenShareSupported,
   isSpeechRecognitionSupported,
-  parseDirectNavigationCommand,
-  queryInAppKnowledge,
   speakText,
   stopSpeaking,
   type VoiceAssistantPrefs,
@@ -74,17 +77,17 @@ function isRunningAsInstalledPwa(): boolean {
   );
 }
 
+const KEY_REQUIRED_MESSAGE =
+  'Connect your Gemini or Grok API key in Settings to activate AI Voice Assistant';
+
 export function FloatingVoiceOrb({
   visible,
   hasUltra,
   prefs,
-  models,
-  freeTools,
   topModelSummary,
   screenSharing,
   screenAlert,
   onCaptureScreenFrame,
-  onNavigate,
   onOpenUpgrade,
   onOpenApiSettings,
   onOpenInstall,
@@ -102,10 +105,13 @@ export function FloatingVoiceOrb({
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [showConnectApi, setShowConnectApi] = useState(false);
   const [showUpgradeCta, setShowUpgradeCta] = useState(false);
-  const [effectiveMode, setEffectiveMode] = useState<'basic' | 'ai'>('basic');
+  const [hasApiKey, setHasApiKey] = useState(() => Boolean(loadByokConfig().apiKey.trim()));
+  const [providerLabel, setProviderLabel] = useState<string>('AI');
+  const [historyCount, setHistoryCount] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recogRef = useRef<SpeechRecognitionInstance | null>(null);
+  const historyRef = useRef<VoiceChatMessage[]>([]);
   const userWantsListeningRef = useRef(false);
   const isSpeakingRef = useRef(false);
   const isBusyRef = useRef(false);
@@ -114,10 +120,6 @@ export function FloatingVoiceOrb({
   prefsRef.current = prefs;
   const hasUltraRef = useRef(hasUltra);
   hasUltraRef.current = hasUltra;
-  const modelsRef = useRef(models);
-  modelsRef.current = models;
-  const toolsRef = useRef(freeTools);
-  toolsRef.current = freeTools;
   const topSummaryRef = useRef(topModelSummary);
   topSummaryRef.current = topModelSummary;
   const attachedImageRef = useRef<string | null>(attachedImage);
@@ -129,6 +131,16 @@ export function FloatingVoiceOrb({
 
   const isInstalledPwa = isRunningAsInstalledPwa();
   const shareApiSupported = isScreenShareSupported();
+
+  const refreshKeyState = useCallback(() => {
+    const cfg = loadByokConfig();
+    const ok = Boolean(cfg.apiKey.trim());
+    setHasApiKey(ok);
+    if (cfg.provider === 'gemini') setProviderLabel('Gemini');
+    else if (cfg.provider === 'groq') setProviderLabel('Groq');
+    else setProviderLabel('AI');
+    return cfg;
+  }, []);
 
   const clearResumeTimer = useCallback(() => {
     if (resumeTimerRef.current !== null) {
@@ -173,7 +185,7 @@ export function FloatingVoiceOrb({
   const startRecognitionInstanceRef = useRef<() => void>(() => {});
 
   const scheduleResume = useCallback(
-    (delayMs = 350) => {
+    (delayMs = 300) => {
       clearResumeTimer();
       if (!userWantsListeningRef.current || isSpeakingRef.current || isBusyRef.current) return;
       resumeTimerRef.current = window.setTimeout(() => {
@@ -202,7 +214,7 @@ export function FloatingVoiceOrb({
           isSpeakingRef.current = false;
           setSpeaking(false);
           if (userWantsListeningRef.current) {
-            scheduleResume(350);
+            scheduleResume(300);
           }
         },
       });
@@ -210,147 +222,97 @@ export function FloatingVoiceOrb({
     [teardownRecognition, clearResumeTimer, scheduleResume]
   );
 
+  // Smooth barge-in: immediately interrupt TTS and start listening again
+  const interruptAndListen = useCallback(() => {
+    stopSpeaking();
+    isSpeakingRef.current = false;
+    setSpeaking(false);
+    if (!userWantsListeningRef.current) {
+      userWantsListeningRef.current = true;
+      setHandsFreeActive(true);
+    }
+    scheduleResume(120);
+  }, [scheduleResume]);
+
   const handleUtterance = useCallback(
     async (text: string) => {
       const clean = text.trim();
-      if (!clean || isSpeakingRef.current || isBusyRef.current) return;
+      if (!clean || isBusyRef.current) return;
+
+      // Barge-in if AI was still speaking
+      if (isSpeakingRef.current) {
+        stopSpeaking();
+        isSpeakingRef.current = false;
+        setSpeaking(false);
+      }
 
       teardownRecognition();
       clearResumeTimer();
 
-      const activePrefs = prefsRef.current;
-      const cfg = loadByokConfig();
-      const hasByok = Boolean(cfg.apiKey.trim());
-
-      // Capture live video frame OR attached screenshot for Gemini Vision
-      const liveFrame = screenSharingRef.current ? captureFrameRef.current() : null;
-      const frameToSend = liveFrame || attachedImageRef.current || null;
-
-      // 1. Direct instant navigation / control command
-      const directCmd = parseDirectNavigationCommand(
-        clean,
-        activePrefs.language,
-        activePrefs.gender
-      );
-      if (directCmd) {
-        if (directCmd.type === 'stop') {
-          userWantsListeningRef.current = false;
-          setHandsFreeActive(false);
-          speakReply(directCmd.reply);
-          return;
-        }
-        if (directCmd.type === 'navigate') onNavigate(directCmd.tab);
-        else if (directCmd.type === 'upgrade') onOpenUpgrade();
-        else if (directCmd.type === 'screen-share-on') {
-          if (!hasUltraRef.current) {
-            speakReply(
-              activePrefs.language === 'hinglish'
-                ? 'Live screen share aur Gemini Vision analysis Ultra plan mein unlock hota hai.'
-                : 'Live screen sharing and Gemini Vision analysis are available on the Ultra plan.',
-              false,
-              true
-            );
-            return;
-          }
-          if (isRunningAsInstalledPwa() && isScreenShareSupported()) {
-            onStartScreenShare();
-          } else {
-            speakReply('Install the app from Settings to unlock Screen Share, or attach a screenshot below.');
-            return;
-          }
-        } else if (directCmd.type === 'screen-share-off') onStopScreenShare();
-        speakReply(directCmd.reply);
+      const cfg = refreshKeyState();
+      if (!cfg.apiKey.trim()) {
+        stopAll();
+        setReply(KEY_REQUIRED_MESSAGE);
+        setShowConnectApi(true);
         return;
       }
 
-      // 2. API-Key + Ultra Gated Full AI Mode (with Gemini Vision frame if sharing/attached!)
-      if (hasUltraRef.current && hasByok && (activePrefs.mode === 'ai' || Boolean(frameToSend))) {
-        setEffectiveMode('ai');
-        isBusyRef.current = true;
-        setBusyAi(true);
-        setShowConnectApi(false);
-        setShowUpgradeCta(false);
-        try {
-          const res = await askVoiceAssistantWithByok(
-            cfg,
-            clean,
-            activePrefs.language,
-            topSummaryRef.current,
-            activePrefs.gender,
-            frameToSend
-          );
-          isBusyRef.current = false;
-          setBusyAi(false);
-          speakReply(res.reply);
-          return;
-        } catch {
-          isBusyRef.current = false;
-          setBusyAi(false);
-        }
-      }
+      const activePrefs = prefsRef.current;
+      const liveFrame = screenSharingRef.current ? captureFrameRef.current() : null;
+      const frameToSend = liveFrame || attachedImageRef.current || null;
 
-      // If user attached a screenshot or is sharing without Ultra -> prompt to upgrade
+      // Gate Gemini Vision / screen-frame analysis behind Ultra
       if (frameToSend && !hasUltraRef.current) {
         speakReply(
           activePrefs.language === 'hinglish'
-            ? 'Gemini Vision se screen ya screenshot analyze karne ke liye Ultra plan unlock karein.'
-            : 'Upgrade to Ultra to analyze your screen or screenshots with Gemini Vision.',
+            ? 'Screen ya screenshot analyze karne ke liye Ultra plan unlock karein.'
+            : 'Upgrade to Ultra to analyze your screen or screenshots with vision.',
           false,
           true
         );
         return;
       }
 
-      // If user has Ultra and attached a screenshot or is sharing without an API key -> prompt to connect key
-      if (frameToSend && !hasByok) {
-        speakReply(
-          activePrefs.language === 'hinglish'
-            ? activePrefs.gender === 'female'
-              ? 'Screen dekhne aur jawab dene ke liye apni Gemini API key connect karein — main turant help karungi!'
-              : 'Screen dekhne aur jawab dene ke liye apni Gemini API key connect karein — main turant help karunga!'
-            : 'Please connect your Gemini API key so I can see your screen and answer accurately.',
-          true
+      isBusyRef.current = true;
+      setBusyAi(true);
+      setShowConnectApi(false);
+      setShowUpgradeCta(false);
+
+      try {
+        const res = await askVoiceAssistantWithByok(
+          cfg,
+          clean,
+          activePrefs.language,
+          topSummaryRef.current,
+          activePrefs.gender,
+          frameToSend,
+          historyRef.current
         );
-        return;
+        isBusyRef.current = false;
+        setBusyAi(false);
+
+        // Save natural multi-turn conversation history (last 10 messages / 5 turns)
+        const nextHistory: VoiceChatMessage[] = [
+          ...historyRef.current,
+          { role: 'user' as const, content: clean },
+          { role: 'assistant' as const, content: res.reply },
+        ].slice(-10);
+        historyRef.current = nextHistory;
+        setHistoryCount(Math.floor(nextHistory.length / 2));
+
+        speakReply(res.reply);
+      } catch (err) {
+        isBusyRef.current = false;
+        setBusyAi(false);
+        const msg =
+          err instanceof Error && err.message
+            ? err.message
+            : 'Could not reach your AI model right now. Please check your API key and try again.';
+        const isAuthError = /401|403|invalid|unauthorized|api key/i.test(msg);
+        speakReply(msg, isAuthError);
       }
-
-      // 3. Built-in In-App Knowledge Brain (No API Key)
-      setEffectiveMode('basic');
-      const knowledgeReply = queryInAppKnowledge(
-        clean,
-        activePrefs.language,
-        {
-          models: modelsRef.current,
-          freeTools: toolsRef.current,
-          topModelSummary: topSummaryRef.current,
-        },
-        activePrefs.gender
-      );
-
-      if (knowledgeReply) {
-        if (knowledgeReply.type === 'navigate') onNavigate(knowledgeReply.tab);
-        else if (knowledgeReply.type === 'upgrade') onOpenUpgrade();
-        else if (knowledgeReply.type === 'screen-share-on') onStartScreenShare();
-        else if (knowledgeReply.type === 'screen-share-off') onStopScreenShare();
-        speakReply(
-          knowledgeReply.reply,
-          Boolean(knowledgeReply.type === 'reply' && knowledgeReply.suggestApi)
-        );
-        return;
-      }
-
-      scheduleResume(350);
     },
-    [
-      teardownRecognition,
-      clearResumeTimer,
-      onNavigate,
-      onOpenUpgrade,
-      onStartScreenShare,
-      onStopScreenShare,
-      speakReply,
-      scheduleResume,
-    ]
+    [refreshKeyState, teardownRecognition, clearResumeTimer, stopAll, speakReply]
   );
 
   const startRecognitionInstance = useCallback(() => {
@@ -358,11 +320,7 @@ export function FloatingVoiceOrb({
     if (!isSpeechRecognitionSupported()) {
       userWantsListeningRef.current = false;
       setHandsFreeActive(false);
-      speakReply(
-        prefsRef.current.language === 'hinglish'
-          ? 'Is browser mein voice recognition support nahi hai. Chrome ya Edge use karein.'
-          : 'Speech recognition is not supported here. Please use Chrome or Edge.'
-      );
+      setMicHint('Speech recognition is not supported in this browser. Please use Chrome or Edge.');
       return;
     }
 
@@ -410,7 +368,7 @@ export function FloatingVoiceOrb({
       }
       teardownRecognition();
       if (userWantsListeningRef.current && !isSpeakingRef.current && !isBusyRef.current) {
-        scheduleResume(500);
+        scheduleResume(450);
       }
     };
 
@@ -418,7 +376,7 @@ export function FloatingVoiceOrb({
       recogRef.current = null;
       setListening(false);
       if (userWantsListeningRef.current && !isSpeakingRef.current && !isBusyRef.current) {
-        scheduleResume(350);
+        scheduleResume(300);
       }
     };
 
@@ -430,16 +388,33 @@ export function FloatingVoiceOrb({
       recogRef.current = null;
       setListening(false);
     }
-  }, [teardownRecognition, handleUtterance, speakReply, scheduleResume]);
+  }, [teardownRecognition, handleUtterance, scheduleResume]);
 
   startRecognitionInstanceRef.current = startRecognitionInstance;
 
   const toggleHandsFree = () => {
     setPanelOpen(true);
+    const cfg = refreshKeyState();
+
+    // Strict API-key gate: never activate mic or local commands without a key
+    if (!cfg.apiKey.trim()) {
+      stopAll();
+      setReply(KEY_REQUIRED_MESSAGE);
+      setShowConnectApi(true);
+      return;
+    }
+
+    // Smooth barge-in if speaking: tap interrupts TTS and immediately resumes listening
+    if (speaking) {
+      interruptAndListen();
+      return;
+    }
+
     if (userWantsListeningRef.current) {
       stopAll();
       return;
     }
+
     setTranscript('');
     setMicHint(null);
     setShowConnectApi(false);
@@ -447,6 +422,13 @@ export function FloatingVoiceOrb({
     userWantsListeningRef.current = true;
     setHandsFreeActive(true);
     startRecognitionInstance();
+  };
+
+  const resetConversation = () => {
+    historyRef.current = [];
+    setHistoryCount(0);
+    setTranscript('');
+    setReply('Fresh chat started. Ask me anything!');
   };
 
   const handleFileSelected = (e: ChangeEvent<HTMLInputElement>) => {
@@ -475,9 +457,21 @@ export function FloatingVoiceOrb({
   }, [prefs.language, prefs.gender]);
 
   useEffect(() => {
-    const cfg = loadByokConfig();
-    setEffectiveMode(hasUltra && prefs.mode === 'ai' && cfg.apiKey.trim() ? 'ai' : 'basic');
-  }, [hasUltra, prefs.mode, visible, panelOpen]);
+    refreshKeyState();
+  }, [refreshKeyState, visible, panelOpen]);
+
+  // Also refresh key status when user closes Settings/returns focus to the window
+  useEffect(() => {
+    const onFocus = () => {
+      refreshKeyState();
+    };
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('storage', onFocus);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('storage', onFocus);
+    };
+  }, [refreshKeyState]);
 
   useEffect(() => {
     if (!visible) stopAll();
@@ -529,156 +523,196 @@ export function FloatingVoiceOrb({
         showConnectApi ||
         showUpgradeCta) &&
         visible && (
-          <div className="glass-panel-dark animate-fade-up w-[min(300px,calc(100vw-32px))] space-y-2.5 rounded-2xl p-3.5 text-[11.5px] text-white shadow-2xl">
+          <div className="glass-panel-dark animate-fade-up w-[min(308px,calc(100vw-32px))] space-y-2.5 rounded-2xl p-3.5 text-[11.5px] text-white shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-[#A78BFA]" />
-                <span className="font-display text-xs font-bold text-white">AI Pulse Live</span>
-                <span className="rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-slate-300">
-                  {effectiveMode === 'ai' ? 'AI Vision' : 'Local'}
+                {hasApiKey ? (
+                  <Sparkles className="h-3.5 w-3.5 text-[#A78BFA]" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5 text-amber-300" />
+                )}
+                <span className="font-display text-xs font-bold text-white">AI Pulse Voice</span>
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase',
+                    hasApiKey
+                      ? 'bg-[#7C5CFC]/25 text-[#DDD6FE]'
+                      : 'bg-amber-500/15 text-amber-300'
+                  )}
+                >
+                  {hasApiKey ? providerLabel : 'Key Required'}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setPanelOpen(false)}
-                aria-label="Collapse assistant panel"
-                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            {attachedImage && (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#00E5A0]/35 bg-[#00E5A0]/10 p-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <img
-                    src={attachedImage}
-                    alt="Attached screenshot preview"
-                    className="h-9 w-9 shrink-0 rounded-lg border border-white/15 object-cover"
-                  />
-                  <span className="truncate text-[10.5px] font-semibold text-[#00E5A0]">
-                    Screenshot ready
-                  </span>
-                </div>
+              <div className="flex items-center gap-1">
+                {hasApiKey && historyCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetConversation}
+                    aria-label="Start new voice conversation"
+                    title="New conversation"
+                    className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setAttachedImage(null)}
-                  aria-label="Remove attached screenshot"
-                  className="rounded-md p-1 text-slate-300 hover:bg-white/10 hover:text-white"
+                  onClick={() => setPanelOpen(false)}
+                  aria-label="Collapse assistant panel"
+                  className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-            )}
+            </div>
 
-            {transcript && (
-              <p className="truncate font-mono text-[10px] text-slate-400">“{transcript}”</p>
-            )}
-
-            {micHint ? (
-              <p className="leading-snug text-amber-200">{micHint}</p>
-            ) : busyAi ? (
-              <p className="leading-snug text-[#C4B5FD]">Thinking...</p>
-            ) : reply ? (
-              <p className="leading-snug text-slate-100">{reply}</p>
+            {!hasApiKey ? (
+              <div className="space-y-3 py-1">
+                <p className="leading-relaxed text-slate-200">{KEY_REQUIRED_MESSAGE}</p>
+                <button
+                  type="button"
+                  onClick={onOpenApiSettings}
+                  className="neon-pill-btn inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold text-white"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  Open API Key Settings
+                </button>
+              </div>
             ) : (
-              <p className="leading-snug text-slate-400">
-                Tap the mic to speak, or share your screen / attach a screenshot.
-              </p>
-            )}
+              <>
+                {attachedImage && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[#00E5A0]/35 bg-[#00E5A0]/10 p-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <img
+                        src={attachedImage}
+                        alt="Attached screenshot preview"
+                        className="h-9 w-9 shrink-0 rounded-lg border border-white/15 object-cover"
+                      />
+                      <span className="truncate text-[10.5px] font-semibold text-[#00E5A0]">
+                        Screenshot ready
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setAttachedImage(null)}
+                      aria-label="Remove attached screenshot"
+                      className="rounded-md p-1 text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
 
-            {/* Screen Share (Ultra + Installed PWA Only) + Screenshot Vision Fallback */}
-            <div className="space-y-1.5 border-t border-white/10 pt-2">
-              {!hasUltra ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={onOpenUpgrade}
-                    className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-3 py-1.5 text-[11px] font-bold text-[#DDD6FE] transition hover:bg-[#7C5CFC]/25"
-                  >
-                    <Crown className="h-3.5 w-3.5 text-[#C4B5FD]" />
-                    Ultra · Share Entire Screen (₹99)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenUpgrade}
-                    className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-semibold text-slate-300 transition hover:border-[#00E5A0]/45 hover:text-white"
-                  >
-                    <Lock className="h-3 w-3 text-[#00E5A0]" />
-                    Ultra · Gemini Vision Screenshot
-                  </button>
-                </>
-              ) : (
-                <>
-                  {isInstalledPwa ? (
-                    shareApiSupported ? (
-                      screenSharing ? (
-                        <button
-                          type="button"
-                          onClick={onStopScreenShare}
-                          className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-rose-500"
-                        >
-                          <MonitorOff className="h-3.5 w-3.5" />
-                          Stop Sharing
-                        </button>
+                {transcript && (
+                  <p className="truncate font-mono text-[10px] text-slate-400">“{transcript}”</p>
+                )}
+
+                {micHint ? (
+                  <p className="leading-snug text-amber-200">{micHint}</p>
+                ) : busyAi ? (
+                  <p className="leading-snug text-[#C4B5FD]">Thinking...</p>
+                ) : reply ? (
+                  <p className="leading-snug text-slate-100">{reply}</p>
+                ) : (
+                  <p className="leading-snug text-slate-400">
+                    Tap the mic and talk naturally — follow-up questions keep full context.
+                  </p>
+                )}
+
+                {/* Screen Share (Ultra + Installed PWA Only) + Screenshot Vision Fallback */}
+                <div className="space-y-1.5 border-t border-white/10 pt-2">
+                  {!hasUltra ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={onOpenUpgrade}
+                        className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-3 py-1.5 text-[11px] font-bold text-[#DDD6FE] transition hover:bg-[#7C5CFC]/25"
+                      >
+                        <Crown className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                        Ultra · Share Entire Screen (₹99)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onOpenUpgrade}
+                        className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-semibold text-slate-300 transition hover:border-[#00E5A0]/45 hover:text-white"
+                      >
+                        <Lock className="h-3 w-3 text-[#00E5A0]" />
+                        Ultra · Gemini Vision Screenshot
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {isInstalledPwa ? (
+                        shareApiSupported ? (
+                          screenSharing ? (
+                            <button
+                              type="button"
+                              onClick={onStopScreenShare}
+                              className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-rose-500"
+                            >
+                              <MonitorOff className="h-3.5 w-3.5" />
+                              Stop Sharing
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={onStartScreenShare}
+                              className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-200 transition hover:bg-sky-500/25"
+                            >
+                              <MonitorCheck className="h-3.5 w-3.5" />
+                              Share Entire Screen
+                            </button>
+                          )
+                        ) : (
+                          <p className="text-[10px] leading-snug text-amber-200">
+                            Screen sharing is not supported on this mobile browser — use Capture / Upload Screenshot below.
+                          </p>
+                        )
                       ) : (
                         <button
                           type="button"
-                          onClick={onStartScreenShare}
-                          className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-200 transition hover:bg-sky-500/25"
+                          onClick={onOpenInstall}
+                          className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:border-[#7C5CFC]/50 hover:text-white"
                         >
-                          <MonitorCheck className="h-3.5 w-3.5" />
-                          Share Entire Screen
+                          <Lock className="h-3 w-3 text-[#A78BFA]" />
+                          <span>Install the app from Settings to unlock Screen Share.</span>
                         </button>
-                      )
-                    ) : (
-                      <p className="text-[10px] leading-snug text-amber-200">
-                        Screen sharing is not supported on this mobile browser — use Capture / Upload Screenshot below.
-                      </p>
-                    )
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={onOpenInstall}
-                      className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:border-[#7C5CFC]/50 hover:text-white"
-                    >
-                      <Lock className="h-3 w-3 text-[#A78BFA]" />
-                      <span>Install the app from Settings to unlock Screen Share.</span>
-                    </button>
-                  )}
+                      )}
 
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/[0.12]"
+                      >
+                        <Camera className="h-3.5 w-3.5 text-[#00E5A0]" />
+                        Capture / Upload Screenshot
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {showUpgradeCta && !hasUltra && (
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/[0.12]"
+                    onClick={onOpenUpgrade}
+                    className="neon-pill-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
                   >
-                    <Camera className="h-3.5 w-3.5 text-[#00E5A0]" />
-                    Capture / Upload Screenshot
+                    <Crown className="h-3.5 w-3.5" />
+                    Upgrade to Ultra (₹99)
                   </button>
-                </>
-              )}
-            </div>
+                )}
 
-            {showUpgradeCta && !hasUltra && (
-              <button
-                type="button"
-                onClick={onOpenUpgrade}
-                className="neon-pill-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
-              >
-                <Crown className="h-3.5 w-3.5" />
-                Upgrade to Ultra (₹99)
-              </button>
-            )}
-
-            {showConnectApi && (
-              <button
-                type="button"
-                onClick={onOpenApiSettings}
-                className="neon-pill-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
-              >
-                <KeyRound className="h-3.5 w-3.5" />
-                Connect API Key
-              </button>
+                {showConnectApi && (
+                  <button
+                    type="button"
+                    onClick={onOpenApiSettings}
+                    className="neon-pill-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    Open API Key Settings
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}
@@ -689,14 +723,9 @@ export function FloatingVoiceOrb({
           {speaking && (
             <button
               type="button"
-              onClick={() => {
-                stopSpeaking();
-                isSpeakingRef.current = false;
-                setSpeaking(false);
-                if (userWantsListeningRef.current) scheduleResume(350);
-              }}
-              aria-label="Stop speaking"
-              title="Stop speaking"
+              onClick={interruptAndListen}
+              aria-label="Stop speaking and ask next question"
+              title="Stop speaking & listen"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0b0d18]/90 text-slate-200 backdrop-blur-xl transition hover:border-rose-400/50 hover:text-rose-300"
             >
               <VolumeX className="h-4 w-4" />
@@ -707,30 +736,56 @@ export function FloatingVoiceOrb({
             <button
               type="button"
               onClick={toggleHandsFree}
-              aria-label={handsFreeActive ? 'Stop continuous voice assistant' : 'Start continuous voice assistant'}
-              title={handsFreeActive ? 'Continuous mode ON — tap to stop' : 'Tap to start hands-free voice assistant'}
+              aria-label={
+                !hasApiKey
+                  ? 'API key required to activate AI Voice Assistant'
+                  : speaking
+                  ? 'Interrupt speaking and ask next question'
+                  : handsFreeActive
+                  ? 'Stop AI Voice Assistant'
+                  : 'Start AI Voice Assistant'
+              }
+              title={
+                !hasApiKey
+                  ? KEY_REQUIRED_MESSAGE
+                  : speaking
+                  ? 'Tap to interrupt & speak'
+                  : handsFreeActive
+                  ? 'Live conversation ON — tap to stop'
+                  : 'Tap to start AI Voice Assistant'
+              }
               className={cn(
                 'relative flex h-14 w-14 touch-manipulation select-none items-center justify-center rounded-full border text-white backdrop-blur-xl transition active:scale-95 hover:scale-105',
-                handsFreeActive || speaking || listening
+                !hasApiKey
+                  ? 'border-amber-400/40 bg-gradient-to-br from-[#1b1829]/95 to-[#0b0d16]/95 text-amber-200 shadow-lg shadow-black/40 hover:border-amber-300/70'
+                  : handsFreeActive || speaking || listening
                   ? 'mic-orb-listening border-[#00E5A0]/75 bg-gradient-to-br from-[#7C5CFC] to-[#00E5A0]'
                   : 'border-white/20 bg-gradient-to-br from-[#1b1736]/95 to-[#0b1020]/95 shadow-xl shadow-[#7C5CFC]/30 hover:border-[#7C5CFC]/70'
               )}
             >
-              {handsFreeActive ? <Mic className="h-6 w-6" /> : <MicOff className="h-5 w-5 opacity-90" />}
+              {!hasApiKey ? (
+                <Lock className="h-5 w-5 text-amber-300" />
+              ) : handsFreeActive ? (
+                <Mic className="h-6 w-6" />
+              ) : (
+                <MicOff className="h-5 w-5 opacity-90" />
+              )}
             </button>
             <span className="mt-1 inline-flex items-center gap-0.5 rounded-full border border-white/12 bg-[#090b14]/90 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-200">
-              {handsFreeActive ? (
+              {!hasApiKey ? (
+                'Locked'
+              ) : handsFreeActive ? (
                 speaking ? (
-                  'Speaking'
+                  'Tap to Ask'
+                ) : busyAi ? (
+                  'Thinking'
                 ) : (
                   'Live'
                 )
-              ) : effectiveMode === 'ai' ? (
-                <>
-                  <Sparkles className="h-2.5 w-2.5 text-[#C4B5FD]" /> AI
-                </>
               ) : (
-                'Local'
+                <>
+                  <Sparkles className="h-2.5 w-2.5 text-[#C4B5FD]" /> {providerLabel}
+                </>
               )}
             </span>
           </div>

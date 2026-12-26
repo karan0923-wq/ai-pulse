@@ -1063,79 +1063,104 @@ export async function generateCustomIdeasWithByok(
   }));
 }
 
+export interface VoiceChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+const VOICE_ASSISTANT_SYSTEM_PROMPT =
+  "You are AI Pulse's live voice assistant. Talk like a sharp, warm, natural human peer. Keep answers concise, conversational, and direct (1–3 sentences for casual queries, structured only when asked for details). Avoid markdown symbols, bullet clutter, asterisks, or robotic filler so responses sound completely natural when spoken aloud. Match the user's language (English, Hindi, or Hinglish) naturally.";
+
 export async function askVoiceAssistantWithByok(
   config: ByokConfig,
   query: string,
   language: 'hinglish' | 'english',
   topModelSummary: string,
   gender: 'female' | 'male' = 'female',
-  imageDataUrl?: string | null
+  imageDataUrl?: string | null,
+  history: VoiceChatMessage[] = []
 ): Promise<{ reply: string; usedModel?: string }> {
   const genderRule =
     language === 'hinglish'
       ? gender === 'female'
-        ? 'Use FEMALE Hindi/Hinglish first-person grammar (e.g., "khol rahi hoon", "bataungi", "jawab dungi", "kar rahi hoon").'
-        : 'Use MALE Hindi/Hinglish first-person grammar (e.g., "khol raha hoon", "bataunga", "jawab dunga", "kar raha hoon").'
-      : `Speak naturally as a ${gender} assistant.`;
-  const langRule =
-    language === 'hinglish'
-      ? 'Reply in warm, confident, conversational Hinglish (Hindi + English mix in Roman script).'
-      : 'Reply in warm, friendly, clean English.';
-  const instruction = [
-    'You are AI Pulse Voice Assistant inside a frontier AI tracking dashboard.',
-    langRule,
+        ? 'When replying in Hindi/Hinglish, use FEMALE first-person grammar (e.g., "bata rahi hoon", "kar dungi", "samjhati hoon").'
+        : 'When replying in Hindi/Hinglish, use MALE first-person grammar (e.g., "bata raha hoon", "kar dunga", "samjhata hoon").'
+      : `Default voice persona gender: ${gender}.`;
+
+  const systemPrompt = [
+    VOICE_ASSISTANT_SYSTEM_PROMPT,
     genderRule,
-    'Understand questions spoken in English, Hindi, or Hinglish seamlessly.',
     imageDataUrl
-      ? 'The user shared their current screen or a screenshot. Look closely at what is visible on screen and answer accurately in 2 to 3 concise spoken sentences.'
-      : 'Keep your answer crisp (2 to 3 spoken sentences max, no markdown, no bullets, no emojis).',
-    topModelSummary ? `Current dashboard context: ${topModelSummary}` : '',
-    `User said: "${query}"`,
+      ? 'The user shared their current screen or a screenshot. Look closely at what is visible on screen and answer naturally and accurately.'
+      : '',
+    topModelSummary
+      ? `Optional dashboard context (mention only when relevant): ${topModelSummary}`
+      : '',
   ]
     .filter(Boolean)
     .join('\n');
 
+  const recentHistory = history
+    .filter((m) => m.content && m.content.trim())
+    .slice(-10);
+
   let callResult: DirectCallResult;
-  if (imageDataUrl && config.provider !== 'groq') {
-    const base64 = imageDataUrl.split(',')[1] ?? '';
-    const mimeMatch = imageDataUrl.match(/^data:([^;]+);base64,/);
-    const mimeType = mimeMatch?.[1] || 'image/jpeg';
-    callResult =
-      config.provider === 'gemini'
-        ? await callGeminiDirect(
-            config,
-            [
-              { type: 'text', text: instruction },
-              { type: 'image', data: base64, mime_type: mimeType },
-            ],
-            false
-          )
-        : await callOpenAiCompatibleDirect(
-            config,
-            [
-              {
-                role: 'user',
-                content: [
-                  { type: 'text', text: instruction },
-                  { type: 'image_url', image_url: { url: imageDataUrl } },
-                ],
-              },
-            ],
-            260
-          );
+  if (config.provider === 'gemini') {
+    const historyBlock = recentHistory.length
+      ? [
+          'Recent conversation:',
+          ...recentHistory.map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content.trim()}`),
+        ].join('\n')
+      : '';
+    const geminiPrompt = [systemPrompt, historyBlock, `User: ${query}`]
+      .filter(Boolean)
+      .join('\n\n');
+
+    if (imageDataUrl) {
+      const base64 = imageDataUrl.split(',')[1] ?? '';
+      const mimeMatch = imageDataUrl.match(/^data:([^;]+);base64,/);
+      const mimeType = mimeMatch?.[1] || 'image/jpeg';
+      callResult = await callGeminiDirect(
+        config,
+        [
+          { type: 'text', text: geminiPrompt },
+          { type: 'image', data: base64, mime_type: mimeType },
+        ],
+        false
+      );
+    } else {
+      callResult = await callGeminiDirect(config, geminiPrompt, false);
+    }
   } else {
-    callResult =
-      config.provider === 'gemini'
-        ? await callGeminiDirect(config, instruction, false)
-        : await callOpenAiCompatibleDirect(
-            config,
-            [{ role: 'user', content: instruction }],
-            180
-          );
+    const openAiMessages: Array<Record<string, unknown>> = [
+      { role: 'system', content: systemPrompt },
+      ...recentHistory.map((m) => ({ role: m.role, content: m.content.trim() })),
+    ];
+    if (imageDataUrl && config.provider !== 'groq') {
+      openAiMessages.push({
+        role: 'user',
+        content: [
+          { type: 'text', text: query },
+          { type: 'image_url', image_url: { url: imageDataUrl } },
+        ],
+      });
+      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 380);
+    } else {
+      openAiMessages.push({ role: 'user', content: query });
+      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 320);
+    }
   }
 
+  const cleanedReply = callResult.text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`~#>]+/g, '')
+    .replace(/^\s*[-+]\s+/gm, '')
+    .replace(/\n{2,}/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
   return {
-    reply: callResult.text.replace(/[*_`#]+/g, '').trim(),
+    reply: cleanedReply,
     usedModel: callResult.usedModel,
   };
 }
