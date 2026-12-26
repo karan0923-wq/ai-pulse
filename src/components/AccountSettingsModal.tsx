@@ -294,12 +294,12 @@ export function AccountSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex h-screen w-screen flex-col overflow-hidden bg-[#0b0f19]"
+      className="fixed inset-0 z-50 flex h-screen w-screen flex-col overflow-hidden bg-[color:var(--bg-canvas)]"
       role="dialog"
       aria-modal="true"
       aria-label="Account Settings"
     >
-      <div className="flex h-full w-full flex-col overflow-hidden bg-[color:var(--bg-surface)]">
+      <div className="glass-modal flex h-full w-full flex-col overflow-hidden border-0">
         {/* Sticky Header */}
         <div className="shrink-0 border-b border-subtle bg-[color:var(--bg-surface)]">
           <div className="mx-auto flex w-full max-w-7xl items-start justify-between gap-4 px-4 py-4 sm:px-8">

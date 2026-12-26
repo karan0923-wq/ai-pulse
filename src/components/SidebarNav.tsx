@@ -604,7 +604,7 @@ export function SidebarNav({
       <nav
         aria-label="Mobile bottom navigation"
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-subtle bg-[color:var(--bg-surface)]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-all duration-300 ease-out md:hidden',
+          'glass-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-subtle pb-[env(safe-area-inset-bottom)] transition-all duration-300 ease-out md:hidden',
           hideBottomNav
             ? 'pointer-events-none translate-y-full opacity-0'
             : 'translate-y-0 opacity-100'
