@@ -194,11 +194,37 @@ export function pickBestVoice(
   gender: VoiceGender
 ): SpeechSynthesisVoice | null {
   if (!voices || voices.length === 0) return null;
-  const ranked = [...voices].sort(
+
+  // Strictly prefer Hindi (hi-IN / hi-*) voices when Hindi/Hinglish is requested.
+  // Never let an en-GB Male voice outscore an available hi-IN voice.
+  let pool: SpeechSynthesisVoice[];
+  if (language === 'hinglish') {
+    const hindiVoices = voices.filter((v) => {
+      const l = normalizeLangTag(v.lang);
+      return l === 'hi-in' || l.startsWith('hi');
+    });
+    if (hindiVoices.length > 0) {
+      pool = hindiVoices;
+    } else {
+      const enInVoices = voices.filter((v) => {
+        const l = normalizeLangTag(v.lang);
+        return l === 'en-in' || /english india/i.test(v.name);
+      });
+      pool = enInVoices.length > 0 ? enInVoices : voices.filter((v) => normalizeLangTag(v.lang).startsWith('en'));
+      if (pool.length === 0) pool = voices;
+    }
+  } else {
+    const enVoices = voices.filter((v) => normalizeLangTag(v.lang).startsWith('en'));
+    pool = enVoices.length > 0 ? enVoices : voices;
+  }
+
+  const ranked = [...pool].sort(
     (a, b) => scoreVoiceCandidate(b, language, gender) - scoreVoiceCandidate(a, language, gender)
   );
   return ranked[0] ?? null;
 }
+
+const DEVANAGARI_RE = /[\u0900-\u097F]/;
 
 export function getSelectedVoiceLabel(language: VoiceLanguage, gender: VoiceGender): string {
   const voices = ensureVoicesLoaded();
@@ -264,14 +290,19 @@ function speakUtteranceNow(
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(cleaned);
     const voices = ensureVoicesLoaded();
-    const chosen = pickBestVoice(voices, options.language, options.gender);
+
+    // Auto-detect reply script: Devanagari -> strictly hi-IN; otherwise honor selected language
+    const hasDevanagari = DEVANAGARI_RE.test(cleaned);
+    const effectiveLanguage: VoiceLanguage = hasDevanagari ? 'hinglish' : options.language;
+    const chosen = pickBestVoice(voices, effectiveLanguage, options.gender);
 
     // Always explicitly set utterance.lang so Android Chrome / iOS Safari never pick a random language
-    if (options.language === 'hinglish') {
+    if (effectiveLanguage === 'hinglish') {
       if (chosen && normalizeLangTag(chosen.lang).startsWith('hi')) {
         utter.voice = chosen;
         utter.lang = 'hi-IN';
       } else {
+        // Fallback: prefer en-IN if no hi-IN voice is installed on the OS, never force en-GB over it
         if (chosen && normalizeLangTag(chosen.lang).startsWith('en')) {
           utter.voice = chosen;
         }

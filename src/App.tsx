@@ -1566,9 +1566,9 @@ export default function App() {
         }}
       />
 
-      {/* Floating Glass Voice Assistant Orb (visible automatically for all signed-in users; local commands free, Gemini Vision & Screen Share gated by Ultra + BYOK) */}
+      {/* Floating Glass Voice Assistant Orb (OFF by default; shown only when enabled in Account Settings -> Voice Assistant) */}
       <FloatingVoiceOrb
-        visible={Boolean(currentUser && !showingLanding)}
+        visible={Boolean(currentUser && voicePrefs.enabled && !showingLanding)}
         hasUltra={userHasUltra}
         prefs={voicePrefs}
         models={dataset.models}

@@ -8,7 +8,6 @@ import {
   MonitorCheck,
   MonitorOff,
   ShieldCheck,
-  Sparkles,
   Volume2,
 } from 'lucide-react';
 import { loadByokConfig } from '../lib/byokClient';
@@ -204,79 +203,43 @@ export function VoiceSettingsPanel({
         </div>
       )}
 
-      {/* Dual Mode Selection */}
-      <div className="space-y-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-          Assistant Mode
-        </span>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => onChangePrefs({ ...prefs, mode: 'basic' })}
-            className={cn(
-              'rounded-xl border p-3 text-left transition',
-              prefs.mode === 'basic'
-                ? 'border-[#00E5A0]/55 bg-[#00E5A0]/10 text-primary'
-                : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary hover:text-primary'
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold">Basic Mode</span>
-              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-500">
-                No API
-              </span>
-            </div>
-            <p className="mt-1 text-[10.5px] text-muted">
-              Instant Hinglish/English commands &amp; Safety Radar spoken warnings.
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onChangePrefs({ ...prefs, mode: 'ai' })}
-            className={cn(
-              'rounded-xl border p-3 text-left transition',
-              prefs.mode === 'ai'
-                ? 'border-[#7C5CFC]/60 bg-[#7C5CFC]/12 text-primary'
-                : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary hover:text-primary'
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1 text-xs font-bold">
-                <Sparkles className="h-3.5 w-3.5 text-[#A78BFA]" />
-                Smart AI Mode
-              </span>
-              <span className="rounded-full bg-[#7C5CFC]/20 px-2 py-0.5 font-mono text-[9px] font-bold text-[#A78BFA]">
-                BYOK
-              </span>
-            </div>
-            <p className="mt-1 text-[10.5px] text-muted">
-              {hasByokKey
-                ? 'Uses your connected Gemini/Groq key for crisp spoken answers.'
-                : 'No BYOK key yet — searches in-app data until you connect a key.'}
-            </p>
-            {!hasByokKey && (
-              <span
-                role="button"
-                tabIndex={0}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenApiSettings();
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.stopPropagation();
-                    onOpenApiSettings();
-                  }
-                }}
-                className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-2.5 py-1 text-[10.5px] font-bold text-[#7C5CFC] hover:bg-[#7C5CFC]/25 dark:text-[#C4B5FD]"
-              >
-                <KeyRound className="h-3 w-3" />
-                Connect API Key
-              </span>
-            )}
-          </button>
+      {/* Direct API Connection Status (No Basic Mode fallback) */}
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4',
+          hasByokKey
+            ? 'border-[#00E5A0]/40 bg-[#00E5A0]/[0.06]'
+            : 'border-amber-500/40 bg-amber-500/[0.06]'
+        )}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <KeyRound
+              className={cn('h-4 w-4 shrink-0', hasByokKey ? 'text-[#00E5A0]' : 'text-amber-400')}
+            />
+            <span className="text-xs font-bold text-primary">
+              {hasByokKey ? 'Direct AI Voice Connected' : 'API Key Required'}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted">
+            {hasByokKey
+              ? 'Connected directly to your Gemini, Groq, or OpenAI-compatible API for natural multi-turn voice conversation.'
+              : 'Connect your Gemini or Grok API key in Settings to activate AI Voice Assistant.'}
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={onOpenApiSettings}
+          className={cn(
+            'inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold transition',
+            hasByokKey
+              ? 'border-[#00E5A0]/45 bg-[#00E5A0]/15 text-[#00E5A0] hover:bg-[#00E5A0]/25'
+              : 'border-[#7C5CFC]/45 bg-[#7C5CFC]/15 text-[#7C5CFC] hover:bg-[#7C5CFC]/25 dark:text-[#C4B5FD]'
+          )}
+        >
+          <KeyRound className="h-3.5 w-3.5" />
+          {hasByokKey ? 'Manage API Key' : 'Connect API Key'}
+        </button>
       </div>
 
       {/* Compact 4-Voice Selector (Built-in Browser Speech Synthesis — Zero API Needed) */}
