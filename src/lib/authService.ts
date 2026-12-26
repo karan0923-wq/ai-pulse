@@ -261,7 +261,8 @@ function upsertSignIn(
   emailRaw: string,
   provider: AuthProvider,
   suggestedName?: string,
-  avatarUrl?: string | null
+  avatarUrl?: string | null,
+  supabaseUserId?: string
 ): SignInResult {
   const email = normalizeEmail(emailRaw);
   const now = new Date().toISOString();
@@ -272,6 +273,7 @@ function upsertSignIn(
   if (existing) {
     const updated: UserProfile = {
       ...existing,
+      id: supabaseUserId || existing.id,
       authProvider: provider,
       fullName: existing.fullName || suggestedName?.trim() || deriveNameFromEmail(email),
       avatarUrl: avatarUrl ?? existing.avatarUrl,
@@ -291,7 +293,7 @@ function upsertSignIn(
   }
 
   const created: UserProfile = {
-    id: `usr_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`,
+    id: supabaseUserId || `usr_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`,
     email,
     fullName: suggestedName?.trim() || (provider === 'google' ? deriveNameFromEmail(email) : ''),
     avatarUrl: avatarUrl ?? null,
@@ -395,9 +397,10 @@ export function signInWithEmailMagicLink(email: string): SignInResult {
 export function signInWithGoogleProfile(
   email: string,
   fullName?: string,
-  avatarUrl?: string | null
+  avatarUrl?: string | null,
+  supabaseUserId?: string
 ): SignInResult {
-  return upsertSignIn(email, 'google', fullName, avatarUrl);
+  return upsertSignIn(email, 'google', fullName, avatarUrl, supabaseUserId);
 }
 
 export async function signUpWithEmailPassword(input: {

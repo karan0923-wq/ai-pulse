@@ -261,3 +261,47 @@ create policy "Owner read all signins" on public.user_signins
     lower(auth.jwt() ->> 'email') = 'homehouse0923@gmail.com'
     or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
   );
+
+-- ---------------------------------------------------------------------------
+-- 11. Payment Requests & Owner Approvals (RLS-Protected)
+-- ---------------------------------------------------------------------------
+create table if not exists public.payment_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  email text not null,
+  full_name text,
+  plan_name text not null default 'pro' check (plan_name in ('pro', 'ultra')),
+  billing_cycle text not null default 'monthly' check (billing_cycle in ('monthly', 'yearly')),
+  amount_inr integer not null check (amount_inr > 0),
+  utr_number text not null unique,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz
+);
+
+create index if not exists idx_payment_requests_status on public.payment_requests(status);
+create index if not exists idx_payment_requests_user on public.payment_requests(user_id);
+create index if not exists idx_payment_requests_created on public.payment_requests(created_at desc);
+
+alter table public.payment_requests enable row level security;
+
+-- Authenticated users can INSERT only their own pending payment request
+create policy "Users insert own payment request" on public.payment_requests
+  for insert to authenticated
+  with check (auth.uid() = user_id and status = 'pending');
+
+-- Authenticated users can SELECT only their own payment requests
+create policy "Users select own payment requests" on public.payment_requests
+  for select to authenticated
+  using (auth.uid() = user_id);
+
+-- ONLY owner can SELECT all payment requests
+create policy "Owner select all payment requests" on public.payment_requests
+  for select to authenticated
+  using (lower(auth.jwt() ->> 'email') = 'homehouse0923@gmail.com');
+
+-- ONLY owner can UPDATE status (approved / rejected) & reviewed_at
+create policy "Owner update payment requests" on public.payment_requests
+  for update to authenticated
+  using (lower(auth.jwt() ->> 'email') = 'homehouse0923@gmail.com')
+  with check (lower(auth.jwt() ->> 'email') = 'homehouse0923@gmail.com');

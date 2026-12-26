@@ -20,7 +20,7 @@ import {
   type UserProfile,
 } from '../lib/authService';
 import { cn } from '../lib/format';
-import { submitUpiPaymentRequest, type PaymentRequestRecord } from '../lib/paymentRequests';
+import { submitUpiPaymentRequestAsync, type PaymentRequestRecord } from '../lib/paymentRequests';
 import {
   getTierAmountInr,
   getTierDisplayPriceInr,
@@ -87,6 +87,7 @@ export function UpgradeProModal({
   const [payerName, setPayerName] = useState('');
   const [utrId, setUtrId] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [gatewayNotice, setGatewayNotice] = useState<string | null>(null);
 
@@ -141,23 +142,29 @@ export function UpgradeProModal({
     setGatewayNotice(res.message);
   };
 
-  const handleSubmitUpi = () => {
+  const handleSubmitUpi = async () => {
     setFormError(null);
-    const res = submitUpiPaymentRequest({
-      email: payerEmail,
-      fullName: payerName,
-      utrId,
-      amountInr: payAmountInr,
-      plan: selectedTier,
-      billingCycle: cycle,
-    });
-    if (!res.ok) {
-      setFormError(res.error);
-      return;
+    setSubmitting(true);
+    try {
+      const res = await submitUpiPaymentRequestAsync({
+        userId: user?.id,
+        email: payerEmail,
+        fullName: payerName,
+        utrId,
+        amountInr: payAmountInr,
+        plan: selectedTier,
+        billingCycle: cycle,
+      });
+      if (!res.ok) {
+        setFormError(res.error);
+        return;
+      }
+      setSubmittedSuccess(true);
+      setUtrId('');
+      onPaymentSubmitted?.(res.all);
+    } finally {
+      setSubmitting(false);
     }
-    setSubmittedSuccess(true);
-    setUtrId('');
-    onPaymentSubmitted?.(res.all);
   };
 
   const openPaymentFor = (tier: PaidTierId) => {
@@ -682,11 +689,14 @@ export function UpgradeProModal({
 
                       <button
                         type="button"
-                        onClick={handleSubmitUpi}
-                        className="neon-pill-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white"
+                        disabled={submitting}
+                        onClick={() => void handleSubmitUpi()}
+                        className="neon-pill-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-4 w-4" />
-                        Submit for Verification (₹{payAmountInr})
+                        {submitting
+                          ? 'Submitting...'
+                          : `Submit for Verification (₹${payAmountInr})`}
                       </button>
                     </div>
                   </div>

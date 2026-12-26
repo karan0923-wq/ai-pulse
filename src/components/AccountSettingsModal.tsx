@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   Check,
   CheckCircle2,
   Clock,
@@ -33,7 +32,11 @@ import {
   type UserUseCase,
 } from '../lib/authService';
 import { cn } from '../lib/format';
-import type { PaymentRequestRecord } from '../lib/paymentRequests';
+import {
+  fetchPaymentRequestsFromSupabase,
+  reviewPaymentRequestAsync,
+  type PaymentRequestRecord,
+} from '../lib/paymentRequests';
 import { isIndiaRegionActive, type PaidTierId, type RegionOverride } from '../lib/pricing';
 import {
   fetchAllDeviceSignIns,
@@ -102,6 +105,11 @@ export function AccountSettingsModal({
   const [deviceSource, setDeviceSource] = useState<'supabase' | 'local'>('local');
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [deviceError, setDeviceError] = useState<string | null>(null);
+  const [livePayments, setLivePayments] = useState<PaymentRequestRecord[] | null>(null);
+  const [paymentSource, setPaymentSource] = useState<'supabase' | 'local'>('local');
+  const [loadingPayments, setLoadingPayments] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [busyPaymentId, setBusyPaymentId] = useState<string | null>(null);
 
   const owner = isOwnerAccount(user);
 
@@ -133,6 +141,9 @@ export function AccountSettingsModal({
     let cancelled = false;
     setLoadingDevices(true);
     setDeviceError(null);
+    setLoadingPayments(true);
+    setPaymentError(null);
+
     void fetchAllDeviceSignIns()
       .then((res) => {
         if (cancelled) return;
@@ -147,6 +158,26 @@ export function AccountSettingsModal({
       .finally(() => {
         if (!cancelled) setLoadingDevices(false);
       });
+
+    void fetchPaymentRequestsFromSupabase()
+      .then((res) => {
+        if (cancelled) return;
+        setPaymentSource(res?.source === 'supabase' ? 'supabase' : 'local');
+        if (res?.source === 'supabase') {
+          setLivePayments(Array.isArray(res.rows) ? res.rows : []);
+        } else {
+          setLivePayments(null);
+        }
+        if (res?.error) setPaymentError(res.error);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPaymentError('Could not load payment requests right now.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingPayments(false);
+      });
+
     return () => {
       cancelled = true;
     };
@@ -160,10 +191,35 @@ export function AccountSettingsModal({
   const ultraEnabled = hasUltraAccess(user);
   const adminEnabled = canAccessAdminControls(user);
   const indiaActive = isIndiaRegionActive(regionOverride);
-  const pendingCount = (paymentRequests ?? []).filter((r) => r.status === 'pending').length;
+  const displayedPayments = paymentSource === 'supabase' && livePayments ? livePayments : (paymentRequests ?? []);
+  const pendingCount = displayedPayments.filter((r) => r.status === 'pending').length;
   const uniqueUsersCount = new Set(
     (deviceRows ?? []).map((r) => (r?.email ?? '').toLowerCase()).filter(Boolean)
   ).size;
+
+  const handleReviewPayment = async (req: PaymentRequestRecord, status: 'approved' | 'rejected') => {
+    setPaymentError(null);
+    setBusyPaymentId(req.id);
+    try {
+      if (req.source === 'supabase') {
+        const res = await reviewPaymentRequestAsync(req, status);
+        if (!res.ok) {
+          setPaymentError(res.error ?? 'Could not update payment request.');
+          return;
+        }
+        if (res.updated) {
+          setLivePayments((prev) =>
+            (prev ?? []).map((item) => (item.id === req.id ? res.updated! : item))
+          );
+        }
+      } else {
+        if (status === 'approved') onApproveRequest(req.id);
+        else onRejectRequest(req.id);
+      }
+    } finally {
+      setBusyPaymentId(null);
+    }
+  };
 
   const toggleFocus = (area: AiFocusArea) => {
     setFocusAreas((prev) =>
@@ -541,9 +597,11 @@ export function AccountSettingsModal({
                     <Users className="h-3.5 w-3.5 text-[#00E5A0]" />
                     Users &amp; Devices
                   </h3>
-                  <span className="rounded-full border border-subtle bg-[color:var(--bg-elevated)] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-muted">
-                    {deviceSource === 'supabase' ? 'Supabase Live' : 'Local Preview'}
-                  </span>
+                  {deviceSource === 'supabase' && (
+                    <span className="rounded-full border border-[#00E5A0]/40 bg-[#00E5A0]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#00E5A0]">
+                      Supabase Live
+                    </span>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -639,16 +697,32 @@ export function AccountSettingsModal({
                     <Clock className="h-3.5 w-3.5 text-amber-500" />
                     Payment Requests ({pendingCount} pending)
                   </h3>
-                  <span className="text-[10.5px] text-muted">24-hour UPI approval queue</span>
+                  {paymentSource === 'supabase' ? (
+                    <span className="rounded-full border border-[#00E5A0]/40 bg-[#00E5A0]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#00E5A0]">
+                      Supabase Live
+                    </span>
+                  ) : (
+                    <span className="text-[10.5px] text-muted">24-hour UPI approval queue</span>
+                  )}
                 </div>
 
-                {paymentRequests.length === 0 ? (
+                {paymentError && (
+                  <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-center text-[11px] text-rose-500 dark:text-rose-300">
+                    {paymentError}
+                  </div>
+                )}
+
+                {loadingPayments ? (
+                  <div className="rounded-xl border border-subtle bg-[color:var(--bg-elevated)]/40 p-4 text-center text-[11px] text-muted">
+                    Loading payment requests...
+                  </div>
+                ) : displayedPayments.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-subtle bg-[color:var(--bg-elevated)]/40 p-4 text-center text-[11px] text-muted">
                     No UPI payment requests submitted yet.
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {paymentRequests.map((req) => (
+                    {displayedPayments.map((req) => (
                       <div
                         key={req.id}
                         className="surface-elevated space-y-2 rounded-xl p-3 text-[11px]"
@@ -693,8 +767,9 @@ export function AccountSettingsModal({
                           <div className="flex flex-wrap gap-2 pt-0.5">
                             <button
                               type="button"
-                              onClick={() => onApproveRequest(req.id)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-500"
+                              disabled={busyPaymentId === req.id}
+                              onClick={() => void handleReviewPayment(req, 'approved')}
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Approve (
@@ -703,8 +778,9 @@ export function AccountSettingsModal({
                             </button>
                             <button
                               type="button"
-                              onClick={() => onRejectRequest(req.id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 px-3 py-1.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-300"
+                              disabled={busyPaymentId === req.id}
+                              onClick={() => void handleReviewPayment(req, 'rejected')}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 px-3 py-1.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-300"
                             >
                               <XCircle className="h-3.5 w-3.5" />
                               Reject
@@ -730,16 +806,6 @@ export function AccountSettingsModal({
                   Open Admin / Import Panel
                 </button>
               )}
-
-              <div className="flex items-start gap-2 rounded-xl border border-subtle bg-[color:var(--bg-elevated)]/70 p-3 text-[11px] leading-relaxed text-secondary">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                <span>
-                  <strong className="text-primary">Security reminder:</strong> Client-side{' '}
-                  <code className="font-mono text-primary">OWNER_EMAILS</code> and local approval
-                  queue are for UI preview only. Enforce real approvals &amp; Owner/Admin rules
-                  server-side (e.g., Supabase RLS) before public launch.
-                </span>
-              </div>
             </div>
           )}
         </div>

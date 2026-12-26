@@ -1,6 +1,6 @@
 {
-  "lastSyncAt": "2026-12-26T09:40:06.065Z",
-  "durationMs": 1086,
+  "lastSyncAt": "2026-12-26T09:59:06.939Z",
+  "durationMs": 1829,
   "pricePatches": [
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -1542,11 +1542,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "openrouter-json",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.294Z",
+      "lastRun": "2026-12-26T09:59:05.524Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 32,
       "httpStatus": 200,
-      "durationMs": 313,
+      "durationMs": 411,
       "error": null
     },
     {
@@ -1558,11 +1558,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.418Z",
+      "lastRun": "2026-12-26T09:59:05.992Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 436,
+      "durationMs": 874,
       "error": null
     },
     {
@@ -1574,11 +1574,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.642Z",
+      "lastRun": "2026-12-26T09:59:06.279Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 658,
+      "durationMs": 1160,
       "error": null
     },
     {
@@ -1590,11 +1590,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:06.065Z",
+      "lastRun": "2026-12-26T09:59:06.724Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 1080,
+      "durationMs": 1604,
       "error": null
     },
     {
@@ -1606,11 +1606,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.670Z",
+      "lastRun": "2026-12-26T09:59:06.288Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 684,
+      "durationMs": 1167,
       "error": null
     },
     {
@@ -1622,11 +1622,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.547Z",
+      "lastRun": "2026-12-26T09:59:06.219Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 560,
+      "durationMs": 1098,
       "error": null
     },
     {
@@ -1638,11 +1638,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.836Z",
+      "lastRun": "2026-12-26T09:59:06.939Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 849,
+      "durationMs": 1817,
       "error": null
     },
     {
@@ -1654,11 +1654,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.726Z",
+      "lastRun": "2026-12-26T09:59:06.696Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 738,
+      "durationMs": 1574,
       "error": null
     },
     {
@@ -1670,11 +1670,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:40:05.719Z",
+      "lastRun": "2026-12-26T09:59:06.605Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 731,
+      "durationMs": 1483,
       "error": null
     }
   ],

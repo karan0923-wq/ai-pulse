@@ -346,7 +346,8 @@ export default function App() {
       const result = signInWithGoogleProfile(
         oauthUser.email,
         oauthUser.fullName,
-        oauthUser.avatarUrl
+        oauthUser.avatarUrl,
+        oauthUser.userId
       );
       if (oauthUser.accessToken) {
         saveSupabaseAccessToken(oauthUser.accessToken);
