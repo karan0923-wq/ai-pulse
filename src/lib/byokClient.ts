@@ -1075,7 +1075,7 @@ export interface VoiceChatMessage {
 }
 
 const VOICE_ASSISTANT_SYSTEM_PROMPT =
-  "You are AI Pulse's live voice assistant. Talk like a sharp, warm, natural human peer. Keep answers concise, conversational, and direct (1–3 sentences for casual queries, structured only when asked for details). Avoid markdown symbols, bullet clutter, asterisks, or robotic filler so responses sound completely natural when spoken aloud. Match the user's language (English, Hindi, or Hinglish) naturally.";
+  "You are AI Pulse's live voice assistant. Talk like a sharp, warm, natural human peer. Reply in 1–2 crisp, conversational sentences for voice speed (structured only when asked for details). Avoid markdown symbols, bullet clutter, asterisks, or robotic filler so responses sound completely natural when spoken aloud. Match the user's language (English, Hindi, or Hinglish) naturally.";
 
 function pickFastGeminiVoiceConfig(config: ByokConfig): ByokConfig {
   if (config.provider !== 'gemini') return config;
@@ -1096,21 +1096,36 @@ function pickFastGeminiVoiceConfig(config: ByokConfig): ByokConfig {
   return { ...config, model: 'gemini-2.5-flash' };
 }
 
+function pickFastGroqVoiceConfig(config: ByokConfig): ByokConfig {
+  if (config.provider !== 'groq') return config;
+  const cachedIds = loadCachedModels('groq').map((m) => m.id);
+  const preferredOrder = [
+    'llama-3.1-8b-instant',
+    'llama3-8b-8192',
+    'mixtral-8x7b-32768',
+    'llama-3.3-70b-versatile',
+  ];
+  for (const id of preferredOrder) {
+    if (cachedIds.includes(id)) return { ...config, model: id };
+  }
+  const anyInstant = cachedIds.find((id) => /instant|8b|flash|mini/i.test(id));
+  if (anyInstant) return { ...config, model: anyInstant };
+  return config;
+}
+
 export async function askVoiceAssistantWithByok(
   config: ByokConfig,
   query: string,
-  language: 'hinglish' | 'english',
+  _language: 'hinglish' | 'english',
   topModelSummary: string,
   gender: 'female' | 'male' = 'female',
   imageDataUrl?: string | null,
   history: VoiceChatMessage[] = []
 ): Promise<{ reply: string; usedModel?: string }> {
   const genderRule =
-    language === 'hinglish'
-      ? gender === 'female'
-        ? 'When replying in Hindi/Hinglish, use FEMALE first-person grammar (e.g., "bata rahi hoon", "kar dungi", "samjhati hoon").'
-        : 'When replying in Hindi/Hinglish, use MALE first-person grammar (e.g., "bata raha hoon", "kar dunga", "samjhata hoon").'
-      : `Default voice persona gender: ${gender}.`;
+    gender === 'female'
+      ? "You are a female AI voice assistant. Whenever speaking Hindi or Hinglish, strictly use feminine first-person grammar (e.g., 'मैं बता देती हूँ', 'मैं कर सकती हूँ', 'मैंने चेक किया है'). NEVER use masculine verbs like 'बता देता हूँ' or 'करता हूँ'."
+      : "You are a male AI voice assistant. Whenever speaking Hindi or Hinglish, strictly use masculine first-person grammar (e.g., 'मैं बता देता हूँ', 'मैं कर सकता हूँ', 'मैंने चेक किया है'). NEVER use feminine verbs like 'बता देती हूँ' or 'करती हूँ'.";
 
   const systemPrompt = [
     VOICE_ASSISTANT_SYSTEM_PROMPT,
@@ -1153,12 +1168,13 @@ export async function askVoiceAssistantWithByok(
           { type: 'image', data: base64, mime_type: mimeType },
         ],
         false,
-        220
+        200
       );
     } else {
-      callResult = await callGeminiDirect(fastConfig, geminiPrompt, false, 180);
+      callResult = await callGeminiDirect(fastConfig, geminiPrompt, false, 150);
     }
   } else {
+    const fastConfig = pickFastGroqVoiceConfig(config);
     const openAiMessages: Array<Record<string, unknown>> = [
       { role: 'system', content: systemPrompt },
       ...recentHistory.map((m) => ({ role: m.role, content: m.content.trim() })),
@@ -1171,10 +1187,10 @@ export async function askVoiceAssistantWithByok(
           { type: 'image_url', image_url: { url: imageDataUrl } },
         ],
       });
-      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 220);
+      callResult = await callOpenAiCompatibleDirect(fastConfig, openAiMessages, 200);
     } else {
       openAiMessages.push({ role: 'user', content: query });
-      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 180);
+      callResult = await callOpenAiCompatibleDirect(fastConfig, openAiMessages, 150);
     }
   }
 

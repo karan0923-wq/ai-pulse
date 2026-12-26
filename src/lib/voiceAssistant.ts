@@ -17,8 +17,8 @@ export const VOICE_PREFS_STORAGE_KEY = 'ai_pulse_voice_prefs_v1';
 export const DEFAULT_VOICE_PREFS: VoiceAssistantPrefs = {
   enabled: false,
   mode: 'basic',
-  language: 'english', // English (Male) default for all new users/devices
-  gender: 'male',
+  language: 'english', // English (Female) default for all new users/devices
+  gender: 'female',
   spokenSafetyAlerts: true,
 };
 
@@ -413,96 +413,238 @@ export function parseDirectNavigationCommand(
   language: VoiceLanguage,
   gender: VoiceGender = 'female'
 ): VoiceCommandAction | null {
-  const t = rawTranscript.trim().toLowerCase();
+  const t = rawTranscript.trim().toLowerCase().replace(/[।.,!?]+/g, ' ').replace(/\s+/g, ' ');
   if (!t) return null;
-  const isHi = language === 'hinglish';
-  const openVerb = gender === 'female' ? 'khol rahi hoon' : 'khol raha hoon';
-  const pauseVerb = gender === 'female' ? 'pause ho rahi hoon' : 'pause ho raha hoon';
+  const isHi = language === 'hinglish' || DEVANAGARI_RE.test(rawTranscript);
+  const openVerb = gender === 'female' ? 'खोल रही हूँ' : 'खोल रहा हूँ';
+  const scrollDownReply = gender === 'female' ? 'नीचे स्क्रॉल कर रही हूँ।' : 'नीचे स्क्रॉल कर रहा हूँ।';
+  const scrollUpReply = gender === 'female' ? 'ऊपर स्क्रॉल कर रही हूँ।' : 'ऊपर स्क्रॉल कर रहा हूँ।';
+  const pauseVerb = gender === 'female' ? 'रुक रही हूँ' : 'रुक रहा हूँ';
 
-  if (/\b(close assistant|hide assistant|assistant band|close panel|dismiss assistant)\b/.test(t)) {
+  const hasAny = (phrases: string[]) => phrases.some((p) => t.includes(p));
+
+  // Close / Stop / Scroll commands (English + Hindi/Devanagari transliterations)
+  if (
+    hasAny([
+      'close assistant',
+      'hide assistant',
+      'assistant band',
+      'close panel',
+      'dismiss assistant',
+      'असिस्टेंट बंद',
+      'बंद कर दो',
+    ]) ||
+    t === 'close' ||
+    t === 'क्लोज'
+  ) {
     return {
       type: 'close-assistant',
-      reply: isHi ? 'Assistant band kar diya.' : 'Closing assistant.',
+      reply: isHi ? 'असिस्टेंट बंद कर दिया।' : 'Closing assistant.',
     };
   }
-  if (/\b(scroll down|niche jao|neeche jao|page down|go down)\b/.test(t)) {
+  if (hasAny(['scroll down', 'niche jao', 'neeche jao', 'page down', 'go down', 'नीचे जाओ', 'स्क्रॉल डाउन'])) {
     return {
       type: 'scroll',
       direction: 'down',
-      reply: isHi ? 'Neeche scroll kar raha hoon.' : 'Scrolling down.',
+      reply: isHi ? scrollDownReply : 'Scrolling down.',
     };
   }
-  if (/\b(scroll up|upar jao|page up|go up|back to top)\b/.test(t)) {
+  if (hasAny(['scroll up', 'upar jao', 'page up', 'go up', 'back to top', 'ऊपर जाओ', 'स्क्रॉल अप'])) {
     return {
       type: 'scroll',
       direction: 'up',
-      reply: isHi ? 'Upar scroll kar raha hoon.' : 'Scrolling up.',
+      reply: isHi ? scrollUpReply : 'Scrolling up.',
     };
   }
-  if (/\b(screen share|scam guard|screen guard|स्क्रीन शेयर)\b/.test(t) && /\b(band|stop|off|roko|close|बंद)\b/.test(t)) {
+  if (
+    hasAny(['screen share', 'scam guard', 'screen guard', 'स्क्रीन शेयर']) &&
+    hasAny(['band', 'stop', 'off', 'roko', 'close', 'बंद', 'रोको'])
+  ) {
     return {
       type: 'screen-share-off',
-      reply: isHi ? 'Screen Share Guard band kar diya hai.' : 'Screen Share Guard stopped.',
+      reply: isHi ? 'स्क्रीन शेयर गार्ड बंद कर दिया।' : 'Screen Share Guard stopped.',
     };
   }
-  if (/\b(screen share|scam guard|screen guard|स्क्रीन शेयर)\b/.test(t) && /\b(on|start|chalu|karo|open|kholo|शुरू|चालू)\b/.test(t)) {
+  if (
+    hasAny(['screen share', 'scam guard', 'screen guard', 'स्क्रीन शेयर']) &&
+    hasAny(['on', 'start', 'chalu', 'karo', 'open', 'kholo', 'शुरू', 'चालू', 'ओपन'])
+  ) {
     return {
       type: 'screen-share-on',
       reply: isHi
-        ? 'Screen Share Guard shuru karne ke liye apni screen select kijiye.'
+        ? 'स्क्रीन शेयर शुरू करने के लिए अपनी स्क्रीन चुनें।'
         : 'Please pick a screen or tab to start Screen Share Guard.',
     };
   }
-  if (/\b(stop speaking|band karo|stop listening|chup|mute|quiet|close mic|mic band|चुप|बंद करो)\b/.test(t)) {
+  if (
+    hasAny([
+      'stop speaking',
+      'band karo',
+      'stop listening',
+      'chup',
+      'mute',
+      'quiet',
+      'close mic',
+      'mic band',
+      'चुप',
+      'बंद करो',
+      'स्टॉप',
+      'रुक जाओ',
+    ])
+  ) {
     return {
       type: 'stop',
-      reply: isHi ? `Theek hai, main ${pauseVerb}.` : 'Okay, stopped.',
+      reply: isHi ? `ठीक है, मैं ${pauseVerb}।` : 'Okay, stopped.',
     };
   }
 
-  const wantsOpen = /\b(kholo|open|show|dikhao|chalo|jao|go to|le chalo|launch|खोलो|दिखाओ)\b/.test(t);
-  if (wantsOpen) {
-    if (/\b(setting|settings|api key|api setting|account|profile|सेटिंग)\b/.test(t)) {
+  // Note: JS \b does NOT match Devanagari boundaries, so use substring matching for Hindi phrases!
+  const hasOpenIntent =
+    /\b(open|show|go to|launch|kholo|dikhao|chalo|jao)\b/.test(t) ||
+    hasAny(['ओपन', 'खोलो', 'खोल', 'दिखाओ', 'चलो', 'जाओ']);
+
+  // Direct tab phrases (exact/short phrases trigger even without explicit "open" word)
+  const isShortCommand = t.split(' ').length <= 4;
+  const allowMatch = hasOpenIntent || isShortCommand;
+
+  if (allowMatch) {
+    if (
+      hasAny([
+        'open setting',
+        'open settings',
+        'api setting',
+        'api settings',
+        'ओपन सेटिंग',
+        'सेटिंग्स',
+        'सेटिंग',
+      ]) ||
+      (hasOpenIntent && /\b(setting|settings|account|profile|api key)\b/.test(t)) ||
+      t === 'settings'
+    ) {
       return {
         type: 'settings',
-        reply: isHi ? `Settings ${openVerb}.` : 'Opening Settings.',
+        reply: isHi ? `सेटिंग्स ${openVerb}।` : 'Opening Settings.',
       };
     }
-    if (/\b(pricing|price|plan|upgrade|ultra|pro|प्राइस|अपग्रेड)\b/.test(t)) {
+    if (hasOpenIntent && (/\b(pricing|price|plan|upgrade|ultra|pro)\b/.test(t) || hasAny(['प्राइस', 'अपग्रेड', 'प्लान']))) {
       return {
         type: 'upgrade',
-        reply: isHi ? `Pricing aur Upgrade plans ${openVerb}.` : 'Opening Pricing and Upgrade plans.',
+        reply: isHi ? `प्राइसिंग और अपग्रेड ${openVerb}।` : 'Opening Pricing and Upgrade plans.',
       };
     }
-    if (/\b(ranking|rankings|leaderboard|रैंकिंग)\b/.test(t)) {
-      return { type: 'navigate', tab: 'rankings', reply: isHi ? `Rankings ${openVerb}.` : 'Opening Rankings.' };
+    if (
+      hasAny([
+        'open update',
+        'open updates',
+        'show updates',
+        'show update',
+        'ओपन अपडेट',
+        'ओपन अपडेट्स',
+        'अपडेट्स',
+        'अपडेट',
+      ]) ||
+      (hasOpenIntent && /\b(update|updates|news|changelog)\b/.test(t))
+    ) {
+      return {
+        type: 'navigate',
+        tab: 'updates',
+        reply: isHi ? `अपडेट्स ${openVerb}।` : 'Opening Updates.',
+      };
     }
-    if (/\b(safety|scam|threat|radar|सेफ्टी|रडार)\b/.test(t)) {
-      return { type: 'navigate', tab: 'safety', reply: isHi ? `Safety Radar ${openVerb}.` : 'Opening Safety Radar.' };
+    if (
+      hasAny([
+        'open ranking',
+        'open rankings',
+        'show rankings',
+        'show ranking',
+        'ओपन रैंकिंग',
+        'रैंकिंग्स',
+        'रैंकिंग',
+      ]) ||
+      (hasOpenIntent && /\b(ranking|rankings|leaderboard)\b/.test(t))
+    ) {
+      return {
+        type: 'navigate',
+        tab: 'rankings',
+        reply: isHi ? `रैंकिंग्स ${openVerb}।` : 'Opening Rankings.',
+      };
     }
-    if (/\b(prompt|प्रॉम्प्ट)\b/.test(t)) {
-      return { type: 'navigate', tab: 'prompt-studio', reply: isHi ? `Prompt Studio ${openVerb}.` : 'Opening Prompt Studio.' };
+    if (
+      hasAny([
+        'prompt studio',
+        'open prompt',
+        'प्रॉम्प्ट स्टूडियो',
+        'ओपन प्रॉम्प्ट',
+        'प्रॉम्प्ट',
+      ]) ||
+      (hasOpenIntent && /\bprompt\b/.test(t))
+    ) {
+      return {
+        type: 'navigate',
+        tab: 'prompt-studio',
+        reply: isHi ? `प्रॉम्प्ट स्टूडियो ${openVerb}।` : 'Opening Prompt Studio.',
+      };
     }
-    if (/\b(idea|ideas|vault|आइडिया)\b/.test(t)) {
-      return { type: 'navigate', tab: 'ideas-vault', reply: isHi ? `Ideas Vault ${openVerb}.` : 'Opening Ideas Vault.' };
+    if (
+      hasAny(['safety radar', 'open safety', 'सेफ्टी रडार', 'सेफ्टी', 'रडार']) ||
+      (hasOpenIntent && /\b(safety|scam|threat|radar)\b/.test(t)) ||
+      t === 'safety'
+    ) {
+      return {
+        type: 'navigate',
+        tab: 'safety',
+        reply: isHi ? `सेफ्टी रडार ${openVerb}।` : 'Opening Safety Radar.',
+      };
     }
-    if (/\b(home|overview|dashboard|होम)\b/.test(t)) {
-      return { type: 'navigate', tab: 'overview', reply: isHi ? `Home ${openVerb}.` : 'Opening Home.' };
+    if (
+      hasAny(['ideas vault', 'open ideas', 'आइडिया', 'आइडियाज']) ||
+      (hasOpenIntent && /\b(idea|ideas|vault)\b/.test(t)) ||
+      t === 'ideas'
+    ) {
+      return {
+        type: 'navigate',
+        tab: 'ideas-vault',
+        reply: isHi ? `आइडियाज वॉल्ट ${openVerb}।` : 'Opening Ideas Vault.',
+      };
     }
-    if (/\b(update|updates|news|changelog|अपडेट)\b/.test(t)) {
-      return { type: 'navigate', tab: 'updates', reply: isHi ? `Updates feed ${openVerb}.` : 'Opening Updates.' };
+    if (
+      hasAny(['ai iq', 'open quiz', 'क्विज़', 'क्विज']) ||
+      (hasOpenIntent && /\b(quiz|iq)\b/.test(t)) ||
+      t === 'quiz'
+    ) {
+      return {
+        type: 'navigate',
+        tab: 'ai-iq',
+        reply: isHi ? `एआई आईक्यू क्विज़ ${openVerb}।` : 'Opening AI IQ Quiz.',
+      };
     }
-    if (/\b(world|breakthrough)\b/.test(t)) {
-      return { type: 'navigate', tab: 'world-now', reply: isHi ? `World Now radar ${openVerb}.` : 'Opening World Now.' };
+    if (hasAny(['which ai', 'विच एआई']) || (hasOpenIntent && /\bcapabilit/.test(t))) {
+      return {
+        type: 'navigate',
+        tab: 'capabilities',
+        reply: isHi ? `विच एआई मैट्रिक्स ${openVerb}।` : 'Opening Which AI.',
+      };
     }
-    if (/\b(free|paid|tool|tools|directory|टूल)\b/.test(t)) {
-      return { type: 'navigate', tab: 'free-tools', reply: isHi ? `Free and Paid AI directory ${openVerb}.` : 'Opening Free and Paid AI directory.' };
+    if (hasOpenIntent && (/\b(home|overview|dashboard)\b/.test(t) || hasAny(['होम', 'डैशबोर्ड']))) {
+      return {
+        type: 'navigate',
+        tab: 'overview',
+        reply: isHi ? `होम ${openVerb}।` : 'Opening Home.',
+      };
     }
-    if (/\b(quiz|iq|क्विज़)\b/.test(t)) {
-      return { type: 'navigate', tab: 'ai-iq', reply: isHi ? `AI IQ Quiz ${openVerb}.` : 'Opening AI IQ Quiz.' };
+    if (hasOpenIntent && /\b(world|breakthrough)\b/.test(t)) {
+      return {
+        type: 'navigate',
+        tab: 'world-now',
+        reply: isHi ? `वर्ल्ड नाउ ${openVerb}।` : 'Opening World Now.',
+      };
     }
-    if (/\b(which ai|capabilit)\b/.test(t)) {
-      return { type: 'navigate', tab: 'capabilities', reply: isHi ? `Which AI matrix ${openVerb}.` : 'Opening Which AI.' };
+    if (hasOpenIntent && (/\b(free|paid|tool|tools|directory)\b/.test(t) || hasAny(['टूल', 'डायरेक्टरी']))) {
+      return {
+        type: 'navigate',
+        tab: 'free-tools',
+        reply: isHi ? `फ्री एंड पेड एआई डायरेक्टरी ${openVerb}।` : 'Opening Free and Paid AI directory.',
+      };
     }
   }
 
