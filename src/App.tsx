@@ -1089,6 +1089,7 @@ export default function App() {
                 <KpiStrip
               models={dataset.models}
               updates={dataset.updates}
+              lastSyncedAt={dataset.lastUpdatedAt}
               onInspectModel={(m) => {
                 setInspectedTool(null);
                 setInspectedModelId(m.id);
@@ -1149,6 +1150,7 @@ export default function App() {
             <KpiStrip
               models={dataset.models}
               updates={dataset.updates}
+              lastSyncedAt={dataset.lastUpdatedAt}
               onInspectModel={(m) => {
                 setInspectedTool(null);
                 setInspectedModelId(m.id);

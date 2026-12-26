@@ -1,5 +1,12 @@
 import { CalendarClock, Cpu, Gauge, Trophy } from 'lucide-react';
-import { formatDateShort, formatLatency, formatPrice } from '../lib/format';
+import {
+  formatDateShort,
+  formatLatency,
+  formatPrice,
+  formatSyncTimestampShort,
+  getTodayUtcIso,
+  isValidVerifiedReleaseDate,
+} from '../lib/format';
 import type { AIModel, ChangelogUpdate } from '../types/aiPulse';
 import { ProviderLogo } from './ProviderLogo';
 import { ToolLogo } from './ToolLogo';
@@ -7,6 +14,7 @@ import { ToolLogo } from './ToolLogo';
 interface KpiStripProps {
   models: AIModel[];
   updates: ChangelogUpdate[];
+  lastSyncedAt?: string | null;
   onInspectModel: (model: AIModel) => void;
   onJumpToUpdates: () => void;
   onJumpToRankings: () => void;
@@ -14,7 +22,7 @@ interface KpiStripProps {
 
 export function KpiStrip({
   models,
-  updates,
+  lastSyncedAt,
   onInspectModel,
   onJumpToUpdates,
   onJumpToRankings,
@@ -23,19 +31,17 @@ export function KpiStrip({
   const propCount = models.length - openCount;
   const providerCount = new Set(models.map((m) => m.providerId)).size;
 
-  // Latest release across models and updates
-  const latestModel = [...models].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))[0];
-  const latestUpdate = [...updates].sort((a, b) => b.date.localeCompare(a.date))[0];
-  const latestDate =
-    latestUpdate && (!latestModel || latestUpdate.date >= latestModel.releaseDate)
-      ? latestUpdate.date
-      : latestModel?.releaseDate ?? '2026-12-20';
-  const latestLabel =
-    latestUpdate && latestUpdate.date === latestDate
-      ? `${latestUpdate.provider} · ${latestUpdate.affectedModels[0] ?? latestUpdate.title}`
-      : latestModel
-      ? `${latestModel.provider} · ${latestModel.name}`
-      : 'No releases';
+  // Compute LATEST RELEASE DATE strictly from tracked models with a verified, non-null, non-future releaseDate.
+  // Never mix RSS/runtime changelog items (like Ollama updates) or crawl timestamps into this metric.
+  const todayUtc = getTodayUtcIso();
+  const latestModel = models
+    .filter((m) => isValidVerifiedReleaseDate(m.releaseDate, todayUtc))
+    .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))[0];
+  const latestDate = latestModel?.releaseDate ?? null;
+  const latestLabel = latestModel
+    ? `${latestModel.provider} · ${latestModel.name}`
+    : 'No verified release date';
+  const syncedLabel = formatSyncTimestampShort(lastSyncedAt);
 
   // #1 Overall chat/reasoning model by AA Intelligence Index v5.1 (fallback Arena Elo)
   const topModel = [...models].sort(
@@ -82,10 +88,10 @@ export function KpiStrip({
         </div>
       </button>
 
-      {/* 2. Latest Release Date */}
+      {/* 2. Latest Release Date (Strictly verified, non-null, non-future model launch dates) */}
       <button
         type="button"
-        onClick={onJumpToUpdates}
+        onClick={() => (latestModel ? onInspectModel(latestModel) : onJumpToUpdates())}
         className="surface-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:border-emerald-500/40"
       >
         <div className="flex items-start justify-between gap-2">
@@ -101,19 +107,17 @@ export function KpiStrip({
             <CalendarClock className="h-5 w-5" />
           </div>
         </div>
-        <p className="mt-4 flex items-center gap-1.5 truncate text-xs text-secondary" title={latestLabel}>
-          {(latestUpdate && latestUpdate.date === latestDate ? latestUpdate : latestModel) && (
-            <ProviderLogo
-              providerId={
-                (latestUpdate && latestUpdate.date === latestDate
-                  ? latestUpdate.providerId
-                  : latestModel!.providerId)
-              }
-              size="xs"
-            />
+        <div className="mt-4 space-y-1">
+          <p className="flex items-center gap-1.5 truncate text-xs text-secondary" title={latestLabel}>
+            {latestModel && <ProviderLogo providerId={latestModel.providerId} size="xs" />}
+            <span className="truncate">{latestLabel}</span>
+          </p>
+          {syncedLabel && (
+            <p className="truncate font-mono text-[10px] text-muted">
+              Last synced: {syncedLabel}
+            </p>
           )}
-          <span className="truncate">{latestLabel}</span>
-        </p>
+        </div>
       </button>
 
       {/* 3. #1 Overall Chat / Reasoning (Single AA v5.1 model, zero truncation) */}

@@ -53,15 +53,74 @@ export function formatLatency(seconds: number): string {
   return `${seconds.toFixed(2)}s`;
 }
 
-export function formatDateShort(isoDate: string): string {
-  const parts = isoDate.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+export function getTodayUtcIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Validates that a string is a real, non-future YYYY-MM-DD release date.
+ * Rejects missing values, placeholders, "null", invalid calendar dates, and future dates.
+ */
+export function isValidVerifiedReleaseDate(
+  raw: string | null | undefined,
+  maxUtcDate: string = getTodayUtcIso()
+): raw is string {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return false;
+  const [y, m, d] = trimmed.split('-').map(Number);
+  if (y < 2015 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  if (
+    parsed.getUTCFullYear() !== y ||
+    parsed.getUTCMonth() !== m - 1 ||
+    parsed.getUTCDate() !== d
+  ) {
+    return false;
+  }
+  return trimmed <= maxUtcDate;
+}
+
+/**
+ * Parses a Unix timestamp in seconds (e.g., OpenRouter `item.created`) into a verified
+ * UTC YYYY-MM-DD string. Returns null if missing, invalid, or in the future.
+ */
+export function parseVerifiedUnixTimestampToIso(
+  unixSeconds: unknown,
+  maxUtcDate: string = getTodayUtcIso()
+): string | null {
+  const num = Number(unixSeconds);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const dt = new Date(num * 1000);
+  if (Number.isNaN(dt.getTime())) return null;
+  const iso = dt.toISOString().slice(0, 10);
+  return isValidVerifiedReleaseDate(iso, maxUtcDate) ? iso : null;
+}
+
+export function formatDateShort(isoDate: string | null | undefined): string {
+  if (!isoDate || typeof isoDate !== 'string') return '—';
+  const trimmed = isoDate.trim().slice(0, 10);
+  const parts = trimmed.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return trimmed || '—';
   const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     timeZone: 'UTC',
+  });
+}
+
+export function formatSyncTimestampShort(isoTimestamp: string | null | undefined): string | null {
+  if (!isoTimestamp) return null;
+  const dt = new Date(isoTimestamp);
+  if (Number.isNaN(dt.getTime())) return null;
+  return dt.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
   });
 }
 

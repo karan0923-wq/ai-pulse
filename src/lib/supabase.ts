@@ -215,7 +215,10 @@ export async function fetchModelsFromSupabase(): Promise<AIModel[] | null> {
     provider: String(r.provider_name ?? r.provider_id),
     providerId: r.provider_id as AIModel['providerId'],
     family: String(r.family),
-    releaseDate: String(r.release_date),
+    releaseDate:
+      r.release_date && typeof r.release_date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(r.release_date)
+        ? r.release_date.slice(0, 10)
+        : '',
     intelligenceIndex: r.intelligence_index === null ? null : Number(r.intelligence_index),
     arenaElo: r.arena_elo === null ? null : Number(r.arena_elo),
     codingScore: r.coding_score === null ? null : Number(r.coding_score),

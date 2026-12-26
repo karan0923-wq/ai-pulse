@@ -568,9 +568,17 @@ function normalizeOpenRouterModels(
         : null;
     const contextWindow = Number(item.context_length ?? 0);
     const maxOutputTokens = Number(topProvider.max_completion_tokens ?? 32768) || 32768;
-    const releaseDate = item.created
-      ? new Date(Number(item.created) * 1000).toISOString().slice(0, 10)
-      : today;
+    // Never default missing/invalid/future release dates to "today" / sync time.
+    const createdNum = Number(item.created);
+    const rawCreatedIso =
+      Number.isFinite(createdNum) && createdNum > 0
+        ? new Date(createdNum * 1000).toISOString().slice(0, 10)
+        : null;
+    const verifiedReleaseDate =
+      rawCreatedIso && /^\d{4}-\d{2}-\d{2}$/.test(rawCreatedIso) && rawCreatedIso >= '2015-01-01' && rawCreatedIso <= today
+        ? rawCreatedIso
+        : null;
+    const releaseDate = verifiedReleaseDate ?? '';
 
     const matchedSeed =
       seedByApiSlug.get(modelSlug.toLowerCase()) ||
@@ -669,14 +677,14 @@ function normalizeOpenRouterModels(
       liveSynced: true,
     });
 
-    if (releaseUpdates.length < 6) {
+    if (verifiedReleaseDate && releaseUpdates.length < 6) {
       releaseUpdates.push({
-        id: `live-model-${hashId(meta.provider, cleanName, releaseDate)}`,
+        id: `live-model-${hashId(meta.provider, cleanName, verifiedReleaseDate)}`,
         title: `New model detected: ${meta.provider} — ${cleanName}`,
         provider: meta.provider,
         providerId: meta.providerId,
         categories: inferCategories(`${cleanName} ${desc} ${modalities.join(' ')}`),
-        date: releaseDate,
+        date: verifiedReleaseDate,
         impact: 'Major',
         summary:
           desc ||
@@ -690,13 +698,19 @@ function normalizeOpenRouterModels(
     }
   }
 
-  // Accumulate persisted discovered models across syncs (newest first, capped cleanly at 40)
+  // Accumulate persisted discovered models across syncs (verified dates newest-first, missing dates last)
   const mergedById = new Map<string, AIModel>();
   for (const m of [...newlyAddedModels, ...previouslyDiscovered]) {
     if (!mergedById.has(m.id)) mergedById.set(m.id, m);
   }
   const allDiscoveredModels = Array.from(mergedById.values())
-    .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
+    .sort((a, b) => {
+      const aValid = Boolean(a.releaseDate && a.releaseDate <= today);
+      const bValid = Boolean(b.releaseDate && b.releaseDate <= today);
+      if (aValid && !bValid) return -1;
+      if (!aValid && bValid) return 1;
+      return b.releaseDate.localeCompare(a.releaseDate);
+    })
     .slice(0, 40);
 
   return {
