@@ -1068,7 +1068,8 @@ export async function askVoiceAssistantWithByok(
   query: string,
   language: 'hinglish' | 'english',
   topModelSummary: string,
-  gender: 'female' | 'male' = 'female'
+  gender: 'female' | 'male' = 'female',
+  imageDataUrl?: string | null
 ): Promise<{ reply: string; usedModel?: string }> {
   const genderRule =
     language === 'hinglish'
@@ -1085,21 +1086,53 @@ export async function askVoiceAssistantWithByok(
     langRule,
     genderRule,
     'Understand questions spoken in English, Hindi, or Hinglish seamlessly.',
-    'Keep your answer crisp (2 to 3 spoken sentences max, no markdown, no bullets, no emojis).',
+    imageDataUrl
+      ? 'The user shared their current screen or a screenshot. Look closely at what is visible on screen and answer accurately in 2 to 3 concise spoken sentences.'
+      : 'Keep your answer crisp (2 to 3 spoken sentences max, no markdown, no bullets, no emojis).',
     topModelSummary ? `Current dashboard context: ${topModelSummary}` : '',
     `User said: "${query}"`,
   ]
     .filter(Boolean)
     .join('\n');
 
-  const callResult =
-    config.provider === 'gemini'
-      ? await callGeminiDirect(config, instruction, false)
-      : await callOpenAiCompatibleDirect(
-          config,
-          [{ role: 'user', content: instruction }],
-          180
-        );
+  let callResult: DirectCallResult;
+  if (imageDataUrl && config.provider !== 'groq') {
+    const base64 = imageDataUrl.split(',')[1] ?? '';
+    const mimeMatch = imageDataUrl.match(/^data:([^;]+);base64,/);
+    const mimeType = mimeMatch?.[1] || 'image/jpeg';
+    callResult =
+      config.provider === 'gemini'
+        ? await callGeminiDirect(
+            config,
+            [
+              { type: 'text', text: instruction },
+              { type: 'image', data: base64, mime_type: mimeType },
+            ],
+            false
+          )
+        : await callOpenAiCompatibleDirect(
+            config,
+            [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: instruction },
+                  { type: 'image_url', image_url: { url: imageDataUrl } },
+                ],
+              },
+            ],
+            260
+          );
+  } else {
+    callResult =
+      config.provider === 'gemini'
+        ? await callGeminiDirect(config, instruction, false)
+        : await callOpenAiCompatibleDirect(
+            config,
+            [{ role: 'user', content: instruction }],
+            180
+          );
+  }
 
   return {
     reply: callResult.text.replace(/[*_`#]+/g, '').trim(),

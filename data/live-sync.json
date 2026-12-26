@@ -1,6 +1,6 @@
 {
-  "lastSyncAt": "2026-12-26T09:20:06.307Z",
-  "durationMs": 1507,
+  "lastSyncAt": "2026-12-26T09:40:06.065Z",
+  "durationMs": 1086,
   "pricePatches": [
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -940,22 +940,6 @@
       "sourceTag": "OpenAI News Official RSS"
     },
     {
-      "id": "live-afaa2a8c2fb843",
-      "title": "Bringing real-time security oversight to AI agents",
-      "provider": "Google",
-      "providerId": "google",
-      "categories": [
-        "Agents"
-      ],
-      "date": "2026-12-22",
-      "impact": "Standard",
-      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
-      "affectedModels": [],
-      "metricBadge": "Live RSS",
-      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-      "sourceTag": "Google DeepMind Blog RSS"
-    },
-    {
       "id": "live-f77c3442df7b50",
       "title": "Claude Code v2.1.356",
       "provider": "Anthropic",
@@ -992,6 +976,22 @@
       "metricBadge": "v2.1.355",
       "officialUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.355",
       "sourceTag": "Anthropic Claude Code Releases"
+    },
+    {
+      "id": "live-afaa2a8c2fb843",
+      "title": "Bringing real-time security oversight to AI agents",
+      "provider": "Google",
+      "providerId": "google",
+      "categories": [
+        "Agents"
+      ],
+      "date": "2026-12-22",
+      "impact": "Standard",
+      "summary": "An early assessment of Google DeepMind’s built-in security oversight agent.",
+      "affectedModels": [],
+      "metricBadge": "Live RSS",
+      "officialUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "sourceTag": "Google DeepMind Blog RSS"
     },
     {
       "id": "live-9511ef03daf4d5",
@@ -1542,11 +1542,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "openrouter-json",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.119Z",
+      "lastRun": "2026-12-26T09:40:05.294Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 32,
       "httpStatus": 200,
-      "durationMs": 315,
+      "durationMs": 313,
       "error": null
     },
     {
@@ -1558,11 +1558,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.233Z",
+      "lastRun": "2026-12-26T09:40:05.418Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 426,
+      "durationMs": 436,
       "error": null
     },
     {
@@ -1574,11 +1574,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.773Z",
+      "lastRun": "2026-12-26T09:40:05.642Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 963,
+      "durationMs": 658,
       "error": null
     },
     {
@@ -1590,11 +1590,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.943Z",
+      "lastRun": "2026-12-26T09:40:06.065Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 1131,
+      "durationMs": 1080,
       "error": null
     },
     {
@@ -1606,11 +1606,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.567Z",
+      "lastRun": "2026-12-26T09:40:05.670Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 752,
+      "durationMs": 684,
       "error": null
     },
     {
@@ -1622,11 +1622,11 @@
       "cadence": "Every 15 min",
       "parserStrategy": "rss-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.406Z",
+      "lastRun": "2026-12-26T09:40:05.547Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 5,
       "httpStatus": 200,
-      "durationMs": 588,
+      "durationMs": 560,
       "error": null
     },
     {
@@ -1638,11 +1638,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:06.307Z",
+      "lastRun": "2026-12-26T09:40:05.836Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 1486,
+      "durationMs": 849,
       "error": null
     },
     {
@@ -1654,11 +1654,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.940Z",
+      "lastRun": "2026-12-26T09:40:05.726Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 1119,
+      "durationMs": 738,
       "error": null
     },
     {
@@ -1670,11 +1670,11 @@
       "cadence": "Every 30 min",
       "parserStrategy": "atom-xml",
       "enabled": true,
-      "lastRun": "2026-12-26T09:20:05.953Z",
+      "lastRun": "2026-12-26T09:40:05.719Z",
       "lastStatus": "ok",
       "sampleItemsDetected": 4,
       "httpStatus": 200,
-      "durationMs": 1131,
+      "durationMs": 731,
       "error": null
     }
   ],

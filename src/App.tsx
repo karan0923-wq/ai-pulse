@@ -144,6 +144,7 @@ export default function App() {
   const [screenStatus, setScreenStatus] = useState<string | null>(null);
   const [screenAlert, setScreenAlert] = useState<string | null>(null);
   const screenStreamRef = useRef<MediaStream | null>(null);
+  const screenVideoRef = useRef<HTMLVideoElement | null>(null);
   const screenTimerRef = useRef<number | null>(null);
   const screenBusyRef = useRef(false);
   const openUpgradeModal = useCallback((tier: PaidTierId = 'ultra') => {
@@ -194,9 +195,33 @@ export default function App() {
       screenStreamRef.current.getTracks().forEach((t) => t.stop());
       screenStreamRef.current = null;
     }
+    if (screenVideoRef.current) {
+      screenVideoRef.current.srcObject = null;
+      screenVideoRef.current = null;
+    }
     setScreenSharing(false);
     setScreenStatus('Screen Share Guard stopped. No frames were stored.');
     setScreenAlert(null);
+  }, []);
+
+  const captureCurrentScreenFrame = useCallback((): string | null => {
+    const video = screenVideoRef.current;
+    if (!screenStreamRef.current || !video || video.videoWidth === 0 || video.videoHeight === 0) {
+      return null;
+    }
+    try {
+      const canvas = document.createElement('canvas');
+      const targetW = Math.min(960, video.videoWidth);
+      const targetH = Math.round((video.videoHeight / video.videoWidth) * targetW);
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.drawImage(video, 0, 0, targetW, targetH);
+      return canvas.toDataURL('image/jpeg', 0.68);
+    } catch {
+      return null;
+    }
   }, []);
 
   const startScreenShareGuard = useCallback(async () => {
@@ -215,7 +240,7 @@ export default function App() {
     }
 
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
       screenStreamRef.current = stream;
       setScreenSharing(true);
       setScreenAlert(null);
@@ -225,6 +250,7 @@ export default function App() {
       video.srcObject = stream;
       video.muted = true;
       await video.play().catch(() => {});
+      screenVideoRef.current = video;
 
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -1548,12 +1574,14 @@ export default function App() {
         topModelSummary={topModelSummary}
         screenSharing={screenSharing}
         screenAlert={screenAlert}
+        onCaptureScreenFrame={captureCurrentScreenFrame}
         onNavigate={handleTabChange}
         onOpenUpgrade={() => openUpgradeModal('ultra')}
         onOpenApiSettings={() => {
           setByokConfig(loadByokConfig());
           setApiSettingsOpen(true);
         }}
+        onOpenInstall={() => setInstallOpen(true)}
         onStartScreenShare={() => void startScreenShareGuard()}
         onStopScreenShare={stopScreenShareGuard}
       />

@@ -101,6 +101,9 @@ export function AccountSettingsModal({
   const [deviceRows, setDeviceRows] = useState<DeviceSignInRecord[]>([]);
   const [deviceSource, setDeviceSource] = useState<'supabase' | 'local'>('local');
   const [loadingDevices, setLoadingDevices] = useState(false);
+  const [deviceError, setDeviceError] = useState<string | null>(null);
+
+  const owner = isOwnerAccount(user);
 
   // Reset draft fields & active tab only when modal transitions closed -> open
   // so Save Profile feedback and Owner Panel mode switches stay visible.
@@ -125,26 +128,21 @@ export function AccountSettingsModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open || !user) return null;
-
-  const owner = isOwnerAccount(user);
-  const effectivePlan = getEffectivePlan(user);
-  const planLabel = getPlanDisplayLabel(effectivePlan);
-  const proEnabled = hasProAccess(user);
-  const ultraEnabled = hasUltraAccess(user);
-  const adminEnabled = canAccessAdminControls(user);
-  const indiaActive = isIndiaRegionActive(regionOverride);
-  const pendingCount = paymentRequests.filter((r) => r.status === 'pending').length;
-
   useEffect(() => {
-    if (!open || !owner || section !== 'owner') return;
+    if (!open || !user || !owner || section !== 'owner') return;
     let cancelled = false;
     setLoadingDevices(true);
+    setDeviceError(null);
     void fetchAllDeviceSignIns()
       .then((res) => {
         if (cancelled) return;
-        setDeviceRows(res.rows);
-        setDeviceSource(res.source);
+        setDeviceRows(Array.isArray(res?.rows) ? res.rows : []);
+        setDeviceSource(res?.source === 'supabase' ? 'supabase' : 'local');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setDeviceRows([]);
+        setDeviceError('Could not load sign-in logs right now.');
       })
       .finally(() => {
         if (!cancelled) setLoadingDevices(false);
@@ -152,9 +150,20 @@ export function AccountSettingsModal({
     return () => {
       cancelled = true;
     };
-  }, [open, owner, section]);
+  }, [open, user, owner, section]);
 
-  const uniqueUsersCount = new Set(deviceRows.map((r) => r.email.toLowerCase())).size;
+  if (!open || !user) return null;
+
+  const effectivePlan = getEffectivePlan(user);
+  const planLabel = getPlanDisplayLabel(effectivePlan);
+  const proEnabled = hasProAccess(user);
+  const ultraEnabled = hasUltraAccess(user);
+  const adminEnabled = canAccessAdminControls(user);
+  const indiaActive = isIndiaRegionActive(regionOverride);
+  const pendingCount = (paymentRequests ?? []).filter((r) => r.status === 'pending').length;
+  const uniqueUsersCount = new Set(
+    (deviceRows ?? []).map((r) => (r?.email ?? '').toLowerCase()).filter(Boolean)
+  ).size;
 
   const toggleFocus = (area: AiFocusArea) => {
     setFocusAreas((prev) =>
@@ -559,6 +568,10 @@ export function AccountSettingsModal({
                 {loadingDevices ? (
                   <div className="rounded-xl border border-subtle bg-[color:var(--bg-elevated)]/40 p-3 text-center text-[11px] text-muted">
                     Loading sign-in logs...
+                  </div>
+                ) : deviceError ? (
+                  <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-center text-[11px] text-rose-500 dark:text-rose-300">
+                    {deviceError}
                   </div>
                 ) : deviceRows.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-subtle bg-[color:var(--bg-elevated)]/40 p-3 text-center text-[11px] text-muted">

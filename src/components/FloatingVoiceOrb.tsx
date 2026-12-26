@@ -1,17 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
+  Camera,
   KeyRound,
+  Lock,
   Mic,
   MicOff,
+  MonitorCheck,
   MonitorOff,
   ShieldAlert,
   Sparkles,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { askVoiceAssistantWithByok, loadByokConfig } from '../lib/byokClient';
 import { cn } from '../lib/format';
 import {
   ensureVoicesLoaded,
+  isScreenShareSupported,
   isSpeechRecognitionSupported,
   parseDirectNavigationCommand,
   queryInAppKnowledge,
@@ -50,11 +55,21 @@ interface FloatingVoiceOrbProps {
   topModelSummary: string;
   screenSharing: boolean;
   screenAlert: string | null;
+  onCaptureScreenFrame: () => string | null;
   onNavigate: (tab: ActiveTab) => void;
   onOpenUpgrade: () => void;
   onOpenApiSettings: () => void;
+  onOpenInstall: () => void;
   onStartScreenShare: () => void;
   onStopScreenShare: () => void;
+}
+
+function isRunningAsInstalledPwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    Boolean((window.navigator as { standalone?: boolean }).standalone)
+  );
 }
 
 export function FloatingVoiceOrb({
@@ -65,12 +80,15 @@ export function FloatingVoiceOrb({
   topModelSummary,
   screenSharing,
   screenAlert,
+  onCaptureScreenFrame,
   onNavigate,
   onOpenUpgrade,
   onOpenApiSettings,
+  onOpenInstall,
   onStartScreenShare,
   onStopScreenShare,
 }: FloatingVoiceOrbProps) {
+  const [panelOpen, setPanelOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [handsFreeActive, setHandsFreeActive] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -78,9 +96,11 @@ export function FloatingVoiceOrb({
   const [transcript, setTranscript] = useState('');
   const [reply, setReply] = useState<string | null>(null);
   const [micHint, setMicHint] = useState<string | null>(null);
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [showConnectApi, setShowConnectApi] = useState(false);
   const [effectiveMode, setEffectiveMode] = useState<'basic' | 'ai'>('basic');
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const recogRef = useRef<SpeechRecognitionInstance | null>(null);
   const userWantsListeningRef = useRef(false);
   const isSpeakingRef = useRef(false);
@@ -94,6 +114,15 @@ export function FloatingVoiceOrb({
   toolsRef.current = freeTools;
   const topSummaryRef = useRef(topModelSummary);
   topSummaryRef.current = topModelSummary;
+  const attachedImageRef = useRef<string | null>(attachedImage);
+  attachedImageRef.current = attachedImage;
+  const screenSharingRef = useRef(screenSharing);
+  screenSharingRef.current = screenSharing;
+  const captureFrameRef = useRef(onCaptureScreenFrame);
+  captureFrameRef.current = onCaptureScreenFrame;
+
+  const isInstalledPwa = isRunningAsInstalledPwa();
+  const shareApiSupported = isScreenShareSupported();
 
   const clearResumeTimer = useCallback(() => {
     if (resumeTimerRef.current !== null) {
@@ -150,7 +179,6 @@ export function FloatingVoiceOrb({
     [clearResumeTimer]
   );
 
-  // Speaks reply with mic strictly paused during TTS, then resumes 350ms after onend
   const speakReply = useCallback(
     (text: string, suggestApi = false) => {
       teardownRecognition();
@@ -180,7 +208,6 @@ export function FloatingVoiceOrb({
       const clean = text.trim();
       if (!clean || isSpeakingRef.current || isBusyRef.current) return;
 
-      // Immediately pause mic so assistant NEVER listens to itself
       teardownRecognition();
       clearResumeTimer();
 
@@ -188,7 +215,11 @@ export function FloatingVoiceOrb({
       const cfg = loadByokConfig();
       const hasByok = Boolean(cfg.apiKey.trim());
 
-      // 1. Direct instant navigation / control command (works in English, Hinglish, Hindi)
+      // Capture live video frame OR attached screenshot for Gemini Vision
+      const liveFrame = screenSharingRef.current ? captureFrameRef.current() : null;
+      const frameToSend = liveFrame || attachedImageRef.current || null;
+
+      // 1. Direct instant navigation / control command
       const directCmd = parseDirectNavigationCommand(
         clean,
         activePrefs.language,
@@ -203,14 +234,20 @@ export function FloatingVoiceOrb({
         }
         if (directCmd.type === 'navigate') onNavigate(directCmd.tab);
         else if (directCmd.type === 'upgrade') onOpenUpgrade();
-        else if (directCmd.type === 'screen-share-on') onStartScreenShare();
-        else if (directCmd.type === 'screen-share-off') onStopScreenShare();
+        else if (directCmd.type === 'screen-share-on') {
+          if (isRunningAsInstalledPwa() && isScreenShareSupported()) {
+            onStartScreenShare();
+          } else {
+            speakReply('Install the app from Settings to unlock Screen Share, or attach a screenshot below.');
+            return;
+          }
+        } else if (directCmd.type === 'screen-share-off') onStopScreenShare();
         speakReply(directCmd.reply);
         return;
       }
 
-      // 2. Smart AI Mode (with BYOK API Key) -> Full Gemini-like conversation
-      if (activePrefs.mode === 'ai' && hasByok) {
+      // 2. API-Key Gated Full AI Mode (with Gemini Vision frame if sharing/attached!)
+      if (hasByok && (activePrefs.mode === 'ai' || Boolean(frameToSend))) {
         setEffectiveMode('ai');
         isBusyRef.current = true;
         setBusyAi(true);
@@ -221,7 +258,8 @@ export function FloatingVoiceOrb({
             clean,
             activePrefs.language,
             topSummaryRef.current,
-            activePrefs.gender
+            activePrefs.gender,
+            frameToSend
           );
           isBusyRef.current = false;
           setBusyAi(false);
@@ -230,11 +268,23 @@ export function FloatingVoiceOrb({
         } catch {
           isBusyRef.current = false;
           setBusyAi(false);
-          // Graceful fallback to in-app knowledge brain
         }
       }
 
-      // 3. In-App Knowledge Brain (searches ALL live models + Free/Paid AI tools)
+      // If user attached a screenshot or is sharing without an API key -> prompt to connect key
+      if (frameToSend && !hasByok) {
+        speakReply(
+          activePrefs.language === 'hinglish'
+            ? activePrefs.gender === 'female'
+              ? 'Screen dekhne aur jawab dene ke liye apni Gemini API key connect karein — main turant help karungi!'
+              : 'Screen dekhne aur jawab dene ke liye apni Gemini API key connect karein — main turant help karunga!'
+            : 'Please connect your Gemini API key so I can see your screen and answer accurately.',
+          true
+        );
+        return;
+      }
+
+      // 3. Built-in In-App Knowledge Brain (No API Key)
       setEffectiveMode('basic');
       const knowledgeReply = queryInAppKnowledge(
         clean,
@@ -252,7 +302,10 @@ export function FloatingVoiceOrb({
         else if (knowledgeReply.type === 'upgrade') onOpenUpgrade();
         else if (knowledgeReply.type === 'screen-share-on') onStartScreenShare();
         else if (knowledgeReply.type === 'screen-share-off') onStopScreenShare();
-        speakReply(knowledgeReply.reply, Boolean(knowledgeReply.type === 'reply' && knowledgeReply.suggestApi));
+        speakReply(
+          knowledgeReply.reply,
+          Boolean(knowledgeReply.type === 'reply' && knowledgeReply.suggestApi)
+        );
         return;
       }
 
@@ -292,7 +345,6 @@ export function FloatingVoiceOrb({
 
     teardownRecognition();
     const recog = new Ctor();
-    // Always use hi-IN when Hinglish is chosen; en-IN understands English + Indian phrasing cleanly
     recog.lang = prefsRef.current.language === 'hinglish' ? 'hi-IN' : 'en-IN';
     recog.interimResults = true;
     recog.continuous = true;
@@ -335,7 +387,6 @@ export function FloatingVoiceOrb({
     recog.onend = () => {
       recogRef.current = null;
       setListening(false);
-      // Auto-restart smoothly ONLY while user keeps continuous mode ON
       if (userWantsListeningRef.current && !isSpeakingRef.current && !isBusyRef.current) {
         scheduleResume(350);
       }
@@ -354,6 +405,7 @@ export function FloatingVoiceOrb({
   startRecognitionInstanceRef.current = startRecognitionInstance;
 
   const toggleHandsFree = () => {
+    setPanelOpen(true);
     if (userWantsListeningRef.current) {
       stopAll();
       return;
@@ -366,11 +418,25 @@ export function FloatingVoiceOrb({
     startRecognitionInstance();
   };
 
+  const handleFileSelected = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAttachedImage(reader.result);
+        setPanelOpen(true);
+        setReply('Screenshot attached! Tap the mic and ask anything about it.');
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   useEffect(() => {
     ensureVoicesLoaded();
   }, []);
 
-  // Immediately cancel ongoing TTS if user changes Language, Gender, or disables orb
   useEffect(() => {
     stopSpeaking();
     isSpeakingRef.current = false;
@@ -381,27 +447,36 @@ export function FloatingVoiceOrb({
   useEffect(() => {
     const cfg = loadByokConfig();
     setEffectiveMode(prefs.mode === 'ai' && cfg.apiKey.trim() ? 'ai' : 'basic');
-  }, [prefs.mode, visible]);
+  }, [prefs.mode, visible, panelOpen]);
 
   useEffect(() => {
-    if (!visible) {
-      stopAll();
-    }
+    if (!visible) stopAll();
   }, [visible, stopAll]);
 
   if (!visible && !screenSharing) return null;
 
   return (
     <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-[60] flex flex-col items-end gap-2 md:bottom-5 md:right-5">
+      {/* Hidden screenshot upload input (mobile fallback for Screen Share) */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleFileSelected}
+        className="hidden"
+        aria-label="Capture or upload screenshot"
+      />
+
       {/* Screen-Share Active Status Pill */}
       {screenSharing && (
         <button
           type="button"
           onClick={onStopScreenShare}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-rose-400/55 bg-[#1a0b12]/90 px-3.5 py-1.5 text-[11px] font-bold text-rose-200 shadow-lg shadow-rose-950/50 backdrop-blur-xl transition hover:bg-rose-600 hover:text-white"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-rose-400/55 bg-[#1a0b12]/92 px-3.5 py-1.5 text-[11px] font-bold text-rose-200 shadow-lg shadow-rose-950/50 backdrop-blur-xl transition hover:bg-rose-600 hover:text-white"
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
-          <span>Watching Screen — Stop Anytime</span>
+          <span>Watching Screen — Stop Sharing</span>
           <MonitorOff className="h-3.5 w-3.5" />
         </button>
       )}
@@ -414,29 +489,128 @@ export function FloatingVoiceOrb({
         </div>
       )}
 
-      {/* Live Transcript / Reply Popover */}
-      {(transcript || reply || micHint || busyAi || showConnectApi) && visible && (
-        <div className="glass-panel-dark animate-fade-up max-w-[280px] space-y-2 rounded-2xl px-3.5 py-3 text-[11.5px] text-white shadow-2xl">
-          {transcript && (
-            <p className="truncate font-mono text-[10px] text-slate-400">“{transcript}”</p>
-          )}
-          {micHint ? (
-            <p className="leading-snug text-amber-200">{micHint}</p>
-          ) : (
-            <p className="leading-snug text-slate-100">{busyAi ? 'Thinking...' : reply}</p>
-          )}
-          {showConnectApi && (
-            <button
-              type="button"
-              onClick={onOpenApiSettings}
-              className="neon-pill-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Connect API Key
-            </button>
-          )}
-        </div>
-      )}
+      {/* Gemini-Live-Style Corner Assistant Panel */}
+      {(panelOpen || transcript || reply || micHint || busyAi || attachedImage || showConnectApi) &&
+        visible && (
+          <div className="glass-panel-dark animate-fade-up w-[min(300px,calc(100vw-32px))] space-y-2.5 rounded-2xl p-3.5 text-[11.5px] text-white shadow-2xl">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-[#A78BFA]" />
+                <span className="font-display text-xs font-bold text-white">AI Pulse Live</span>
+                <span className="rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-slate-300">
+                  {effectiveMode === 'ai' ? 'AI Vision' : 'Local'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPanelOpen(false)}
+                aria-label="Collapse assistant panel"
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {attachedImage && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#00E5A0]/35 bg-[#00E5A0]/10 p-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <img
+                    src={attachedImage}
+                    alt="Attached screenshot preview"
+                    className="h-9 w-9 shrink-0 rounded-lg border border-white/15 object-cover"
+                  />
+                  <span className="truncate text-[10.5px] font-semibold text-[#00E5A0]">
+                    Screenshot ready
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAttachedImage(null)}
+                  aria-label="Remove attached screenshot"
+                  className="rounded-md p-1 text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+
+            {transcript && (
+              <p className="truncate font-mono text-[10px] text-slate-400">“{transcript}”</p>
+            )}
+
+            {micHint ? (
+              <p className="leading-snug text-amber-200">{micHint}</p>
+            ) : busyAi ? (
+              <p className="leading-snug text-[#C4B5FD]">Thinking...</p>
+            ) : reply ? (
+              <p className="leading-snug text-slate-100">{reply}</p>
+            ) : (
+              <p className="leading-snug text-slate-400">
+                Tap the mic to speak, or share your screen / attach a screenshot.
+              </p>
+            )}
+
+            {/* Screen Share (Installed PWA Only) + Mobile Screenshot Fallback */}
+            <div className="space-y-1.5 border-t border-white/10 pt-2">
+              {isInstalledPwa ? (
+                shareApiSupported ? (
+                  screenSharing ? (
+                    <button
+                      type="button"
+                      onClick={onStopScreenShare}
+                      className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-rose-500"
+                    >
+                      <MonitorOff className="h-3.5 w-3.5" />
+                      Stop Sharing
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onStartScreenShare}
+                      className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-200 transition hover:bg-sky-500/25"
+                    >
+                      <MonitorCheck className="h-3.5 w-3.5" />
+                      Share Entire Screen
+                    </button>
+                  )
+                ) : (
+                  <p className="text-[10px] leading-snug text-amber-200">
+                    Screen sharing is not supported on this mobile browser — use Capture / Upload Screenshot below.
+                  </p>
+                )
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenInstall}
+                  className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:border-[#7C5CFC]/50 hover:text-white"
+                >
+                  <Lock className="h-3 w-3 text-[#A78BFA]" />
+                  <span>Install the app from Settings to unlock Screen Share.</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/[0.12]"
+              >
+                <Camera className="h-3.5 w-3.5 text-[#00E5A0]" />
+                Capture / Upload Screenshot
+              </button>
+            </div>
+
+            {showConnectApi && (
+              <button
+                type="button"
+                onClick={onOpenApiSettings}
+                className="neon-pill-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+                Connect API Key
+              </button>
+            )}
+          </div>
+        )}
 
       {/* Orb Row */}
       {visible && (
@@ -463,7 +637,7 @@ export function FloatingVoiceOrb({
               type="button"
               onClick={toggleHandsFree}
               aria-label={handsFreeActive ? 'Stop continuous voice assistant' : 'Start continuous voice assistant'}
-              title={handsFreeActive ? 'Continuous mode ON — tap to stop' : 'Tap to start hands-free continuous mode'}
+              title={handsFreeActive ? 'Continuous mode ON — tap to stop' : 'Tap to start hands-free voice assistant'}
               className={cn(
                 'relative flex h-14 w-14 touch-manipulation select-none items-center justify-center rounded-full border text-white backdrop-blur-xl transition active:scale-95 hover:scale-105',
                 handsFreeActive || speaking || listening
