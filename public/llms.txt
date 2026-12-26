@@ -1,0 +1,29 @@
+# AI Pulse
+
+> Live frontier AI model tracker, verified release-date observatory, benchmarks/rankings dashboard, Master Prompt Studio, and link safety checker — hosted at https://aipulseweb.in.
+
+AI Pulse helps developers, creators, students, and AI enthusiasts track major proprietary and open-weights AI models from OpenAI, Google DeepMind, Anthropic, Meta, xAI, DeepSeek, Mistral, Alibaba (Qwen), Moonshot AI (Kimi), Cohere, Perplexity, Amazon, Microsoft, Nvidia, and more.
+
+## Key Sections & Features
+
+- **Home & KPI Strip:** Total tracked models, latest verified official release date/timestamp (strictly separated from aggregator pricing updates and app sync time), #1 overall reasoning model, and fastest low-latency option.
+- **Rankings & Benchmarks Table:** Sortable and filterable table covering Intelligence Index, Arena Elo, Coding, Vision, Context Window, TTFT latency, throughput, pricing per 1M tokens, and license type (Proprietary vs. Open-Weights).
+- **Updates & Changelog Feed:** Real-time model launches, feature drops, and pricing changes sourced from official RSS/Atom feeds and OpenRouter Auto-Radar, with optional browser push notifications via Service Worker.
+- **Which AI (Capability Matrix):** Practical "Which AI for what" comparison across deep research, coding agents, long context, image/video, voice, and low-cost workloads.
+- **Free & Paid AI Directory:** Searchable catalog of free, freemium, open-source, and paid AI tools using strict full-query AND matching.
+- **AI Prompt Studio (BYOK):** Converts rough ideas into structured Master Prompts and analyzes images into recreation prompts using the user's own Gemini, Groq, or OpenAI-compatible API key stored strictly inside browser localStorage.
+- **Safety Radar:** Client-side heuristic URL risk scanner, trusted-platform allowlist, GitHub repository safety checker, and optional BYOK Threat Intelligence integrations (Google Safe Browsing, VirusTotal, URLScan.io).
+- **Ideas Vault:** Curated practical AI, content, media, freelancing, and automation ideas plus an interactive interest-finder wizard.
+- **AI IQ Quiz:** Dynamic interactive quiz testing modern AI awareness with category breakdown charts and explanations.
+
+## Privacy & Architecture
+
+- Privacy-first PWA with both Obsidian Dark and Porcelain Light frosted-glass themes.
+- BYOK API keys and prompt history stay strictly inside the user's browser `localStorage`.
+- Optional Google Sign-In / Email authentication via Supabase for account preferences, update alerts, and plan access.
+
+## Useful Links
+
+- Website: https://aipulseweb.in/
+- Sitemap: https://aipulseweb.in/sitemap.xml
+- Robots: https://aipulseweb.in/robots.txt

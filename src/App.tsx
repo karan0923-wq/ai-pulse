@@ -51,6 +51,7 @@ import { SchemaPipelineView } from './components/SchemaPipelineView';
 import { SecurityPrivacyView } from './components/SecurityPrivacyView';
 import { SidebarNav } from './components/SidebarNav';
 import { TermsOfServiceModal } from './components/TermsOfServiceModal';
+import { ThemePickerModal } from './components/ThemePickerModal';
 import { UpdateAlertsOptInModal } from './components/UpdateAlertsOptInModal';
 import { UpdatesFeed } from './components/UpdatesFeed';
 import { UpgradeProModal } from './components/UpgradeProModal';
@@ -501,6 +502,7 @@ export default function App() {
       if (pollTimer !== null) window.clearInterval(pollTimer);
     };
   }, [currentUser?.email]);
+  const [themePickerOpen, setThemePickerOpen] = useState(false);
   const [optInAlertsOpen, setOptInAlertsOpen] = useState(false);
   const [optInLocationOpen, setOptInLocationOpen] = useState(false);
   const [optInLocationBusy, setOptInLocationBusy] = useState(false);
@@ -1206,27 +1208,57 @@ export default function App() {
   // Never mount the Home dashboard behind the loader for unauthenticated or Landing visitors
   const showingLanding = showEntryScreen || !currentUser;
 
-  // Automatically show lightweight notification opt-in popup after login / sign-up
+  // First-time login Theme Picker popup (Porcelain Light vs Obsidian Dark)
   useEffect(() => {
     if (!currentUser || showingLanding || signInOpen || onboardingOpen) return;
+    try {
+      if (localStorage.getItem('theme_chosen') === 'true') return;
+    } catch {
+      return;
+    }
+    setThemePickerOpen(true);
+  }, [currentUser, showingLanding, signInOpen, onboardingOpen]);
+
+  const handleSelectInitialTheme = useCallback((picked: 'light' | 'dark') => {
+    setTheme(picked);
+    try {
+      localStorage.setItem('theme_chosen', 'true');
+    } catch {
+      // Ignore storage limits
+    }
+    setThemePickerOpen(false);
+  }, []);
+
+  // Automatically show lightweight notification opt-in popup after login / sign-up (after theme picker)
+  useEffect(() => {
+    if (!currentUser || showingLanding || signInOpen || onboardingOpen || themePickerOpen) return;
     if (promptedAlertsForSessionRef.current) return;
     if (shouldShowUpdateOptInModal()) {
       promptedAlertsForSessionRef.current = true;
       const t = window.setTimeout(() => setOptInAlertsOpen(true), 800);
       return () => window.clearTimeout(t);
     }
-  }, [currentUser, showingLanding, signInOpen, onboardingOpen]);
+  }, [currentUser, showingLanding, signInOpen, onboardingOpen, themePickerOpen]);
 
   // Decoupled Location Opt-In: show even if Notifications were already allowed or dismissed!
   useEffect(() => {
-    if (!currentUser || showingLanding || signInOpen || onboardingOpen || optInAlertsOpen) return;
+    if (
+      !currentUser ||
+      showingLanding ||
+      signInOpen ||
+      onboardingOpen ||
+      themePickerOpen ||
+      optInAlertsOpen
+    ) {
+      return;
+    }
     if (promptedLocationForSessionRef.current) return;
     if (isLocationPromptDismissed()) return;
     if (hasLocalGpsLocationForCurrentDevice(currentUser.email)) return;
     promptedLocationForSessionRef.current = true;
     const t = window.setTimeout(() => setOptInLocationOpen(true), 1200);
     return () => window.clearTimeout(t);
-  }, [currentUser, showingLanding, signInOpen, onboardingOpen, optInAlertsOpen]);
+  }, [currentUser, showingLanding, signInOpen, onboardingOpen, themePickerOpen, optInAlertsOpen]);
 
   if (missingPath) {
     return (
@@ -1822,6 +1854,11 @@ export default function App() {
           setPaymentRequests(records);
           showToast('Payment submitted! Approval within 24 hours.');
         }}
+      />
+
+      <ThemePickerModal
+        open={themePickerOpen}
+        onSelectTheme={handleSelectInitialTheme}
       />
 
       <UpdateAlertsOptInModal
