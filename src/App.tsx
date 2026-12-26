@@ -1583,6 +1583,7 @@ export default function App() {
           setByokConfig(loadByokConfig());
           setApiSettingsOpen(true);
         }}
+        onOpenSettings={() => setAccountOpen(true)}
         onOpenInstall={() => setInstallOpen(true)}
         onStartScreenShare={() => void startScreenShareGuard()}
         onStopScreenShare={stopScreenShareGuard}

@@ -535,8 +535,13 @@ async function sendGeminiOnce(
   apiKey: string,
   model: string,
   input: string | Array<Record<string, unknown>>,
-  store: boolean
+  store: boolean,
+  maxOutputTokens?: number
 ): Promise<Response> {
+  const payload: Record<string, unknown> = { model, input, store };
+  if (typeof maxOutputTokens === 'number' && maxOutputTokens > 0) {
+    payload.generation_config = { max_output_tokens: maxOutputTokens };
+  }
   try {
     return await fetch(`${baseUrl}/interactions`, {
       method: 'POST',
@@ -544,7 +549,7 @@ async function sendGeminiOnce(
         'x-goog-api-key': apiKey,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ model, input, store }),
+      body: JSON.stringify(payload),
     });
   } catch {
     throw new ByokError(
@@ -563,7 +568,8 @@ async function sendGeminiOnce(
 async function callGeminiDirect(
   config: ByokConfig,
   input: string | Array<Record<string, unknown>>,
-  store = false
+  store = false,
+  maxOutputTokens?: number
 ): Promise<DirectCallResult> {
   const baseUrl = normalizeBaseUrl(config.baseUrl, BYOK_PROVIDERS.gemini.defaultBaseUrl);
   const apiKey = config.apiKey.trim();
@@ -585,7 +591,7 @@ async function callGeminiDirect(
     const maxAttempts = idx === 0 ? 2 : 1;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       if (attempt > 0) await sleep(900);
-      const res = await sendGeminiOnce(baseUrl, apiKey, model, input, store);
+      const res = await sendGeminiOnce(baseUrl, apiKey, model, input, store, maxOutputTokens);
 
       if (res.ok) {
         const data = (await res.json()) as Record<string, unknown>;
@@ -1071,6 +1077,25 @@ export interface VoiceChatMessage {
 const VOICE_ASSISTANT_SYSTEM_PROMPT =
   "You are AI Pulse's live voice assistant. Talk like a sharp, warm, natural human peer. Keep answers concise, conversational, and direct (1–3 sentences for casual queries, structured only when asked for details). Avoid markdown symbols, bullet clutter, asterisks, or robotic filler so responses sound completely natural when spoken aloud. Match the user's language (English, Hindi, or Hinglish) naturally.";
 
+function pickFastGeminiVoiceConfig(config: ByokConfig): ByokConfig {
+  if (config.provider !== 'gemini') return config;
+  const cachedIds = loadCachedModels('gemini').map((m) => m.id);
+  const preferredOrder = [
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+  ];
+  for (const id of preferredOrder) {
+    if (cachedIds.includes(id)) return { ...config, model: id };
+  }
+  const anyCachedFlash = cachedIds.find((id) => /flash/i.test(id));
+  if (anyCachedFlash) return { ...config, model: anyCachedFlash };
+  if (/flash/i.test(config.model)) return config;
+  return { ...config, model: 'gemini-2.5-flash' };
+}
+
 export async function askVoiceAssistantWithByok(
   config: ByokConfig,
   query: string,
@@ -1106,6 +1131,7 @@ export async function askVoiceAssistantWithByok(
 
   let callResult: DirectCallResult;
   if (config.provider === 'gemini') {
+    const fastConfig = pickFastGeminiVoiceConfig(config);
     const historyBlock = recentHistory.length
       ? [
           'Recent conversation:',
@@ -1121,15 +1147,16 @@ export async function askVoiceAssistantWithByok(
       const mimeMatch = imageDataUrl.match(/^data:([^;]+);base64,/);
       const mimeType = mimeMatch?.[1] || 'image/jpeg';
       callResult = await callGeminiDirect(
-        config,
+        fastConfig,
         [
           { type: 'text', text: geminiPrompt },
           { type: 'image', data: base64, mime_type: mimeType },
         ],
-        false
+        false,
+        220
       );
     } else {
-      callResult = await callGeminiDirect(config, geminiPrompt, false);
+      callResult = await callGeminiDirect(fastConfig, geminiPrompt, false, 180);
     }
   } else {
     const openAiMessages: Array<Record<string, unknown>> = [
@@ -1144,10 +1171,10 @@ export async function askVoiceAssistantWithByok(
           { type: 'image_url', image_url: { url: imageDataUrl } },
         ],
       });
-      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 380);
+      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 220);
     } else {
       openAiMessages.push({ role: 'user', content: query });
-      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 320);
+      callResult = await callOpenAiCompatibleDirect(config, openAiMessages, 180);
     }
   }
 

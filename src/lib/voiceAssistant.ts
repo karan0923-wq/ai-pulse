@@ -402,6 +402,9 @@ export type VoiceCommandAction =
   | { type: 'screen-share-on'; reply: string }
   | { type: 'screen-share-off'; reply: string }
   | { type: 'upgrade'; reply: string }
+  | { type: 'settings'; reply: string }
+  | { type: 'close-assistant'; reply: string }
+  | { type: 'scroll'; direction: 'up' | 'down'; reply: string }
   | { type: 'reply'; reply: string; suggestApi?: boolean }
   | { type: 'stop'; reply: string };
 
@@ -416,6 +419,26 @@ export function parseDirectNavigationCommand(
   const openVerb = gender === 'female' ? 'khol rahi hoon' : 'khol raha hoon';
   const pauseVerb = gender === 'female' ? 'pause ho rahi hoon' : 'pause ho raha hoon';
 
+  if (/\b(close assistant|hide assistant|assistant band|close panel|dismiss assistant)\b/.test(t)) {
+    return {
+      type: 'close-assistant',
+      reply: isHi ? 'Assistant band kar diya.' : 'Closing assistant.',
+    };
+  }
+  if (/\b(scroll down|niche jao|neeche jao|page down|go down)\b/.test(t)) {
+    return {
+      type: 'scroll',
+      direction: 'down',
+      reply: isHi ? 'Neeche scroll kar raha hoon.' : 'Scrolling down.',
+    };
+  }
+  if (/\b(scroll up|upar jao|page up|go up|back to top)\b/.test(t)) {
+    return {
+      type: 'scroll',
+      direction: 'up',
+      reply: isHi ? 'Upar scroll kar raha hoon.' : 'Scrolling up.',
+    };
+  }
   if (/\b(screen share|scam guard|screen guard|स्क्रीन शेयर)\b/.test(t) && /\b(band|stop|off|roko|close|बंद)\b/.test(t)) {
     return {
       type: 'screen-share-off',
@@ -430,15 +453,21 @@ export function parseDirectNavigationCommand(
         : 'Please pick a screen or tab to start Screen Share Guard.',
     };
   }
-  if (/\b(band karo|stop listening|chup|mute|close mic|mic band|चुप|बंद करो)\b/.test(t)) {
+  if (/\b(stop speaking|band karo|stop listening|chup|mute|quiet|close mic|mic band|चुप|बंद करो)\b/.test(t)) {
     return {
       type: 'stop',
-      reply: isHi ? `Theek hai, main ${pauseVerb}.` : 'Alright, pausing the microphone.',
+      reply: isHi ? `Theek hai, main ${pauseVerb}.` : 'Okay, stopped.',
     };
   }
 
   const wantsOpen = /\b(kholo|open|show|dikhao|chalo|jao|go to|le chalo|launch|खोलो|दिखाओ)\b/.test(t);
   if (wantsOpen) {
+    if (/\b(setting|settings|api key|api setting|account|profile|सेटिंग)\b/.test(t)) {
+      return {
+        type: 'settings',
+        reply: isHi ? `Settings ${openVerb}.` : 'Opening Settings.',
+      };
+    }
     if (/\b(pricing|price|plan|upgrade|ultra|pro|प्राइस|अपग्रेड)\b/.test(t)) {
       return {
         type: 'upgrade',

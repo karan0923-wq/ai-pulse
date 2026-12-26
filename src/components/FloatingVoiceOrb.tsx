@@ -24,6 +24,7 @@ import {
   ensureVoicesLoaded,
   isScreenShareSupported,
   isSpeechRecognitionSupported,
+  parseDirectNavigationCommand,
   speakText,
   stopSpeaking,
   type VoiceAssistantPrefs,
@@ -64,9 +65,22 @@ interface FloatingVoiceOrbProps {
   onNavigate: (tab: ActiveTab) => void;
   onOpenUpgrade: () => void;
   onOpenApiSettings: () => void;
+  onOpenSettings?: () => void;
   onOpenInstall: () => void;
   onStartScreenShare: () => void;
   onStopScreenShare: () => void;
+}
+
+type SttLanguage = 'en-IN' | 'hi-IN';
+const STT_LANG_STORAGE_KEY = 'ai_pulse_voice_stt_lang';
+const SILENCE_AUTO_SEND_MS = 1100;
+
+function loadSttLang(): SttLanguage {
+  try {
+    return localStorage.getItem(STT_LANG_STORAGE_KEY) === 'hi-IN' ? 'hi-IN' : 'en-IN';
+  } catch {
+    return 'en-IN';
+  }
 }
 
 function isRunningAsInstalledPwa(): boolean {
@@ -88,8 +102,10 @@ export function FloatingVoiceOrb({
   screenSharing,
   screenAlert,
   onCaptureScreenFrame,
+  onNavigate,
   onOpenUpgrade,
   onOpenApiSettings,
+  onOpenSettings,
   onOpenInstall,
   onStartScreenShare,
   onStopScreenShare,
@@ -108,6 +124,7 @@ export function FloatingVoiceOrb({
   const [hasApiKey, setHasApiKey] = useState(() => Boolean(loadByokConfig().apiKey.trim()));
   const [providerLabel, setProviderLabel] = useState<string>('AI');
   const [historyCount, setHistoryCount] = useState(0);
+  const [sttLang, setSttLang] = useState<SttLanguage>(loadSttLang);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recogRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -116,8 +133,14 @@ export function FloatingVoiceOrb({
   const isSpeakingRef = useRef(false);
   const isBusyRef = useRef(false);
   const resumeTimerRef = useRef<number | null>(null);
+  const silenceTimerRef = useRef<number | null>(null);
+  const pendingUtteranceRef = useRef('');
+  const dispatchedUtteranceRef = useRef(false);
+
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
+  const sttLangRef = useRef<SttLanguage>(sttLang);
+  sttLangRef.current = sttLang;
   const hasUltraRef = useRef(hasUltra);
   hasUltraRef.current = hasUltra;
   const topSummaryRef = useRef(topModelSummary);
@@ -132,6 +155,16 @@ export function FloatingVoiceOrb({
   const isInstalledPwa = isRunningAsInstalledPwa();
   const shareApiSupported = isScreenShareSupported();
 
+  const changeSttLang = (next: SttLanguage) => {
+    setSttLang(next);
+    sttLangRef.current = next;
+    try {
+      localStorage.setItem(STT_LANG_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage limits
+    }
+  };
+
   const refreshKeyState = useCallback(() => {
     const cfg = loadByokConfig();
     const ok = Boolean(cfg.apiKey.trim());
@@ -142,14 +175,22 @@ export function FloatingVoiceOrb({
     return cfg;
   }, []);
 
-  const clearResumeTimer = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (resumeTimerRef.current !== null) {
       window.clearTimeout(resumeTimerRef.current);
       resumeTimerRef.current = null;
     }
+    if (silenceTimerRef.current !== null) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
   }, []);
 
   const teardownRecognition = useCallback(() => {
+    if (silenceTimerRef.current !== null) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
     const r = recogRef.current;
     recogRef.current = null;
     if (r) {
@@ -173,20 +214,25 @@ export function FloatingVoiceOrb({
   const stopAll = useCallback(() => {
     userWantsListeningRef.current = false;
     setHandsFreeActive(false);
-    clearResumeTimer();
+    pendingUtteranceRef.current = '';
+    dispatchedUtteranceRef.current = false;
+    clearTimers();
     teardownRecognition();
     stopSpeaking();
     isSpeakingRef.current = false;
     isBusyRef.current = false;
     setSpeaking(false);
     setBusyAi(false);
-  }, [clearResumeTimer, teardownRecognition]);
+  }, [clearTimers, teardownRecognition]);
 
   const startRecognitionInstanceRef = useRef<() => void>(() => {});
 
   const scheduleResume = useCallback(
-    (delayMs = 300) => {
-      clearResumeTimer();
+    (delayMs = 220) => {
+      if (resumeTimerRef.current !== null) {
+        window.clearTimeout(resumeTimerRef.current);
+        resumeTimerRef.current = null;
+      }
       if (!userWantsListeningRef.current || isSpeakingRef.current || isBusyRef.current) return;
       resumeTimerRef.current = window.setTimeout(() => {
         if (userWantsListeningRef.current && !isSpeakingRef.current && !isBusyRef.current) {
@@ -194,13 +240,13 @@ export function FloatingVoiceOrb({
         }
       }, delayMs);
     },
-    [clearResumeTimer]
+    []
   );
 
   const speakReply = useCallback(
     (text: string, suggestApi = false, suggestUpgrade = false) => {
       teardownRecognition();
-      clearResumeTimer();
+      clearTimers();
       setReply(text);
       setShowConnectApi(suggestApi);
       setShowUpgradeCta(suggestUpgrade);
@@ -214,12 +260,12 @@ export function FloatingVoiceOrb({
           isSpeakingRef.current = false;
           setSpeaking(false);
           if (userWantsListeningRef.current) {
-            scheduleResume(300);
+            scheduleResume(250);
           }
         },
       });
     },
-    [teardownRecognition, clearResumeTimer, scheduleResume]
+    [teardownRecognition, clearTimers, scheduleResume]
   );
 
   // Smooth barge-in: immediately interrupt TTS and start listening again
@@ -239,7 +285,6 @@ export function FloatingVoiceOrb({
       const clean = text.trim();
       if (!clean || isBusyRef.current) return;
 
-      // Barge-in if AI was still speaking
       if (isSpeakingRef.current) {
         stopSpeaking();
         isSpeakingRef.current = false;
@@ -247,7 +292,7 @@ export function FloatingVoiceOrb({
       }
 
       teardownRecognition();
-      clearResumeTimer();
+      clearTimers();
 
       const cfg = refreshKeyState();
       if (!cfg.apiKey.trim()) {
@@ -258,10 +303,79 @@ export function FloatingVoiceOrb({
       }
 
       const activePrefs = prefsRef.current;
+
+      // 1. Instant App Commands (zero LLM latency) before calling Gemini/Grok API
+      const directCmd = parseDirectNavigationCommand(
+        clean,
+        activePrefs.language,
+        activePrefs.gender
+      );
+      if (directCmd) {
+        if (directCmd.type === 'stop') {
+          userWantsListeningRef.current = false;
+          setHandsFreeActive(false);
+          speakReply(directCmd.reply);
+          return;
+        }
+        if (directCmd.type === 'close-assistant') {
+          stopAll();
+          setPanelOpen(false);
+          return;
+        }
+        if (directCmd.type === 'scroll') {
+          window.scrollBy({
+            top: directCmd.direction === 'down' ? 420 : -420,
+            behavior: 'smooth',
+          });
+          speakReply(directCmd.reply);
+          return;
+        }
+        if (directCmd.type === 'settings') {
+          if (onOpenSettings) onOpenSettings();
+          else onOpenApiSettings();
+          speakReply(directCmd.reply);
+          return;
+        }
+        if (directCmd.type === 'navigate') {
+          onNavigate(directCmd.tab);
+          speakReply(directCmd.reply);
+          return;
+        }
+        if (directCmd.type === 'upgrade') {
+          onOpenUpgrade();
+          speakReply(directCmd.reply);
+          return;
+        }
+        if (directCmd.type === 'screen-share-on') {
+          if (!hasUltraRef.current) {
+            speakReply(
+              activePrefs.language === 'hinglish'
+                ? 'Live screen share Ultra plan mein unlock hota hai.'
+                : 'Live screen sharing is available on the Ultra plan.',
+              false,
+              true
+            );
+            return;
+          }
+          if (isRunningAsInstalledPwa() && isScreenShareSupported()) {
+            onStartScreenShare();
+            speakReply(directCmd.reply);
+          } else {
+            speakReply('Install the app from Settings to unlock Screen Share, or attach a screenshot below.');
+          }
+          return;
+        }
+        if (directCmd.type === 'screen-share-off') {
+          onStopScreenShare();
+          speakReply(directCmd.reply);
+          return;
+        }
+      }
+
+      // 2. Direct Fast Gemini / Groq / OpenAI-compatible API call (with conversation history)
       const liveFrame = screenSharingRef.current ? captureFrameRef.current() : null;
       const frameToSend = liveFrame || attachedImageRef.current || null;
 
-      // Gate Gemini Vision / screen-frame analysis behind Ultra
       if (frameToSend && !hasUltraRef.current) {
         speakReply(
           activePrefs.language === 'hinglish'
@@ -275,6 +389,7 @@ export function FloatingVoiceOrb({
 
       isBusyRef.current = true;
       setBusyAi(true);
+      setReply(null);
       setShowConnectApi(false);
       setShowUpgradeCta(false);
 
@@ -291,7 +406,6 @@ export function FloatingVoiceOrb({
         isBusyRef.current = false;
         setBusyAi(false);
 
-        // Save natural multi-turn conversation history (last 10 messages / 5 turns)
         const nextHistory: VoiceChatMessage[] = [
           ...historyRef.current,
           { role: 'user' as const, content: clean },
@@ -312,8 +426,30 @@ export function FloatingVoiceOrb({
         speakReply(msg, isAuthError);
       }
     },
-    [refreshKeyState, teardownRecognition, clearResumeTimer, stopAll, speakReply]
+    [
+      refreshKeyState,
+      teardownRecognition,
+      clearTimers,
+      stopAll,
+      speakReply,
+      onNavigate,
+      onOpenSettings,
+      onOpenApiSettings,
+      onOpenUpgrade,
+      onStartScreenShare,
+      onStopScreenShare,
+    ]
   );
+
+  const flushPendingUtterance = useCallback(() => {
+    if (dispatchedUtteranceRef.current) return;
+    const text = pendingUtteranceRef.current.trim();
+    if (!text) return;
+    dispatchedUtteranceRef.current = true;
+    pendingUtteranceRef.current = '';
+    teardownRecognition();
+    void handleUtterance(text);
+  }, [teardownRecognition, handleUtterance]);
 
   const startRecognitionInstance = useCallback(() => {
     if (!userWantsListeningRef.current || isSpeakingRef.current || isBusyRef.current) return;
@@ -332,27 +468,41 @@ export function FloatingVoiceOrb({
     if (!Ctor) return;
 
     teardownRecognition();
-    const recog = new Ctor();
-    recog.lang = prefsRef.current.language === 'hinglish' ? 'hi-IN' : 'en-IN';
-    recog.interimResults = true;
-    recog.continuous = true;
+    pendingUtteranceRef.current = '';
+    dispatchedUtteranceRef.current = false;
 
-    let lastFinalChunk = '';
+    const recog = new Ctor();
+    // Default en-IN (clean Latin script for both Indian English & Hinglish); user can switch to hi-IN via toggle
+    recog.lang = sttLangRef.current;
+    recog.interimResults = true;
+    recog.continuous = false;
 
     recog.onresult = (event) => {
-      if (isSpeakingRef.current || isBusyRef.current) return;
-      let interim = '';
-      let finalChunk = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (isSpeakingRef.current || isBusyRef.current || dispatchedUtteranceRef.current) return;
+      let combined = '';
+      let gotFinal = false;
+      for (let i = 0; i < event.results.length; i++) {
         const res = event.results[i];
-        if (res.isFinal) finalChunk += res[0].transcript;
-        else interim += res[0].transcript;
+        combined += (res[0]?.transcript || '') + ' ';
+        if (res.isFinal) gotFinal = true;
       }
-      const display = (finalChunk || interim).trim();
-      if (display) setTranscript(display);
-      if (finalChunk.trim() && finalChunk.trim() !== lastFinalChunk) {
-        lastFinalChunk = finalChunk.trim();
-        void handleUtterance(lastFinalChunk);
+      const clean = combined.trim();
+      if (!clean) return;
+      pendingUtteranceRef.current = clean;
+      setTranscript(clean);
+
+      if (silenceTimerRef.current !== null) {
+        window.clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
+
+      if (gotFinal) {
+        flushPendingUtterance();
+      } else {
+        // Short 1.1s silence timer so we auto-stop & send immediately instead of waiting for browser timeout
+        silenceTimerRef.current = window.setTimeout(() => {
+          flushPendingUtterance();
+        }, SILENCE_AUTO_SEND_MS);
       }
     };
 
@@ -367,16 +517,28 @@ export function FloatingVoiceOrb({
         return;
       }
       teardownRecognition();
+      if (!dispatchedUtteranceRef.current && pendingUtteranceRef.current.trim()) {
+        flushPendingUtterance();
+        return;
+      }
       if (userWantsListeningRef.current && !isSpeakingRef.current && !isBusyRef.current) {
-        scheduleResume(450);
+        scheduleResume(350);
       }
     };
 
     recog.onend = () => {
       recogRef.current = null;
       setListening(false);
+      if (silenceTimerRef.current !== null) {
+        window.clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
+      if (!dispatchedUtteranceRef.current && pendingUtteranceRef.current.trim()) {
+        flushPendingUtterance();
+        return;
+      }
       if (userWantsListeningRef.current && !isSpeakingRef.current && !isBusyRef.current) {
-        scheduleResume(300);
+        scheduleResume(250);
       }
     };
 
@@ -388,7 +550,7 @@ export function FloatingVoiceOrb({
       recogRef.current = null;
       setListening(false);
     }
-  }, [teardownRecognition, handleUtterance, scheduleResume]);
+  }, [teardownRecognition, flushPendingUtterance, scheduleResume]);
 
   startRecognitionInstanceRef.current = startRecognitionInstance;
 
@@ -396,7 +558,7 @@ export function FloatingVoiceOrb({
     setPanelOpen(true);
     const cfg = refreshKeyState();
 
-    // Strict API-key gate: never activate mic or local commands without a key
+    // Strict API-key gate: never activate mic without a key
     if (!cfg.apiKey.trim()) {
       stopAll();
       setReply(KEY_REQUIRED_MESSAGE);
@@ -460,7 +622,6 @@ export function FloatingVoiceOrb({
     refreshKeyState();
   }, [refreshKeyState, visible, panelOpen]);
 
-  // Also refresh key status when user closes Settings/returns focus to the window
   useEffect(() => {
     const onFocus = () => {
       refreshKeyState();
@@ -523,18 +684,20 @@ export function FloatingVoiceOrb({
         showConnectApi ||
         showUpgradeCta) &&
         visible && (
-          <div className="glass-panel-dark animate-fade-up w-[min(308px,calc(100vw-32px))] space-y-2.5 rounded-2xl p-3.5 text-[11.5px] text-white shadow-2xl">
+          <div className="glass-panel-dark animate-fade-up w-[min(316px,calc(100vw-32px))] space-y-2.5 rounded-2xl p-3.5 text-[11.5px] text-white shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-              <div className="flex items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5">
                 {hasApiKey ? (
-                  <Sparkles className="h-3.5 w-3.5 text-[#A78BFA]" />
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#A78BFA]" />
                 ) : (
-                  <Lock className="h-3.5 w-3.5 text-amber-300" />
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-300" />
                 )}
-                <span className="font-display text-xs font-bold text-white">AI Pulse Voice</span>
+                <span className="truncate font-display text-xs font-bold text-white">
+                  AI Pulse Voice
+                </span>
                 <span
                   className={cn(
-                    'rounded-full px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase',
+                    'shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase',
                     hasApiKey
                       ? 'bg-[#7C5CFC]/25 text-[#DDD6FE]'
                       : 'bg-amber-500/15 text-amber-300'
@@ -543,7 +706,38 @@ export function FloatingVoiceOrb({
                   {hasApiKey ? providerLabel : 'Key Required'}
                 </span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
+                {hasApiKey && (
+                  <div
+                    className="inline-flex rounded-md border border-white/12 bg-white/[0.04] p-0.5 font-mono text-[9px] font-bold"
+                    title="Speech recognition language (EN = English/Hinglish Latin script, HI = pure Hindi Devanagari)"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => changeSttLang('en-IN')}
+                      className={cn(
+                        'rounded px-1.5 py-0.5 transition',
+                        sttLang === 'en-IN'
+                          ? 'bg-[#00E5A0] text-[#050507]'
+                          : 'text-slate-400 hover:text-white'
+                      )}
+                    >
+                      EN
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => changeSttLang('hi-IN')}
+                      className={cn(
+                        'rounded px-1.5 py-0.5 transition',
+                        sttLang === 'hi-IN'
+                          ? 'bg-[#7C5CFC] text-white'
+                          : 'text-slate-400 hover:text-white'
+                      )}
+                    >
+                      HI
+                    </button>
+                  </div>
+                )}
                 {hasApiKey && historyCount > 0 && (
                   <button
                     type="button"
@@ -610,12 +804,15 @@ export function FloatingVoiceOrb({
                 {micHint ? (
                   <p className="leading-snug text-amber-200">{micHint}</p>
                 ) : busyAi ? (
-                  <p className="leading-snug text-[#C4B5FD]">Thinking...</p>
+                  <p className="inline-flex items-center gap-1.5 leading-snug text-[#C4B5FD]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#C4B5FD]" />
+                    Thinking...
+                  </p>
                 ) : reply ? (
                   <p className="leading-snug text-slate-100">{reply}</p>
                 ) : (
                   <p className="leading-snug text-slate-400">
-                    Tap the mic and talk naturally — follow-up questions keep full context.
+                    Tap the mic — ask anything or say &ldquo;open rankings&rdquo;.
                   </p>
                 )}
 
