@@ -1529,7 +1529,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-10 border-t border-subtle bg-[color:var(--bg-surface)]/50">
+      <footer className="mt-10 border-t border-subtle bg-[color:var(--bg-surface)]/50 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-muted sm:px-6 lg:px-8">
           <div className="space-y-0.5">
             <p className="font-medium text-secondary">

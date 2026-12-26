@@ -123,6 +123,26 @@ export function SidebarNav({
     };
   }, [menuOpen]);
 
+  // Auto-hide mobile bottom navigation bar on scroll down; show on scroll up / top
+  const [hideBottomNav, setHideBottomNav] = useState(false);
+  const lastScrollYRef = useRef(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const currentY = window.scrollY || 0;
+      const lastY = lastScrollYRef.current;
+      if (currentY <= 60) {
+        setHideBottomNav(false);
+      } else if (currentY > lastY + 8) {
+        setHideBottomNav(true);
+      } else if (currentY < lastY - 8) {
+        setHideBottomNav(false);
+      }
+      lastScrollYRef.current = currentY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const handleSelectTab = (tab: ActiveTab) => {
     onTabChange(tab);
     onCloseMobile();
@@ -580,10 +600,15 @@ export function SidebarNav({
         </div>
       )}
 
-      {/* Compact Mobile Bottom Navigation Bar (Android / iOS safe-area aware) */}
+      {/* Compact Mobile Bottom Navigation Bar (auto-hides on scroll down, Android / iOS safe-area aware) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-subtle bg-[color:var(--bg-surface)]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-subtle bg-[color:var(--bg-surface)]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-all duration-300 ease-out md:hidden',
+          hideBottomNav
+            ? 'pointer-events-none translate-y-full opacity-0'
+            : 'translate-y-0 opacity-100'
+        )}
       >
         {(
           [
