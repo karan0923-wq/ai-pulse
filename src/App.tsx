@@ -1283,7 +1283,7 @@ export default function App() {
       {/* Hyperspace Warp Tunnel Preloader (2.8s smooth fade-out directly into Landing / Workspace) */}
       <CinematicSplashLoader
         visible={splashState.visible}
-        durationMs={splashState.mode === 'auth' ? 2400 : 4200}
+        durationMs={splashState.mode === 'auth' ? 3200 : 4800}
         onComplete={() => setSplashState((prev) => ({ ...prev, visible: false }))}
       />
 

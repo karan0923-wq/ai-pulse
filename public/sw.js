@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-pulse-shell-v45';
+const CACHE_NAME = 'ai-pulse-shell-v46';
 const APP_SHELL = [
   '/',
   '/index.html',
