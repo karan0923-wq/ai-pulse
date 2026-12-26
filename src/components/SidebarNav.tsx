@@ -402,7 +402,7 @@ export function SidebarNav({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="animate-fade-up relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-subtle bg-[color:var(--bg-surface)] shadow-2xl">
+          <aside className="glass-sheen animate-fade-up relative z-10 flex h-full w-72 max-w-[88vw] flex-col overflow-hidden border-r border-white/80 bg-[rgba(255,255,255,0.84)] shadow-[12px_0_48px_rgba(15,23,42,0.16),inset_-1px_0_0_rgba(255,255,255,0.7)] backdrop-blur-[28px] backdrop-saturate-[160%] dark:border-white/[0.14] dark:bg-[rgba(14,18,30,0.82)] dark:shadow-[16px_0_52px_rgba(0,0,0,0.65),inset_-1px_0_0_rgba(129,140,248,0.18)]">
             <div className="flex items-center justify-between border-b border-subtle px-4 py-3.5">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-lime-400 text-slate-950">
@@ -435,15 +435,15 @@ export function SidebarNav({
                     type="button"
                     onClick={() => handleSelectTab(item.id)}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+                      'flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium',
                       active
-                        ? 'bg-violet-500/18 text-violet-600 ring-1 ring-inset ring-violet-500/35 dark:text-violet-300'
-                        : 'text-secondary hover:bg-[color:var(--bg-hover)] hover:text-primary'
+                        ? 'glass-3d-nav-item-active text-violet-700 dark:text-violet-200'
+                        : 'glass-3d-nav-item text-secondary hover:text-primary'
                     )}
                   >
-                    <Icon className="h-4 w-4" />
-                    <span className="flex-1 text-left">{item.label}</span>
-                    {isProLocked && <Lock className="h-3.5 w-3.5 text-violet-400" />}
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="flex-1 whitespace-nowrap text-left">{item.label}</span>
+                    {isProLocked && <Lock className="h-3.5 w-3.5 shrink-0 text-violet-400" />}
                   </button>
                 );
               })}
@@ -452,14 +452,14 @@ export function SidebarNav({
                 type="button"
                 onClick={() => handleSelectTab('analytics')}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+                  'flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium',
                   activeTab === 'analytics'
-                    ? 'bg-violet-500/18 text-violet-600 ring-1 ring-inset ring-violet-500/35 dark:text-violet-300'
-                    : 'text-secondary hover:bg-[color:var(--bg-hover)] hover:text-primary'
+                    ? 'glass-3d-nav-item-active text-violet-700 dark:text-violet-200'
+                    : 'glass-3d-nav-item text-secondary hover:text-primary'
                 )}
               >
-                <BarChart3 className="h-4 w-4" />
-                <span>Analytics</span>
+                <BarChart3 className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">Analytics</span>
               </button>
 
               {isOwner && (
@@ -524,7 +524,7 @@ export function SidebarNav({
 
               {/* Mobile quick controls moved out of top bar for clean zero-overlap header */}
               <div className="my-2 border-t border-subtle" />
-              <div className="grid grid-cols-3 gap-1.5 px-1">
+              <div className="grid grid-cols-3 gap-2 px-0.5">
                 {onSyncNow && (
                   <button
                     type="button"
@@ -532,10 +532,10 @@ export function SidebarNav({
                       onCloseMobile();
                       onSyncNow();
                     }}
-                    className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border border-subtle bg-[color:var(--bg-elevated)] text-[10px] font-semibold text-secondary hover:text-primary"
+                    className="glass-3d-pill flex min-h-[46px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold text-secondary hover:text-primary"
                   >
-                    <RefreshCw className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Sync</span>
+                    <RefreshCw className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+                    <span className="whitespace-nowrap">Sync</span>
                   </button>
                 )}
                 {onOpenInstall && (
@@ -545,24 +545,24 @@ export function SidebarNav({
                       onCloseMobile();
                       onOpenInstall();
                     }}
-                    className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border border-subtle bg-[color:var(--bg-elevated)] text-[10px] font-semibold text-secondary hover:text-primary"
+                    className="glass-3d-pill flex min-h-[46px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold text-secondary hover:text-primary"
                   >
-                    <Download className="h-3.5 w-3.5 text-sky-400" />
-                    <span>Get App</span>
+                    <Download className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
+                    <span className="whitespace-nowrap">Get App</span>
                   </button>
                 )}
                 {onToggleTheme && (
                   <button
                     type="button"
                     onClick={onToggleTheme}
-                    className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border border-subtle bg-[color:var(--bg-elevated)] text-[10px] font-semibold text-secondary hover:text-primary"
+                    className="glass-3d-pill flex min-h-[46px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold text-secondary hover:text-primary"
                   >
                     {theme === 'dark' ? (
                       <Sun className="h-3.5 w-3.5 text-amber-400" />
                     ) : (
-                      <Moon className="h-3.5 w-3.5 text-violet-400" />
+                      <Moon className="h-3.5 w-3.5 text-violet-500" />
                     )}
-                    <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+                    <span className="whitespace-nowrap">{theme === 'dark' ? 'Light' : 'Dark'}</span>
                   </button>
                 )}
               </div>
