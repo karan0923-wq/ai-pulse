@@ -157,7 +157,17 @@ export function hasProAccess(user: UserProfile | null): boolean {
   const plan = getEffectivePlan(user);
   if (plan === 'pro' || plan === 'ultra' || plan === 'owner') return true;
   try {
-    return localStorage.getItem('ai_pulse_granted_pro_email_v1') === normalizeEmail(user.email);
+    const raw = localStorage.getItem('ai_pulse_granted_pro_email_v1');
+    if (!raw) return false;
+    const norm = normalizeEmail(user.email);
+    if (raw.startsWith('{')) {
+      const parsed = JSON.parse(raw) as { email?: string; expiresAt?: string | null };
+      if (!parsed.email || normalizeEmail(parsed.email) !== norm) return false;
+      if (!parsed.expiresAt) return true;
+      const expMs = Date.parse(parsed.expiresAt);
+      return !Number.isNaN(expMs) && expMs > Date.now();
+    }
+    return normalizeEmail(raw) === norm;
   } catch {
     return false;
   }

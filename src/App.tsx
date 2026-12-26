@@ -5,7 +5,11 @@ import {
   getTodayUtcIso,
   isValidVerifiedReleaseDate,
 } from './lib/format';
-import { checkCurrentUserProGrant } from './lib/proGrants';
+import {
+  clearGrantedProCache,
+  checkCurrentUserProGrant,
+  getCachedProGrantExpiry,
+} from './lib/proGrants';
 import {
   loadLastSeenUpdateId,
   loadUpdateAlertsEnabled,
@@ -445,11 +449,51 @@ export default function App() {
   const [, setProGrantTick] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    void checkCurrentUserProGrant(currentUser?.email).then(() => {
-      if (!cancelled) setProGrantTick((n) => n + 1);
+    let expiryTimer: number | null = null;
+    let pollTimer: number | null = null;
+
+    const scheduleAutoExpiry = (expiresAt: string | null) => {
+      if (expiryTimer !== null) window.clearTimeout(expiryTimer);
+      if (!expiresAt) return;
+      const remainingMs = Date.parse(expiresAt) - Date.now();
+      if (Number.isNaN(remainingMs)) return;
+      if (remainingMs <= 0) {
+        clearGrantedProCache();
+        setProGrantTick((n) => n + 1);
+        return;
+      }
+      if (remainingMs <= 24 * 60 * 60 * 1000) {
+        expiryTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          clearGrantedProCache();
+          setProGrantTick((n) => n + 1);
+        }, remainingMs + 250);
+      }
+    };
+
+    const cachedExp = getCachedProGrantExpiry(currentUser?.email);
+    if (cachedExp) scheduleAutoExpiry(cachedExp);
+
+    void checkCurrentUserProGrant(currentUser?.email).then((res) => {
+      if (cancelled) return;
+      setProGrantTick((n) => n + 1);
+      scheduleAutoExpiry(res.expiresAt);
     });
+
+    if (currentUser?.email) {
+      pollTimer = window.setInterval(() => {
+        const exp = getCachedProGrantExpiry(currentUser.email);
+        if (exp && Date.parse(exp) <= Date.now()) {
+          clearGrantedProCache();
+          setProGrantTick((n) => n + 1);
+        }
+      }, 30_000);
+    }
+
     return () => {
       cancelled = true;
+      if (expiryTimer !== null) window.clearTimeout(expiryTimer);
+      if (pollTimer !== null) window.clearInterval(pollTimer);
     };
   }, [currentUser?.email]);
   const [optInAlertsOpen, setOptInAlertsOpen] = useState(false);

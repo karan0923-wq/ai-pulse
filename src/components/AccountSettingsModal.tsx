@@ -45,9 +45,13 @@ import {
 } from '../lib/deviceTracker';
 import {
   fetchAllProGrants,
+  formatGrantCountdown,
   grantProByEmail,
+  isGrantActive,
+  PRO_GRANT_DURATIONS,
   PROTECTED_OWNER_EMAIL,
   revokeProGrant,
+  type ProGrantDurationId,
   type ProGrantRecord,
 } from '../lib/proGrants';
 import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
@@ -123,8 +127,10 @@ export function AccountSettingsModal({
   const [grantError, setGrantError] = useState<string | null>(null);
   const [grantEmailInput, setGrantEmailInput] = useState('');
   const [grantNoteInput, setGrantNoteInput] = useState('');
+  const [grantDuration, setGrantDuration] = useState<ProGrantDurationId>('1mo');
   const [grantBusy, setGrantBusy] = useState(false);
   const [revokingGrantId, setRevokingGrantId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [livePayments, setLivePayments] = useState<PaymentRequestRecord[] | null>(null);
   const [paymentSource, setPaymentSource] = useState<'supabase' | 'local'>('local');
   const [loadingPayments, setLoadingPayments] = useState(false);
@@ -219,6 +225,13 @@ export function AccountSettingsModal({
       cancelled = true;
     };
   }, [open, user, owner, section, refreshTick]);
+
+  // Live 1s countdown ticker while Owner Pro Grants panel is open
+  useEffect(() => {
+    if (!open || !owner || section !== 'owner' || grantRows.length === 0) return;
+    const t = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [open, owner, section, grantRows.length]);
 
   if (!open || !user) return null;
 
@@ -884,7 +897,7 @@ export function AccountSettingsModal({
                 </div>
 
                 <div className="surface-elevated space-y-2 rounded-xl p-3">
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <input
                       type="email"
                       value={grantEmailInput}
@@ -892,11 +905,23 @@ export function AccountSettingsModal({
                       placeholder="user@gmail.com"
                       className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-3 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
                     />
+                    <select
+                      value={grantDuration}
+                      onChange={(e) => setGrantDuration(e.target.value as ProGrantDurationId)}
+                      aria-label="Pro access duration"
+                      className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-2.5 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
+                    >
+                      {PRO_GRANT_DURATIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
                     <input
                       type="text"
                       value={grantNoteInput}
                       onChange={(e) => setGrantNoteInput(e.target.value)}
-                      placeholder="Optional note (e.g., Friend / Beta)"
+                      placeholder="Note (optional)"
                       className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-3 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
                     />
                   </div>
@@ -906,7 +931,11 @@ export function AccountSettingsModal({
                     onClick={async () => {
                       setGrantError(null);
                       setGrantBusy(true);
-                      const res = await grantProByEmail(grantEmailInput, grantNoteInput);
+                      const res = await grantProByEmail(
+                        grantEmailInput,
+                        grantNoteInput,
+                        grantDuration
+                      );
                       setGrantBusy(false);
                       if (res.error) {
                         setGrantError(res.error);
@@ -940,18 +969,45 @@ export function AccountSettingsModal({
                     {grantRows.map((row) => {
                       const isProtectedOwner =
                         row.email.toLowerCase() === PROTECTED_OWNER_EMAIL;
+                      const active = isProtectedOwner || isGrantActive(row.expiresAt, nowMs);
+                      const countdown = !isProtectedOwner
+                        ? formatGrantCountdown(row.expiresAt, nowMs)
+                        : null;
+                      const expiresFormatted = row.expiresAt
+                        ? new Date(row.expiresAt).toLocaleString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                          })
+                        : 'Lifetime';
                       return (
                         <div
                           key={row.id}
                           className="surface-elevated flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px]"
                         >
                           <div className="min-w-0">
-                            <p className="truncate font-mono font-semibold text-primary">
-                              {row.email}
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="truncate font-mono font-semibold text-primary">
+                                {row.email}
+                              </p>
+                              <span
+                                className={cn(
+                                  'rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider',
+                                  active
+                                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
+                                    : 'border-rose-500/40 bg-rose-500/15 text-rose-400'
+                                )}
+                              >
+                                {active ? 'Active' : 'Expired'}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 truncate font-mono text-[10px] text-muted">
+                              Expires: {expiresFormatted}
+                              {countdown && active ? ` · ${countdown}` : ''}
+                              {row.note ? ` · ${row.note}` : ''}
                             </p>
-                            {row.note && (
-                              <p className="truncate text-[10px] text-muted">{row.note}</p>
-                            )}
                           </div>
                           {isProtectedOwner ? (
                             <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[9.5px] font-bold uppercase text-amber-300">
@@ -975,7 +1031,7 @@ export function AccountSettingsModal({
                               className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 px-2.5 py-1 text-[10.5px] font-semibold text-rose-400 transition hover:bg-rose-500/10 disabled:opacity-50"
                             >
                               <XCircle className="h-3 w-3" />
-                              Revoke
+                              Remove / Revoke
                             </button>
                           )}
                         </div>
