@@ -188,15 +188,52 @@ function scoreVoiceCandidate(
   return score;
 }
 
-export function pickBestVoice(
+const ENGLISH_MALE_PRIORITY = [
+  /google uk english male/i,
+  /microsoft ravi/i,
+  /microsoft david/i,
+  /microsoft mark/i,
+  /microsoft george/i,
+  /\brishi\b/i,
+  /\bdaniel\b/i,
+  /\balex\b/i,
+  /\bmale\b/i,
+];
+
+const HINDI_MALE_PRIORITY = [
+  /\bmale\b/i,
+  /\bmadhur\b/i,
+  /\bhemant\b/i,
+  /\bravi\b/i,
+  /\brishi\b/i,
+  /\bprabhat\b/i,
+];
+
+function isExplicitMaleName(name: string): boolean {
+  if (/female|woman/i.test(name)) return false;
+  return MALE_HINT.test(name);
+}
+
+function isExplicitFemaleName(name: string): boolean {
+  if (/\bmale\b|\bman\b/i.test(name)) return false;
+  return FEMALE_HINT.test(name);
+}
+
+export interface ResolvedVoiceMatch {
+  voice: SpeechSynthesisVoice | null;
+  isPitchAdjusted: boolean;
+}
+
+export function resolveBestVoice(
   voices: SpeechSynthesisVoice[],
   language: VoiceLanguage,
   gender: VoiceGender
-): SpeechSynthesisVoice | null {
-  if (!voices || voices.length === 0) return null;
+): ResolvedVoiceMatch {
+  if (!voices || voices.length === 0) {
+    return { voice: null, isPitchAdjusted: gender === 'male' };
+  }
 
-  // Strictly prefer Hindi (hi-IN / hi-*) voices when Hindi/Hinglish is requested.
-  // Never let an en-GB Male voice outscore an available hi-IN voice.
+  // Strictly keep Hindi/Hinglish inside hi-IN / hi-* voices when available.
   let pool: SpeechSynthesisVoice[];
   if (language === 'hinglish') {
     const hindiVoices = voices.filter((v) => {
@@ -210,7 +247,10 @@ export function pickBestVoice(
         const l = normalizeLangTag(v.lang);
         return l === 'en-in' || /english india/i.test(v.name);
       });
-      pool = enInVoices.length > 0 ? enInVoices : voices.filter((v) => normalizeLangTag(v.lang).startsWith('en'));
+      pool =
+        enInVoices.length > 0
+          ? enInVoices
+          : voices.filter((v) => normalizeLangTag(v.lang).startsWith('en'));
       if (pool.length === 0) pool = voices;
     }
   } else {
@@ -218,20 +258,65 @@ export function pickBestVoice(
     pool = enVoices.length > 0 ? enVoices : voices;
   }
 
-  const ranked = [...pool].sort(
+  // Explicit Male priority matching (never let a female voice beat a native male voice)
+  if (gender === 'male') {
+    const priorityList = language === 'hinglish' ? HINDI_MALE_PRIORITY : ENGLISH_MALE_PRIORITY;
+    for (const pattern of priorityList) {
+      const matched = pool.find((v) => !/female|woman/i.test(v.name) && pattern.test(v.name));
+      if (matched) return { voice: matched, isPitchAdjusted: false };
+    }
+    const anyMale = pool.find((v) => isExplicitMaleName(v.name));
+    if (anyMale) return { voice: anyMale, isPitchAdjusted: false };
+
+    // No native male voice in browser for this language — lower pitch/adjust rate cleanly
+    const fallbackRanked = [...pool].sort(
+      (a, b) => scoreVoiceCandidate(b, language, gender) - scoreVoiceCandidate(a, language, gender)
+    );
+    return { voice: fallbackRanked[0] ?? null, isPitchAdjusted: true };
+  }
+
+  // Explicit Female priority matching
+  const femalePool = pool.filter((v) => isExplicitFemaleName(v.name));
+  const finalPool = femalePool.length > 0 ? femalePool : pool;
+  const ranked = [...finalPool].sort(
     (a, b) => scoreVoiceCandidate(b, language, gender) - scoreVoiceCandidate(a, language, gender)
   );
-  return ranked[0] ?? null;
+  return { voice: ranked[0] ?? null, isPitchAdjusted: false };
+}
+
+export function pickBestVoice(
+  voices: SpeechSynthesisVoice[],
+  language: VoiceLanguage,
+  gender: VoiceGender
+): SpeechSynthesisVoice | null {
+  return resolveBestVoice(voices, language, gender).voice;
 }
 
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
 
 export function getSelectedVoiceLabel(language: VoiceLanguage, gender: VoiceGender): string {
-  const voices = ensureVoicesLoaded();
-  const chosen = pickBestVoice(voices, language, gender);
-  return chosen
-    ? `${chosen.name} (${chosen.lang})`
+  const voices = getFreshVoices();
+  const { voice, isPitchAdjusted } = resolveBestVoice(voices, language, gender);
+  const baseLabel = voice
+    ? `${voice.name} (${voice.lang})`
     : `${language === 'hinglish' ? 'Hindi' : 'English'} (${gender === 'male' ? 'Male' : 'Female'}) default`;
+  return isPitchAdjusted
+    ? `${baseLabel} (Pitch-adjusted — no native male voice in browser)`
+    : baseLabel;
+}
+
+function getFreshVoices(): SpeechSynthesisVoice[] {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+  try {
+    const live = window.speechSynthesis.getVoices();
+    if (live && live.length > 0) {
+      cachedVoices = live;
+      return live;
+    }
+  } catch {
+    // Ignore
+  }
+  return cachedVoices;
 }
 
 /**
@@ -289,12 +374,17 @@ function speakUtteranceNow(
   try {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(cleaned);
-    const voices = ensureVoicesLoaded();
+    // Always read fresh live browser voices right when speak() runs (never stale cached ref)
+    const voices = getFreshVoices();
 
     // Auto-detect reply script: Devanagari -> strictly hi-IN; otherwise honor selected language
     const hasDevanagari = DEVANAGARI_RE.test(cleaned);
     const effectiveLanguage: VoiceLanguage = hasDevanagari ? 'hinglish' : options.language;
-    const chosen = pickBestVoice(voices, effectiveLanguage, options.gender);
+    const { voice: chosen, isPitchAdjusted } = resolveBestVoice(
+      voices,
+      effectiveLanguage,
+      options.gender
+    );
 
     // Always explicitly set utterance.lang so Android Chrome / iOS Safari never pick a random language
     if (effectiveLanguage === 'hinglish') {
@@ -302,7 +392,6 @@ function speakUtteranceNow(
         utter.voice = chosen;
         utter.lang = 'hi-IN';
       } else {
-        // Fallback: prefer en-IN if no hi-IN voice is installed on the OS, never force en-GB over it
         if (chosen && normalizeLangTag(chosen.lang).startsWith('en')) {
           utter.voice = chosen;
         }
@@ -320,9 +409,14 @@ function speakUtteranceNow(
       }
     }
 
-    // Natural, relaxed tuning (deeper pitch for Male, warm for Female)
-    utter.rate = 0.95;
-    utter.pitch = options.gender === 'male' ? 0.92 : 1.0;
+    // Distinct masculine pitch fallback when browser only ships a female voice for that language
+    if (isPitchAdjusted && options.gender === 'male') {
+      utter.pitch = 0.78;
+      utter.rate = 0.98;
+    } else {
+      utter.rate = 0.95;
+      utter.pitch = options.gender === 'male' ? 0.94 : 1.0;
+    }
 
     if (options.onEnd) {
       let fired = false;
