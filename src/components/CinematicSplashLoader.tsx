@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 
 interface CinematicSplashLoaderProps {
   visible: boolean;
@@ -6,48 +7,96 @@ interface CinematicSplashLoaderProps {
   durationMs?: number;
 }
 
-interface WarpStreak {
-  angle: number;
-  dist: number;
-  speed: number;
-  len: number;
-  width: number;
-  color: string;
-}
+const FADE_OUT_MS = 650;
 
-interface HudRing {
-  z: number;
-  rot: number;
-  rotSpeed: number;
-  segments: number;
-  tickCount: number;
-  color: string;
-}
+const EARTH_VERTEX_SHADER = `
+  varying vec2 vUv;
+  varying vec3 vNormalWorld;
+  varying vec3 vPositionWorld;
+  void main() {
+    vUv = uv;
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    vPositionWorld = worldPos.xyz;
+    vNormalWorld = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
 
-interface StarDot {
-  x: number;
-  y: number;
-  r: number;
-  alpha: number;
-  phase: number;
-}
+const EARTH_FRAGMENT_SHADER = `
+  uniform sampler2D uDayMap;
+  uniform sampler2D uNightMap;
+  uniform sampler2D uSpecularMap;
+  uniform vec3 uSunDir;
+  varying vec2 vUv;
+  varying vec3 vNormalWorld;
+  varying vec3 vPositionWorld;
 
-interface GlobeNode {
-  lat: number; // -1..1
-  lon: number; // radians
-  size: number;
-}
+  void main() {
+    vec3 N = normalize(vNormalWorld);
+    vec3 L = normalize(uSunDir);
+    vec3 V = normalize(cameraPosition - vPositionWorld);
 
-const STREAK_COLORS = ['#00e5ff', '#38bdf8', '#0ea5e9', '#ffffff', '#e0f2fe'];
-const RING_COLORS = ['#00e5ff', '#38bdf8', '#0ea5e9'];
-const FADE_OUT_MS = 550;
+    float ndotl = dot(N, L);
+    float dayMix = smoothstep(-0.18, 0.28, ndotl);
+
+    vec3 dayColor = texture2D(uDayMap, vUv).rgb;
+    vec3 nightColor = texture2D(uNightMap, vUv).rgb;
+    float specMask = texture2D(uSpecularMap, vUv).r;
+
+    // Diffuse lighting with crisp terminator curve
+    float diffuse = max(ndotl, 0.0);
+    vec3 litDay = dayColor * (0.08 + 1.28 * diffuse);
+
+    // Specular sunlight reflection glint on oceans
+    vec3 H = normalize(L + V);
+    float spec = pow(max(dot(N, H), 0.0), 42.0) * specMask * max(ndotl, 0.0);
+    litDay += vec3(0.75, 0.90, 1.0) * spec * 0.65;
+
+    // Subtle warm city lights strictly on the dark hemisphere
+    vec3 litNight = nightColor * vec3(1.18, 0.88, 0.56) * 0.92;
+    vec3 surface = mix(litNight, litDay, dayMix);
+
+    // Subtle Fresnel blue atmospheric rim scattering
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+    float rimLit = smoothstep(-0.35, 0.65, ndotl);
+    surface += vec3(0.18, 0.64, 1.0) * fresnel * (0.28 + 0.72 * rimLit);
+
+    gl_FragColor = vec4(surface, 1.0);
+  }
+`;
+
+const ATMOS_VERTEX_SHADER = `
+  varying vec3 vNormalWorld;
+  varying vec3 vPositionWorld;
+  void main() {
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    vPositionWorld = worldPos.xyz;
+    vNormalWorld = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const ATMOS_FRAGMENT_SHADER = `
+  uniform vec3 uSunDir;
+  varying vec3 vNormalWorld;
+  varying vec3 vPositionWorld;
+  void main() {
+    vec3 N = normalize(vNormalWorld);
+    vec3 V = normalize(cameraPosition - vPositionWorld);
+    vec3 L = normalize(uSunDir);
+    float rim = pow(clamp(0.72 - dot(N, V), 0.0, 1.0), 3.8);
+    float sunBias = 0.35 + 0.65 * smoothstep(-0.4, 0.8, dot(-N, L));
+    vec3 glow = vec3(0.16, 0.68, 1.0) * rim * sunBias * 1.15;
+    gl_FragColor = vec4(glow, rim * 0.95);
+  }
+`;
 
 export function CinematicSplashLoader({
   visible,
   onComplete,
   durationMs = 4200,
 }: CinematicSplashLoaderProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mountRef = useRef<HTMLDivElement>(null);
   const completedRef = useRef(false);
   const fadingStartedRef = useRef(false);
   const fadeTimerRef = useRef<number | null>(null);
@@ -56,6 +105,7 @@ export function CinematicSplashLoader({
 
   const [progress, setProgress] = useState(0);
   const [fadingOut, setFadingOut] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
 
   const triggerFadeOut = useCallback(() => {
     if (fadingStartedRef.current || completedRef.current) return;
@@ -75,394 +125,265 @@ export function CinematicSplashLoader({
     fadingStartedRef.current = false;
     setProgress(0);
     setFadingOut(false);
+    setWebglFailed(false);
 
     const reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const container = mountRef.current;
+    if (!container) return;
 
-    let rafId = 0;
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas) {
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-      }
-      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    // Phase 1: Radial warp streaks
-    const streaks: WarpStreak[] = Array.from({ length: 130 }, () => ({
-      angle: Math.random() * Math.PI * 2,
-      dist: 12 + Math.random() * Math.max(width, height) * 0.65,
-      speed: 8 + Math.random() * 18,
-      len: 28 + Math.random() * 105,
-      width: 0.8 + Math.random() * 1.8,
-      color: STREAK_COLORS[Math.floor(Math.random() * STREAK_COLORS.length)],
-    }));
-
-    // Phase 1: Concentric rotating segmented HUD / radar rings zooming toward viewer
-    const rings: HudRing[] = Array.from({ length: 9 }, (_, i) => ({
-      z: (i + 1) / 9,
-      rot: Math.random() * Math.PI * 2,
-      rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.008 + Math.random() * 0.014),
-      segments: 3 + (i % 4),
-      tickCount: 16 + (i % 3) * 12,
-      color: RING_COLORS[i % RING_COLORS.length],
-    }));
-
-    // Phase 2: Floating starfield / data particles
-    const stars: StarDot[] = Array.from({ length: 90 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 0.7 + Math.random() * 1.5,
-      alpha: 0.2 + Math.random() * 0.6,
-      phase: Math.random() * Math.PI * 2,
-    }));
-
-    // Phase 2: Stylized digital Earth landmass/data nodes
-    const globeNodes: GlobeNode[] = [];
-    for (let i = 0; i < 160; i++) {
-      const lat = (Math.random() - 0.5) * 1.72;
-      const lon = Math.random() * Math.PI * 2;
-      // Cluster loosely into continent-like bands for organic stylized Earth feel
-      const wave = Math.sin(lon * 2.1 + lat * 2.8) + Math.cos(lon * 3.4 - lat * 1.9);
-      if (wave > -0.25) {
-        globeNodes.push({ lat, lon, size: 1.0 + Math.random() * 1.9 });
-      }
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setWebglFailed(true);
+      const fallbackTimer = window.setTimeout(() => triggerFadeOut(), 1800);
+      return () => window.clearTimeout(fallbackTimer);
     }
 
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height);
+    renderer.setClearColor(0x02040a, 1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x02040a, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
+    camera.position.set(reducedMotion ? 0 : -0.65, reducedMotion ? 0.18 : 0.9, reducedMotion ? 4.1 : 12.2);
+
+    const disposables: Array<{ dispose: () => void }> = [];
+
+    // True 3D perspective deep-space starfield (3,500 depth-layered stars)
+    const starCount = 3500;
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    const cWhite = new THREE.Color('#ffffff');
+    const cBlue = new THREE.Color('#bae6fd');
+    const cCyan = new THREE.Color('#67e8f9');
+    const cWarm = new THREE.Color('#fef3c7');
+    const palette = [cWhite, cWhite, cBlue, cCyan, cWarm];
+
+    for (let i = 0; i < starCount; i++) {
+      const r = 18 + Math.random() * 95;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      starPositions[i * 3 + 2] = r * Math.cos(phi);
+
+      const tint = palette[Math.floor(Math.random() * palette.length)];
+      const brightness = 0.45 + Math.random() * 0.55;
+      starColors[i * 3] = tint.r * brightness;
+      starColors[i * 3 + 1] = tint.g * brightness;
+      starColors[i * 3 + 2] = tint.b * brightness;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.14,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    scene.add(starPoints);
+    disposables.push(starGeo, starMat);
+
+    // Load real high-resolution Earth textures from our own origin
+    const loader = new THREE.TextureLoader();
+    const dayTex = loader.load('/textures/earth_atmos_2048.jpg');
+    const nightTex = loader.load('/textures/earth_night_2048.jpg');
+    const specTex = loader.load('/textures/earth_specular_2048.jpg');
+    const cloudsTex = loader.load('/textures/earth_clouds_1024.png');
+    dayTex.colorSpace = THREE.SRGBColorSpace;
+    nightTex.colorSpace = THREE.SRGBColorSpace;
+    disposables.push(dayTex, nightTex, specTex, cloudsTex);
+
+    const sunDir = new THREE.Vector3(-4.5, 2.2, 3.6).normalize();
+
+    const earthGroup = new THREE.Group();
+    earthGroup.position.set(0, -0.35, 0);
+    earthGroup.rotation.z = 0.18;
+    scene.add(earthGroup);
+
+    // Main photorealistic Earth sphere with day/night shader + city lights + ocean specular
+    const earthGeo = new THREE.SphereGeometry(1.5, 72, 72);
+    const earthMat = new THREE.ShaderMaterial({
+      vertexShader: EARTH_VERTEX_SHADER,
+      fragmentShader: EARTH_FRAGMENT_SHADER,
+      uniforms: {
+        uDayMap: { value: dayTex },
+        uNightMap: { value: nightTex },
+        uSpecularMap: { value: specTex },
+        uSunDir: { value: sunDir },
+      },
+    });
+    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+    earthMesh.rotation.y = -1.9; // Frame Europe / Asia / India gracefully near terminator
+    earthGroup.add(earthMesh);
+    disposables.push(earthGeo, earthMat);
+
+    // Separate semi-transparent rotating cloud layer slightly above surface
+    const cloudGeo = new THREE.SphereGeometry(1.522, 64, 64);
+    const cloudMat = new THREE.MeshPhongMaterial({
+      map: cloudsTex,
+      transparent: true,
+      opacity: 0.44,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+    cloudMesh.rotation.y = -1.6;
+    earthGroup.add(cloudMesh);
+    disposables.push(cloudGeo, cloudMat);
+
+    // Directional sun light for clouds
+    const sunLight = new THREE.DirectionalLight(0xeef6ff, 1.35);
+    sunLight.position.copy(sunDir).multiplyScalar(12);
+    scene.add(sunLight);
+    const ambientLight = new THREE.AmbientLight(0x10203a, 0.35);
+    scene.add(ambientLight);
+
+    // Fresnel blue atmospheric halo shell
+    const atmosGeo = new THREE.SphereGeometry(1.74, 64, 64);
+    const atmosMat = new THREE.ShaderMaterial({
+      vertexShader: ATMOS_VERTEX_SHADER,
+      fragmentShader: ATMOS_FRAGMENT_SHADER,
+      uniforms: { uSunDir: { value: sunDir } },
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+    });
+    const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+    earthGroup.add(atmosMesh);
+    disposables.push(atmosGeo, atmosMat);
+
+    // Sleek, razor-sharp tilted glowing cyan orbital data arc
+    const orbitGroup = new THREE.Group();
+    orbitGroup.rotation.x = Math.PI * 0.42;
+    orbitGroup.rotation.y = -0.24;
+    earthGroup.add(orbitGroup);
+
+    const orbitArcGeo = new THREE.TorusGeometry(2.08, 0.008, 12, 180, Math.PI * 1.45);
+    const orbitArcMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const orbitArc = new THREE.Mesh(orbitArcGeo, orbitArcMat);
+    orbitGroup.add(orbitArc);
+    disposables.push(orbitArcGeo, orbitArcMat);
+
+    // Subtle crisp head dot sweeping along the orbital arc
+    const pulseGeo = new THREE.SphereGeometry(0.032, 12, 12);
+    const pulseMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+    });
+    const pulseDot = new THREE.Mesh(pulseGeo, pulseMat);
+    orbitGroup.add(pulseDot);
+    disposables.push(pulseGeo, pulseMat);
+
+    const handleResize = () => {
+      if (!renderer) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', handleResize);
+
     const startTime = performance.now();
-    let lastTime = startTime;
+    let rafId = 0;
 
-    const drawHudTunnel = (
-      c: CanvasRenderingContext2D,
-      cx: number,
-      cy: number,
-      maxR: number,
-      phase1Alpha: number,
-      dt: number
-    ) => {
-      c.save();
-      c.globalAlpha = phase1Alpha;
-
-      // Portal core cyan bloom
-      const portalGrad = c.createRadialGradient(cx, cy, 4, cx, cy, maxR * 0.42);
-      portalGrad.addColorStop(0, 'rgba(0, 229, 255, 0.34)');
-      portalGrad.addColorStop(0.35, 'rgba(14, 165, 233, 0.14)');
-      portalGrad.addColorStop(1, 'rgba(3, 7, 18, 0)');
-      c.fillStyle = portalGrad;
-      c.fillRect(0, 0, width, height);
-
-      // Rotating segmented HUD / radar rings zooming toward viewer
-      for (const ring of rings) {
-        ring.z -= 0.011 * dt;
-        ring.rot += ring.rotSpeed * dt;
-        if (ring.z <= 0.04) ring.z = 1;
-
-        const scale = 1 / (ring.z * 2.2 + 0.16);
-        const radius = Math.min(maxR * 1.35, maxR * 0.24 * scale);
-        const alpha = Math.min(1, (1 - ring.z) * 1.45) * Math.min(1, ring.z * 3.5);
-        if (alpha <= 0.02 || radius < 12) continue;
-
-        c.save();
-        c.translate(cx, cy);
-        c.rotate(ring.rot);
-        c.globalAlpha = alpha * phase1Alpha;
-        c.strokeStyle = ring.color;
-
-        // Segmented outer HUD arcs
-        const segArc = (Math.PI * 2) / ring.segments;
-        c.lineWidth = Math.max(1.2, 2.4 * (1 - ring.z));
-        for (let s = 0; s < ring.segments; s++) {
-          const a0 = s * segArc + 0.16;
-          const a1 = (s + 1) * segArc - 0.18;
-          c.beginPath();
-          c.arc(0, 0, radius, a0, a1);
-          c.stroke();
-        }
-
-        // Subtle inner dashed radar ring
-        c.lineWidth = 1;
-        c.setLineDash([4, 7]);
-        c.globalAlpha = alpha * 0.45 * phase1Alpha;
-        c.beginPath();
-        c.arc(0, 0, radius * 0.88, 0, Math.PI * 2);
-        c.stroke();
-        c.setLineDash([]);
-
-        // Crisp radial telemetry tick marks
-        c.globalAlpha = alpha * 0.65 * phase1Alpha;
-        for (let k = 0; k < ring.tickCount; k++) {
-          const ta = (k / ring.tickCount) * Math.PI * 2;
-          const tLen = k % 4 === 0 ? 9 : 4;
-          c.beginPath();
-          c.moveTo(Math.cos(ta) * (radius - tLen), Math.sin(ta) * (radius - tLen));
-          c.lineTo(Math.cos(ta) * radius, Math.sin(ta) * radius);
-          c.stroke();
-        }
-        c.restore();
-      }
-
-      // High-speed radial cyan/white warp streaks
-      for (const s of streaks) {
-        s.dist += s.speed * (1 + s.dist / (maxR * 0.6)) * dt;
-        if (s.dist > maxR * 1.45) {
-          s.angle = Math.random() * Math.PI * 2;
-          s.dist = 10 + Math.random() * 45;
-          s.speed = 9 + Math.random() * 18;
-        }
-        const x1 = cx + Math.cos(s.angle) * s.dist;
-        const y1 = cy + Math.sin(s.angle) * s.dist;
-        const x2 = cx + Math.cos(s.angle) * (s.dist + s.len * (0.4 + s.dist / maxR));
-        const y2 = cy + Math.sin(s.angle) * (s.dist + s.len * (0.4 + s.dist / maxR));
-
-        c.globalAlpha = Math.min(0.92, (s.dist / (maxR * 0.5)) * 0.85) * phase1Alpha;
-        c.strokeStyle = s.color;
-        c.lineWidth = s.width;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(x1, y1);
-        c.lineTo(x2, y2);
-        c.stroke();
-      }
-
-      c.restore();
-    };
-
-    const drawDigitalGlobe = (
-      c: CanvasRenderingContext2D,
-      cx: number,
-      cy: number,
-      globeR: number,
-      globeAlpha: number,
-      elapsedSec: number
-    ) => {
-      c.save();
-      c.globalAlpha = globeAlpha;
-
-      // Floating subtle starfield / data particles
-      for (const st of stars) {
-        const twinkle = 0.55 + 0.45 * Math.sin(elapsedSec * 2.1 + st.phase);
-        c.globalAlpha = st.alpha * twinkle * globeAlpha;
-        c.fillStyle = '#bae6fd';
-        c.beginPath();
-        c.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2);
-        c.fill();
-      }
-
-      c.globalAlpha = globeAlpha;
-
-      // Ambient atmospheric glow behind globe
-      const halo = c.createRadialGradient(cx, cy, globeR * 0.55, cx, cy, globeR * 2.15);
-      halo.addColorStop(0, 'rgba(0, 229, 255, 0.32)');
-      halo.addColorStop(0.45, 'rgba(14, 165, 233, 0.14)');
-      halo.addColorStop(1, 'rgba(3, 7, 18, 0)');
-      c.fillStyle = halo;
-      c.beginPath();
-      c.arc(cx, cy, globeR * 2.15, 0, Math.PI * 2);
-      c.fill();
-
-      // Faint tilted orbital wireframe ring behind globe
-      c.save();
-      c.translate(cx, cy);
-      c.rotate(-0.28);
-      c.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.ellipse(0, 0, globeR * 1.52, globeR * 0.42, 0, Math.PI, Math.PI * 2);
-      c.stroke();
-      c.restore();
-
-      // Core stylized dark-blue illuminated sphere
-      const sphereGrad = c.createRadialGradient(
-        cx - globeR * 0.28,
-        cy - globeR * 0.28,
-        globeR * 0.08,
-        cx,
-        cy,
-        globeR
-      );
-      sphereGrad.addColorStop(0, '#0ea5e9');
-      sphereGrad.addColorStop(0.42, '#075985');
-      sphereGrad.addColorStop(0.84, '#082f49');
-      sphereGrad.addColorStop(1, '#020617');
-      c.fillStyle = sphereGrad;
-      c.beginPath();
-      c.arc(cx, cy, globeR, 0, Math.PI * 2);
-      c.fill();
-
-      // Clip interior wireframes & glowing data nodes inside globe sphere
-      c.save();
-      c.beginPath();
-      c.arc(cx, cy, globeR - 1, 0, Math.PI * 2);
-      c.clip();
-
-      const spin = elapsedSec * 0.45;
-
-      // Latitude wireframe lines
-      c.strokeStyle = 'rgba(0, 229, 255, 0.18)';
-      c.lineWidth = 1;
-      for (const latFactor of [-0.62, -0.32, 0, 0.32, 0.62]) {
-        const y = cy + globeR * latFactor;
-        const rx = Math.sqrt(Math.max(0, 1 - latFactor * latFactor)) * globeR;
-        c.beginPath();
-        c.ellipse(cx, y, rx, rx * 0.18, 0, 0, Math.PI * 2);
-        c.stroke();
-      }
-
-      // Rotating longitude meridian arcs
-      for (let m = 0; m < 6; m++) {
-        const angle = (m / 6) * Math.PI + spin;
-        const cosA = Math.cos(angle);
-        c.strokeStyle = 'rgba(56, 189, 248, 0.20)';
-        c.beginPath();
-        c.ellipse(cx, cy, Math.abs(cosA) * globeR, globeR, 0, 0, Math.PI * 2);
-        c.stroke();
-      }
-
-      // Glowing cyan landmass / network nodes rotating across the sphere
-      for (const node of globeNodes) {
-        const lon = node.lon + spin;
-        const z = Math.sin(lon);
-        if (z < -0.1) continue;
-        const x = cx + Math.cos(lon) * Math.sqrt(Math.max(0, 1 - node.lat * node.lat)) * globeR;
-        const y = cy + node.lat * globeR * 0.94;
-        const depthAlpha = Math.min(1, 0.25 + z * 0.85);
-        c.globalAlpha = depthAlpha * globeAlpha;
-        c.fillStyle = z > 0.65 ? '#e0f2fe' : '#00e5ff';
-        c.beginPath();
-        c.arc(x, y, node.size * (0.7 + z * 0.4), 0, Math.PI * 2);
-        c.fill();
-      }
-      c.restore();
-
-      // Crisp specular cyan rim edge on globe
-      c.strokeStyle = 'rgba(0, 229, 255, 0.72)';
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(cx, cy, globeR, 0, Math.PI * 2);
-      c.stroke();
-
-      // Sweeping front neon cyan energy arc orbiting around the globe
-      c.save();
-      c.translate(cx, cy);
-      c.rotate(-0.28);
-      const sweep = (elapsedSec * 1.4) % (Math.PI * 2);
-      const rx = globeR * 1.52;
-      const ry = globeR * 0.42;
-
-      c.strokeStyle = 'rgba(0, 229, 255, 0.35)';
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
-      c.stroke();
-
-      // Bright sweeping arc segment + traveling head
-      const arcGrad = c.createLinearGradient(-rx, 0, rx, 0);
-      arcGrad.addColorStop(0, 'rgba(0, 229, 255, 0)');
-      arcGrad.addColorStop(0.5, '#00e5ff');
-      arcGrad.addColorStop(1, '#ffffff');
-      c.strokeStyle = arcGrad;
-      c.lineWidth = 3.2;
-      c.lineCap = 'round';
-      c.shadowColor = '#00e5ff';
-      c.shadowBlur = 16;
-      c.beginPath();
-      c.ellipse(0, 0, rx, ry, 0, sweep, sweep + 1.35);
-      c.stroke();
-
-      const headX = Math.cos(sweep + 1.35) * rx;
-      const headY = Math.sin(sweep + 1.35) * ry;
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.arc(headX, headY, 3.6, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-
-      c.restore();
-    };
-
-    const renderFrame = (now: number) => {
+    const animate = (now: number) => {
       const elapsed = now - startTime;
-      const elapsedSec = elapsed / 1000;
-      const dt = Math.min(48, now - lastTime) / 16.67;
-      lastTime = now;
-
       const t = Math.min(1, elapsed / durationMs);
       setProgress(t);
 
-      if (ctx) {
-        const cx = width * 0.5;
-        const cy = height * 0.5 - (width >= 640 ? 22 : 16);
-        const maxR = Math.max(width, height) * 0.65;
-        const globeBaseR = Math.min(118, Math.max(76, Math.min(width, height) * 0.165));
-
-        ctx.fillStyle = '#030712';
-        ctx.fillRect(0, 0, width, height);
-
-        if (reducedMotion) {
-          drawDigitalGlobe(ctx, cx, cy, globeBaseR, 1, 0.5);
-        } else {
-          // Phase 1 (0s – 2.2s): Cybernetic HUD tunnel zooming smoothly
-          // Smooth cross-fade around t = 0.44..0.60 into Phase 2 Glowing Digital Globe
-          const phase1Alpha = t < 0.44 ? 1 : t < 0.60 ? 1 - (t - 0.44) / 0.16 : 0;
-          const phase2Alpha = t < 0.42 ? 0 : t < 0.62 ? (t - 0.42) / 0.20 : 1;
-
-          if (phase1Alpha > 0.01) {
-            drawHudTunnel(ctx, cx, cy, maxR, phase1Alpha, dt);
-          }
-          if (phase2Alpha > 0.01) {
-            const settleScale = 0.72 + Math.min(1, phase2Alpha) * 0.28;
-            drawDigitalGlobe(ctx, cx, cy, globeBaseR * settleScale, phase2Alpha, elapsedSec);
-          }
-        }
+      // Smooth cubic ease-out cinematic camera flight from deep space toward the lit rim
+      if (!reducedMotion) {
+        const eased = 1 - Math.pow(1 - t, 3.0);
+        const startZ = 12.2;
+        const endZ = width < 640 ? 5.6 : 4.25;
+        camera.position.z = startZ + (endZ - startZ) * eased;
+        camera.position.x = -0.65 * (1 - eased);
+        camera.position.y = 0.9 * (1 - eased) + 0.12 * eased;
       }
+      camera.lookAt(0, -0.18, 0);
+
+      // Slow, silky orbital rotation
+      const sec = elapsed / 1000;
+      earthMesh.rotation.y = -1.9 + sec * 0.085;
+      cloudMesh.rotation.y = -1.6 + sec * 0.115;
+      starPoints.rotation.y = sec * 0.012;
+
+      // Sweep orbital arc + glowing comet dot
+      orbitGroup.rotation.z = sec * 0.22;
+      const headAngle = Math.PI * 1.45;
+      pulseDot.position.set(Math.cos(headAngle) * 2.08, Math.sin(headAngle) * 2.08, 0);
+
+      renderer?.render(scene, camera);
 
       if (elapsed >= durationMs) {
         triggerFadeOut();
         return;
       }
-      rafId = window.requestAnimationFrame(renderFrame);
+      rafId = window.requestAnimationFrame(animate);
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
+    rafId = window.requestAnimationFrame(animate);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', handleResize);
       if (fadeTimerRef.current !== null) {
         window.clearTimeout(fadeTimerRef.current);
         fadeTimerRef.current = null;
+      }
+      disposables.forEach((d) => d.dispose());
+      renderer?.dispose();
+      if (renderer?.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
       }
     };
   }, [visible, durationMs, triggerFadeOut]);
 
   if (!visible) return null;
 
-  // Fade in AI Pulse wordmark & tagline as Phase 2 Digital Globe settles
-  const wordmarkAlpha =
-    progress < 0.48 ? 0 : progress < 0.68 ? (progress - 0.48) / 0.2 : 1;
-  const wordmarkY = (1 - wordmarkAlpha) * 14;
+  // Reveal bold 3D metallic/glass AI PULSE title as the camera settles near Earth (~1.8s)
+  const titleAlpha = progress < 0.36 ? 0 : progress < 0.62 ? (progress - 0.36) / 0.26 : 1;
+  const titleTranslateY = (1 - titleAlpha) * 20;
+  const titleScale = 0.94 + titleAlpha * 0.06;
 
   return (
     <div
-      className="fixed inset-0 z-[98] flex flex-col items-center justify-end overflow-hidden bg-[#030712] pb-[18vh] text-white sm:pb-[19vh]"
+      className="fixed inset-0 z-[98] flex flex-col items-center justify-center overflow-hidden bg-[#02040a] text-white"
       style={{
         opacity: fadingOut ? 0 : 1,
-        transform: fadingOut ? 'scale(1.05)' : 'scale(1)',
+        transform: fadingOut ? 'scale(1.04)' : 'scale(1)',
         transition: `opacity ${FADE_OUT_MS}ms ease-out, transform ${FADE_OUT_MS}ms ease-out`,
         pointerEvents: fadingOut ? 'none' : 'auto',
       }}
@@ -470,34 +391,54 @@ export function CinematicSplashLoader({
       aria-live="polite"
       aria-label="AI Pulse — Frontier AI Observatory"
     >
-      <canvas
-        ref={canvasRef}
-        className="pointer-events-none absolute inset-0 h-full w-full"
+      {/* Faint nebula atmospheric backdrop */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 45% at 22% 18%, rgba(14, 165, 233, 0.10), transparent 62%), radial-gradient(ellipse 50% 40% at 78% 82%, rgba(99, 102, 241, 0.08), transparent 60%)',
+        }}
         aria-hidden="true"
       />
 
-      {/* Wordmark & Tagline fading cleanly below the glowing globe */}
+      {/* Full-screen Three.js WebGL Mount */}
+      {!webglFailed ? (
+        <div
+          ref={mountRef}
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        />
+      ) : (
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.32),rgba(2,4,10,0.95)_62%)]"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Bold 3D Metallic/Glass Title + Specular Sheen Sweep */}
       <div
-        className="relative z-10 flex flex-col items-center gap-2 px-6 text-center"
+        className="pointer-events-none relative z-10 mt-20 flex flex-col items-center px-6 text-center sm:mt-24"
         style={{
-          opacity: wordmarkAlpha,
-          transform: `translate3d(0, ${wordmarkY}px, 0)`,
+          opacity: titleAlpha,
+          transform: `translate3d(0, ${titleTranslateY}px, 0) scale(${titleScale})`,
           willChange: 'opacity, transform',
         }}
       >
-        <h1 className="hero-title-glass-3d font-hero text-4xl font-extrabold uppercase tracking-[0.24em] sm:text-5xl">
-          AI Pulse
-        </h1>
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-sky-300/90 sm:text-xs">
+        <div className="relative">
+          <h1 className="webgl-chrome-title font-hero text-5xl font-extrabold uppercase tracking-[0.26em] sm:text-7xl">
+            AI PULSE
+          </h1>
+        </div>
+        <p className="mt-3 font-mono text-[11px] font-semibold uppercase tracking-[0.38em] text-sky-200/85 drop-shadow-[0_2px_10px_rgba(14,165,233,0.55)] sm:text-xs">
           Frontier AI Observatory
         </p>
       </div>
 
-      {/* Subtle Skip Intro button */}
+      {/* Crisp Skip Intro button */}
       <button
         type="button"
         onClick={triggerFadeOut}
-        className="fixed bottom-6 right-6 z-20 rounded-full border border-sky-400/30 bg-slate-950/60 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-200 backdrop-blur-md transition hover:border-cyan-300/70 hover:bg-sky-500/15 hover:text-white"
+        className="fixed bottom-6 right-6 z-20 rounded-full border border-white/20 bg-slate-950/60 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-100 backdrop-blur-md transition hover:border-cyan-300/70 hover:bg-sky-500/20 hover:text-white"
       >
         Skip Intro
       </button>
