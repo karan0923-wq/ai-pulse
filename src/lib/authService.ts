@@ -155,7 +155,12 @@ export function getPlanDisplayLabel(plan: UserPlan): 'Free' | 'Pro' | 'Ultra' | 
 export function hasProAccess(user: UserProfile | null): boolean {
   if (!user) return false;
   const plan = getEffectivePlan(user);
-  return plan === 'pro' || plan === 'ultra' || plan === 'owner';
+  if (plan === 'pro' || plan === 'ultra' || plan === 'owner') return true;
+  try {
+    return localStorage.getItem('ai_pulse_granted_pro_email_v1') === normalizeEmail(user.email);
+  } catch {
+    return false;
+  }
 }
 
 /**

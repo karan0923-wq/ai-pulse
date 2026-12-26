@@ -50,6 +50,7 @@ export interface AIModel {
   autoDiscovered?: boolean; // Set true for models auto-added by New AI Radar
   family: string;
   releaseDate: string; // Official announcement / launch date (YYYY-MM-DD), empty if unverified
+  releaseTimestamp?: string; // Optional verified official launch UTC ISO timestamp (e.g. 2026-12-22T09:00:00Z)
   releaseDateVerified?: boolean; // True ONLY when releaseDate comes from a verified official launch source
   pricingUpdatedAt?: string; // Third-party aggregator listing / pricing update date (YYYY-MM-DD)
   lastSyncedAt?: string; // When AI Pulse last fetched live API metadata (ISO timestamp)
@@ -89,6 +90,7 @@ export interface ChangelogUpdate {
   providerId: ProviderId | (string & {});
   categories: UpdateCategory[];
   date: string; // YYYY-MM-DD
+  releaseTimestamp?: string; // Optional verified official launch UTC ISO timestamp
   impact: 'Major' | 'Standard' | 'Price Drop';
   summary: string;
   affectedModels: string[];
@@ -215,6 +217,7 @@ export interface FreeTool {
   tags: string[];
   abilities?: string[]; // Backwards compat
   releaseDate: string; // Official announcement / launch date (YYYY-MM-DD), empty if unverified
+  releaseTimestamp?: string; // Optional verified official launch UTC ISO timestamp (e.g. 2026-12-22T09:00:00Z)
   releaseDateVerified?: boolean; // True ONLY when releaseDate comes from a verified official launch source
   pricingUpdatedAt?: string; // Third-party aggregator listing / pricing update date (YYYY-MM-DD)
   lastSyncedAt?: string; // When AI Pulse last fetched live API metadata (ISO timestamp)

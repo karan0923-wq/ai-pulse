@@ -5,6 +5,7 @@ import {
   getTodayUtcIso,
   isValidVerifiedReleaseDate,
 } from './lib/format';
+import { checkCurrentUserProGrant } from './lib/proGrants';
 import {
   loadLastSeenUpdateId,
   loadUpdateAlertsEnabled,
@@ -441,6 +442,16 @@ export default function App() {
   const [syncing, setSyncing] = useState(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
   const [alertsEnabled, setAlertsEnabled] = useState<boolean>(() => loadUpdateAlertsEnabled());
+  const [, setProGrantTick] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    void checkCurrentUserProGrant(currentUser?.email).then(() => {
+      if (!cancelled) setProGrantTick((n) => n + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.email]);
   const [optInAlertsOpen, setOptInAlertsOpen] = useState(false);
   const promptedAlertsForSessionRef = useRef(false);
   const syncStateRef = useRef<LiveSyncPayload>(syncState);

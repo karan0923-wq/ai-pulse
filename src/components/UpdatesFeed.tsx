@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Bell, BellRing, Bookmark, ExternalLink, RotateCcw, Sparkles, Tag } from 'lucide-react';
-import { cn, daysAgoFrom, formatDateShort, getTodayUtcIso } from '../lib/format';
+import {
+  cn,
+  daysAgoFrom,
+  formatReleaseDateTime,
+  getReleaseSortKey,
+  getTodayUtcIso,
+} from '../lib/format';
 import { matchesStrictAndQuery } from '../lib/globalSearch';
 import type { ChangelogUpdate, UpdateCategory } from '../types/aiPulse';
 import { ProviderLogo } from './ProviderLogo';
@@ -89,7 +95,11 @@ export function UpdatesFeed({
         }
         return true;
       })
-      .sort((a, b) => b.date.localeCompare(a.date));
+      .sort(
+        (a, b) =>
+          getReleaseSortKey(b.date, b.releaseTimestamp) -
+          getReleaseSortKey(a.date, a.releaseTimestamp)
+      );
   }, [
     updates,
     globalQuery,
@@ -289,7 +299,7 @@ export function UpdatesFeed({
                       {upd.provider}
                     </span>
                     <span className="font-mono text-muted tabular-nums">
-                      {formatDateShort(upd.date)}
+                      {formatReleaseDateTime(upd.date, upd.releaseTimestamp)}
                     </span>
                     {upd.impact === 'Major' && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/12 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">

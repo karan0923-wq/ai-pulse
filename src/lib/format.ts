@@ -112,6 +112,58 @@ export function formatDateShort(isoDate: string | null | undefined): string {
   });
 }
 
+export function isValidVerifiedReleaseTimestamp(raw: string | null | undefined): raw is string {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  // Must contain explicit time component (HH:MM) so date-only strings never display fake 12:00 AM
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(trimmed)) return false;
+  const ms = Date.parse(trimmed);
+  if (Number.isNaN(ms)) return false;
+  if (ms < Date.UTC(2015, 0, 1)) return false;
+  return ms <= Date.now();
+}
+
+/**
+ * Formats an official release date (and exact local time ONLY when a verified UTC timestamp exists).
+ * Never shows fake 12:00 AM or crawler/sync timestamps.
+ */
+export function formatReleaseDateTime(
+  dateIso: string | null | undefined,
+  timestampIso?: string | null
+): string {
+  if (isValidVerifiedReleaseTimestamp(timestampIso)) {
+    const dt = new Date(timestampIso);
+    const datePart = dt.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const timePart = dt.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    });
+    return `${datePart} · ${timePart}`;
+  }
+  return formatDateShort(dateIso);
+}
+
+/**
+ * Numeric sort key for models/updates (newest first), preferring verified releaseTimestamp.
+ */
+export function getReleaseSortKey(
+  dateIso: string | null | undefined,
+  timestampIso?: string | null
+): number {
+  if (isValidVerifiedReleaseTimestamp(timestampIso)) {
+    return Date.parse(timestampIso);
+  }
+  if (isValidVerifiedReleaseDate(dateIso)) {
+    return Date.parse(`${dateIso.trim().slice(0, 10)}T00:00:00Z`);
+  }
+  return 0;
+}
+
 export function formatSyncTimestampShort(isoTimestamp: string | null | undefined): string | null {
   if (!isoTimestamp) return null;
   const dt = new Date(isoTimestamp);

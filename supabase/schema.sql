@@ -323,3 +323,53 @@ create policy "Owner update payment requests" on public.payment_requests
   for update to authenticated
   using (lower(auth.jwt() ->> 'email') = 'homehouse0923@gmail.com')
   with check (lower(auth.jwt() ->> 'email') = 'homehouse0923@gmail.com');
+
+-- ============================================================================
+-- 12. Owner-Only Free Pro Access Grants (by Email)
+-- ============================================================================
+create table if not exists public.pro_grants (
+  id uuid primary key default gen_random_uuid(),
+  email text unique not null check (email = lower(btrim(email))),
+  granted_by text not null default 'homehouse0923@gmail.com',
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_pro_grants_email on public.pro_grants(email);
+
+alter table public.pro_grants enable row level security;
+
+grant select, insert, update, delete on public.pro_grants to authenticated;
+
+drop policy if exists "Users select own pro grant" on public.pro_grants;
+create policy "Users select own pro grant" on public.pro_grants
+  for select to authenticated
+  using (lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+drop policy if exists "Owner select all pro grants" on public.pro_grants;
+create policy "Owner select all pro grants" on public.pro_grants
+  for select to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com');
+
+drop policy if exists "Owner insert pro grants" on public.pro_grants;
+create policy "Owner insert pro grants" on public.pro_grants
+  for insert to authenticated
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com');
+
+drop policy if exists "Owner update pro grants" on public.pro_grants;
+create policy "Owner update pro grants" on public.pro_grants
+  for update to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com')
+  with check (
+    lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com'
+    and lower(email) <> 'homehouse0923@gmail.com'
+  );
+
+-- Permanent Owner Account Protection: never allow deleting homehouse0923@gmail.com
+drop policy if exists "Owner delete non-owner pro grants" on public.pro_grants;
+create policy "Owner delete non-owner pro grants" on public.pro_grants
+  for delete to authenticated
+  using (
+    lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com'
+    and lower(email) <> 'homehouse0923@gmail.com'
+  );

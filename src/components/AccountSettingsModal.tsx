@@ -43,6 +43,13 @@ import {
   fetchAllDeviceSignIns,
   type DeviceSignInRecord,
 } from '../lib/deviceTracker';
+import {
+  fetchAllProGrants,
+  grantProByEmail,
+  PROTECTED_OWNER_EMAIL,
+  revokeProGrant,
+  type ProGrantRecord,
+} from '../lib/proGrants';
 import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
 import { VoiceSettingsPanel } from './VoiceSettingsPanel';
 
@@ -111,6 +118,13 @@ export function AccountSettingsModal({
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [deviceError, setDeviceError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [grantRows, setGrantRows] = useState<ProGrantRecord[]>([]);
+  const [loadingGrants, setLoadingGrants] = useState(false);
+  const [grantError, setGrantError] = useState<string | null>(null);
+  const [grantEmailInput, setGrantEmailInput] = useState('');
+  const [grantNoteInput, setGrantNoteInput] = useState('');
+  const [grantBusy, setGrantBusy] = useState(false);
+  const [revokingGrantId, setRevokingGrantId] = useState<string | null>(null);
   const [livePayments, setLivePayments] = useState<PaymentRequestRecord[] | null>(null);
   const [paymentSource, setPaymentSource] = useState<'supabase' | 'local'>('local');
   const [loadingPayments, setLoadingPayments] = useState(false);
@@ -183,6 +197,22 @@ export function AccountSettingsModal({
       })
       .finally(() => {
         if (!cancelled) setLoadingPayments(false);
+      });
+
+    setLoadingGrants(true);
+    setGrantError(null);
+    void fetchAllProGrants()
+      .then((res) => {
+        if (cancelled) return;
+        setGrantRows(Array.isArray(res.rows) ? res.rows : []);
+        if (res.error) setGrantError(res.error);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setGrantError('Could not load free Pro grants right now.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingGrants(false);
       });
 
     return () => {
@@ -833,6 +863,124 @@ export function AccountSettingsModal({
                         )}
                       </div>
                     ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Free Pro Access Manager (Owner-Only, Supabase pro_grants) */}
+              <div className="space-y-2.5 border-t border-subtle pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+                    Free Pro Access (By Email)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setRefreshTick((n) => n + 1)}
+                    className="inline-flex items-center gap-1 rounded-md border border-subtle px-2 py-0.5 text-[10px] font-semibold text-secondary transition hover:text-primary"
+                  >
+                    <RefreshCw className={cn('h-3 w-3', loadingGrants && 'animate-spin')} />
+                    Refresh
+                  </button>
+                </div>
+
+                <div className="surface-elevated space-y-2 rounded-xl p-3">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="email"
+                      value={grantEmailInput}
+                      onChange={(e) => setGrantEmailInput(e.target.value)}
+                      placeholder="user@gmail.com"
+                      className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-3 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
+                    />
+                    <input
+                      type="text"
+                      value={grantNoteInput}
+                      onChange={(e) => setGrantNoteInput(e.target.value)}
+                      placeholder="Optional note (e.g., Friend / Beta)"
+                      className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-3 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={grantBusy || !grantEmailInput.trim()}
+                    onClick={async () => {
+                      setGrantError(null);
+                      setGrantBusy(true);
+                      const res = await grantProByEmail(grantEmailInput, grantNoteInput);
+                      setGrantBusy(false);
+                      if (res.error) {
+                        setGrantError(res.error);
+                        return;
+                      }
+                      setGrantEmailInput('');
+                      setGrantNoteInput('');
+                      setRefreshTick((n) => n + 1);
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#00E5A0] px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-50"
+                  >
+                    <Crown className="h-3.5 w-3.5" />
+                    {grantBusy ? 'Granting…' : 'Grant Pro'}
+                  </button>
+                </div>
+
+                {grantError && (
+                  <p className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-400">
+                    {grantError}
+                  </p>
+                )}
+
+                {loadingGrants ? (
+                  <p className="text-[11px] text-muted">Loading granted emails…</p>
+                ) : grantRows.length === 0 ? (
+                  <div className="surface-elevated rounded-xl p-3 text-center text-[11px] text-muted">
+                    No free Pro email grants added yet.
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {grantRows.map((row) => {
+                      const isProtectedOwner =
+                        row.email.toLowerCase() === PROTECTED_OWNER_EMAIL;
+                      return (
+                        <div
+                          key={row.id}
+                          className="surface-elevated flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px]"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-mono font-semibold text-primary">
+                              {row.email}
+                            </p>
+                            {row.note && (
+                              <p className="truncate text-[10px] text-muted">{row.note}</p>
+                            )}
+                          </div>
+                          {isProtectedOwner ? (
+                            <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[9.5px] font-bold uppercase text-amber-300">
+                              Protected Owner
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={revokingGrantId === row.id}
+                              onClick={async () => {
+                                setGrantError(null);
+                                setRevokingGrantId(row.id);
+                                const res = await revokeProGrant(row);
+                                setRevokingGrantId(null);
+                                if (!res.ok) {
+                                  setGrantError(res.error);
+                                  return;
+                                }
+                                setGrantRows((prev) => prev.filter((g) => g.id !== row.id));
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 px-2.5 py-1 text-[10.5px] font-semibold text-rose-400 transition hover:bg-rose-500/10 disabled:opacity-50"
+                            >
+                              <XCircle className="h-3 w-3" />
+                              Revoke
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

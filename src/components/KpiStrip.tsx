@@ -1,9 +1,10 @@
 import { CalendarClock, Cpu, Gauge, Trophy } from 'lucide-react';
 import {
-  formatDateShort,
   formatLatency,
   formatPrice,
+  formatReleaseDateTime,
   formatSyncTimestampShort,
+  getReleaseSortKey,
   getTodayUtcIso,
   isValidVerifiedReleaseDate,
 } from '../lib/format';
@@ -36,8 +37,13 @@ export function KpiStrip({
   const todayUtc = getTodayUtcIso();
   const latestModel = models
     .filter((m) => m.releaseDateVerified !== false && isValidVerifiedReleaseDate(m.releaseDate, todayUtc))
-    .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))[0];
+    .sort(
+      (a, b) =>
+        getReleaseSortKey(b.releaseDate, b.releaseTimestamp) -
+        getReleaseSortKey(a.releaseDate, a.releaseTimestamp)
+    )[0];
   const latestDate = latestModel?.releaseDate ?? null;
+  const latestTimestamp = latestModel?.releaseTimestamp ?? null;
   const latestLabel = latestModel
     ? `${latestModel.provider} · ${latestModel.name}`
     : 'No verified release date';
@@ -99,8 +105,8 @@ export function KpiStrip({
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               Latest Release Date
             </p>
-            <p className="font-display mt-2 text-2xl font-bold tracking-tight text-primary tabular-nums sm:text-[1.7rem]">
-              {formatDateShort(latestDate)}
+            <p className="font-display mt-2 text-xl font-bold leading-tight tracking-tight text-primary tabular-nums sm:text-[1.45rem]">
+              {formatReleaseDateTime(latestDate, latestTimestamp)}
             </p>
           </div>
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 ring-1 ring-inset ring-emerald-500/20 transition group-hover:scale-105 dark:text-emerald-400">
