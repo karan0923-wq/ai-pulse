@@ -1,44 +1,67 @@
 import { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
   Crown,
   KeyRound,
   Mic,
   MicOff,
-  MonitorCheck,
-  MonitorOff,
+  Plus,
   ShieldCheck,
+  Trash2,
   Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { loadByokConfig } from '../lib/byokClient';
 import { cn } from '../lib/format';
-import {
-  ensureVoicesLoaded,
-  getSelectedVoiceLabel,
-  isScreenShareSupported,
-  isSpeechRecognitionSupported,
-  speakText,
-  stopSpeaking,
-  type VoiceAssistantPrefs,
-  type VoiceGender,
-  type VoiceLanguage,
-} from '../lib/voiceAssistant';
-import { ApiKeyGuideAccordion } from './ApiKeyGuideAccordion';
+import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
 
-const VOICE_OPTIONS: Array<{
-  id: 'hi-female' | 'hi-male' | 'en-female' | 'en-male';
-  label: string;
-  language: VoiceLanguage;
-  gender: VoiceGender;
-}> = [
-  { id: 'hi-female', label: 'Hindi (Female)', language: 'hinglish', gender: 'female' },
-  { id: 'hi-male', label: 'Hindi (Male)', language: 'hinglish', gender: 'male' },
-  { id: 'en-female', label: 'English (Female)', language: 'english', gender: 'female' },
-  { id: 'en-male', label: 'English (Male)', language: 'english', gender: 'male' },
-];
+const LOCAL_BRIDGE_BASE = 'http://127.0.0.1:8765';
+const LEARNING_STORAGE_KEY = 'ai_pulse_owner_learning_v1';
+
+interface LearningMemory {
+  style_rules: string[];
+  corrections: string[];
+}
+
+function loadLocalLearning(): LearningMemory {
+  try {
+    const raw = localStorage.getItem(LEARNING_STORAGE_KEY);
+    if (!raw) return { style_rules: [], corrections: [] };
+    const parsed = JSON.parse(raw) as Partial<LearningMemory>;
+    return {
+      style_rules: Array.isArray(parsed.style_rules) ? parsed.style_rules : [],
+      corrections: Array.isArray(parsed.corrections) ? parsed.corrections : [],
+    };
+  } catch {
+    return { style_rules: [], corrections: [] };
+  }
+}
+
+function saveLocalLearning(mem: LearningMemory): void {
+  try {
+    localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(mem));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+async function postDesktopBridge(path: string, body: Record<string, unknown>): Promise<boolean> {
+  try {
+    const res = await fetch(`${LOCAL_BRIDGE_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 interface VoiceSettingsPanelProps {
   hasUltra: boolean;
+  isOwner?: boolean;
   prefs: VoiceAssistantPrefs;
   screenSharing: boolean;
   screenStatus: string | null;
@@ -51,67 +74,110 @@ interface VoiceSettingsPanelProps {
 
 export function VoiceSettingsPanel({
   hasUltra,
+  isOwner = false,
   prefs,
-  screenSharing,
-  screenStatus,
   onChangePrefs,
-  onStartScreenShare,
-  onStopScreenShare,
   onOpenUltraPricing,
   onOpenApiSettings,
 }: VoiceSettingsPanelProps) {
   const [hasByokKey, setHasByokKey] = useState(false);
-  const [selectedVoiceLabel, setSelectedVoiceLabel] = useState('');
+  const [byokExpanded, setByokExpanded] = useState(false);
+  const [voiceOutputOn, setVoiceOutputOn] = useState(true);
+  const [bridgeStatus, setBridgeStatus] = useState<'idle' | 'connected' | 'offline'>('idle');
+
+  // Owner-only Voice Learning state
+  const [learning, setLearning] = useState<LearningMemory>(loadLocalLearning);
+  const [ruleKind, setRuleKind] = useState<'style_rules' | 'corrections'>('style_rules');
+  const [ruleText, setRuleText] = useState('');
+  const [learnMsg, setLearnMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setHasByokKey(Boolean(loadByokConfig().apiKey.trim()));
-  }, [prefs.mode, hasUltra]);
+  }, [hasUltra]);
 
+  // Check local Desktop Agent bridge (silent fallback if not running)
   useEffect(() => {
-    const syncVoiceName = () =>
-      setSelectedVoiceLabel(getSelectedVoiceLabel(prefs.language, prefs.gender));
-    ensureVoicesLoaded(() => syncVoiceName());
-    syncVoiceName();
-  }, [prefs.language, prefs.gender]);
-
-  // Immediately stop any ongoing speech if Settings panel unmounts
-  useEffect(() => {
-    return () => stopSpeaking();
+    let active = true;
+    fetch(`${LOCAL_BRIDGE_BASE}/status`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setBridgeStatus('connected');
+        if (typeof data.voice_enabled === 'boolean') setVoiceOutputOn(data.voice_enabled);
+      })
+      .catch(() => {
+        if (active) setBridgeStatus('offline');
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const previewVoice = (lang: VoiceLanguage, gender: VoiceGender) => {
-    stopSpeaking();
-    const sample =
-      lang === 'hinglish'
-        ? gender === 'male'
-          ? 'Namaste! Main AI Pulse assistant hoon — sab kuchh khol raha hoon aur turant jawab dunga!'
-          : 'Namaste! Main AI Pulse assistant hoon — sab kuchh khol rahi hoon aur turant jawab dungi!'
-        : gender === 'male'
-        ? 'Hi! I am your AI Pulse assistant, ready to help you right now.'
-        : 'Hi! I am your AI Pulse assistant. How can I help you today?';
-    speakText(sample, { language: lang, gender });
+  // Load owner learning rules from desktop agent when connected
+  useEffect(() => {
+    if (!isOwner) return;
+    let active = true;
+    fetch(`${LOCAL_BRIDGE_BASE}/learning`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: Partial<LearningMemory> | null) => {
+        if (!active || !data) return;
+        const merged: LearningMemory = {
+          style_rules: Array.isArray(data.style_rules) ? data.style_rules : [],
+          corrections: Array.isArray(data.corrections) ? data.corrections : [],
+        };
+        setLearning(merged);
+        saveLocalLearning(merged);
+      })
+      .catch(() => {
+        // Keep localStorage copy silently
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOwner]);
+
+  const handleMasterToggle = async () => {
+    const nextEnabled = !prefs.enabled;
+    onChangePrefs({ ...prefs, enabled: nextEnabled });
+    const synced = await postDesktopBridge('/control', { enabled: nextEnabled });
+    setBridgeStatus(synced ? 'connected' : 'offline');
   };
 
-  const handleSelectPreset = (presetId: 'hi-female' | 'hi-male' | 'en-female' | 'en-male') => {
-    const found = VOICE_OPTIONS.find((p) => p.id === presetId);
-    if (!found) return;
-    stopSpeaking();
-    onChangePrefs({ ...prefs, language: found.language, gender: found.gender });
+  const handleVoiceOutputToggle = async () => {
+    const nextVoice = !voiceOutputOn;
+    setVoiceOutputOn(nextVoice);
+    const synced = await postDesktopBridge('/control', { voice_enabled: nextVoice });
+    setBridgeStatus(synced ? 'connected' : 'offline');
   };
 
-  const activePreset =
-    prefs.language === 'hinglish'
-      ? prefs.gender === 'male'
-        ? 'hi-male'
-        : 'hi-female'
-      : prefs.gender === 'male'
-      ? 'en-male'
-      : 'en-female';
+  const persistLearning = async (next: LearningMemory) => {
+    setLearning(next);
+    saveLocalLearning(next);
+    const ok = await postDesktopBridge('/learning', next as unknown as Record<string, unknown>);
+    setLearnMsg(ok ? 'Synced live with Desktop Agent!' : 'Saved locally (start Desktop Agent to sync).');
+    window.setTimeout(() => setLearnMsg(null), 3500);
+  };
 
-  const speechSupported = isSpeechRecognitionSupported();
-  const shareSupported = isScreenShareSupported();
+  const handleAddRule = () => {
+    const clean = ruleText.trim();
+    if (!clean) return;
+    const next: LearningMemory = {
+      style_rules: ruleKind === 'style_rules' ? [...learning.style_rules, clean] : learning.style_rules,
+      corrections: ruleKind === 'corrections' ? [...learning.corrections, clean] : learning.corrections,
+    };
+    setRuleText('');
+    void persistLearning(next);
+  };
 
-  if (!hasUltra) {
+  const handleDeleteRule = (kind: 'style_rules' | 'corrections', idx: number) => {
+    const next: LearningMemory = {
+      style_rules: kind === 'style_rules' ? learning.style_rules.filter((_, i) => i !== idx) : learning.style_rules,
+      corrections: kind === 'corrections' ? learning.corrections.filter((_, i) => i !== idx) : learning.corrections,
+    };
+    void persistLearning(next);
+  };
+
+  if (!hasUltra && !isOwner) {
     return (
       <div className="ultra-glow-border space-y-4 rounded-2xl p-5 text-white">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -121,11 +187,11 @@ export function VoiceSettingsPanel({
             </div>
             <div>
               <h3 className="font-display text-sm font-bold text-white">
-                AI Pulse Voice Assistant &amp; Screen-Share Scam Guard
+                Unified System Voice Assistant
               </h3>
               <p className="mt-1 text-[11.5px] leading-relaxed text-slate-300">
-                Hands-free Hinglish/English voice commands, low-latency BYOK AI answers, spoken
-                Safety Radar alerts, and real-time desktop phishing frame scanning.
+                One floating assistant synced with the AI Pulse Desktop Agent — zero API key
+                required for everyday commands, with optional BYOK override.
               </p>
             </div>
           </div>
@@ -133,12 +199,6 @@ export function VoiceSettingsPanel({
             Ultra ₹99
           </span>
         </div>
-
-        <ul className="space-y-1.5 text-[11px] text-slate-200">
-          <li>• Instant Basic Mode (zero API key required) + Smart BYOK AI Mode</li>
-          <li>• Hinglish commands like &ldquo;rankings kholo&rdquo; &amp; &ldquo;safety radar kholo&rdquo;</li>
-          <li>• Opt-in Screen-Share Scam Guard with immediate spoken scam alerts</li>
-        </ul>
 
         <button
           type="button"
@@ -154,7 +214,7 @@ export function VoiceSettingsPanel({
 
   return (
     <div className="space-y-4">
-      {/* Master Toggle */}
+      {/* 1. Enable System Voice Assistant Master Toggle */}
       <div className="surface-elevated flex items-center justify-between gap-3 rounded-2xl p-4">
         <div className="flex items-start gap-3">
           <div
@@ -168,9 +228,21 @@ export function VoiceSettingsPanel({
             {prefs.enabled ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
           </div>
           <div>
-            <p className="text-xs font-bold text-primary">Enable Floating Voice Mic Orb</p>
-            <p className="text-[11px] text-muted">
-              OFF by default. Microphone permission is only requested when you tap the mic orb.
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-bold text-primary">Enable System Voice Assistant</p>
+              <span
+                className={cn(
+                  'rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase',
+                  bridgeStatus === 'connected'
+                    ? 'bg-[#00E5A0]/15 text-[#00E5A0]'
+                    : 'bg-slate-500/15 text-muted'
+                )}
+              >
+                {bridgeStatus === 'connected' ? 'Desktop Connected' : 'Standby'}
+              </span>
+            </div>
+            <p className="mt-0.5 text-[11px] text-muted">
+              Synced with AI Pulse Desktop Agent (<code>127.0.0.1:8765</code>) for unified voice control.
             </p>
           </div>
         </div>
@@ -179,7 +251,7 @@ export function VoiceSettingsPanel({
           type="button"
           role="switch"
           aria-checked={prefs.enabled}
-          onClick={() => onChangePrefs({ ...prefs, enabled: !prefs.enabled })}
+          onClick={() => void handleMasterToggle()}
           className={cn(
             'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors',
             prefs.enabled ? 'bg-[#00E5A0]' : 'bg-slate-600'
@@ -194,194 +266,188 @@ export function VoiceSettingsPanel({
         </button>
       </div>
 
-      {!speechSupported && (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>
-            Web Speech Recognition works best in Chrome or Edge. Spoken alerts remain available.
-          </span>
-        </div>
-      )}
-
-      {/* Direct API Connection Status (No Basic Mode fallback) */}
-      <div
-        className={cn(
-          'flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4',
-          hasByokKey
-            ? 'border-[#00E5A0]/40 bg-[#00E5A0]/[0.06]'
-            : 'border-amber-500/40 bg-amber-500/[0.06]'
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <KeyRound
-              className={cn('h-4 w-4 shrink-0', hasByokKey ? 'text-[#00E5A0]' : 'text-amber-400')}
-            />
-            <span className="text-xs font-bold text-primary">
-              {hasByokKey ? 'Direct AI Voice Connected' : 'API Key Required'}
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            {hasByokKey
-              ? 'Connected directly to your Gemini, Groq, or OpenAI-compatible API for natural multi-turn voice conversation.'
-              : 'Connect your Gemini or Grok API key in Settings to activate AI Voice Assistant.'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenApiSettings}
-          className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold transition',
-            hasByokKey
-              ? 'border-[#00E5A0]/45 bg-[#00E5A0]/15 text-[#00E5A0] hover:bg-[#00E5A0]/25'
-              : 'border-[#7C5CFC]/45 bg-[#7C5CFC]/15 text-[#7C5CFC] hover:bg-[#7C5CFC]/25 dark:text-[#C4B5FD]'
-          )}
-        >
-          <KeyRound className="h-3.5 w-3.5" />
-          {hasByokKey ? 'Manage API Key' : 'Connect API Key'}
-        </button>
-      </div>
-
-      {/* Compact 4-Voice Selector (Built-in Browser Speech Synthesis — Zero API Needed) */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            Select Voice (4 Presets)
-          </span>
-          <span className="rounded-full border border-[#00E5A0]/40 bg-[#00E5A0]/12 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#00E5A0]">
-            Built-in Voice
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          {VOICE_OPTIONS.map((preset) => {
-            const active = activePreset === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handleSelectPreset(preset.id)}
-                className={cn(
-                  'flex min-h-[44px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
-                  active
-                    ? 'border-[#7C5CFC]/60 bg-[#7C5CFC]/15 text-primary ring-1 ring-inset ring-[#7C5CFC]/30'
-                    : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary hover:text-primary'
-                )}
-              >
-                <span className="truncate">{preset.label}</span>
-                {active && <span className="h-2 w-2 shrink-0 rounded-full bg-[#00E5A0]" />}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active Voice Preview Row */}
-        <div className="surface-elevated flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-[11px]">
-          <span className="truncate font-mono text-muted" title={selectedVoiceLabel}>
-            Active: <strong className="text-primary">{selectedVoiceLabel || 'System default'}</strong>
-          </span>
-          <button
-            type="button"
-            onClick={() => previewVoice(prefs.language, prefs.gender)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-3 py-1.5 font-bold text-[#7C5CFC] transition hover:bg-[#7C5CFC]/25 dark:text-[#C4B5FD]"
+      {/* 2. Voice Output (Spoken vs Silent Toast Popup) */}
+      <div className="surface-elevated flex items-center justify-between gap-3 rounded-2xl p-4">
+        <div className="flex items-start gap-3">
+          <div
+            className={cn(
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
+              voiceOutputOn
+                ? 'border-sky-400/40 bg-sky-500/15 text-sky-400'
+                : 'border-subtle bg-[color:var(--bg-surface)] text-muted'
+            )}
           >
-            <Volume2 className="h-3.5 w-3.5" />
-            Test Voice
-          </button>
-        </div>
-      </div>
-
-      {/* Spoken Safety Alerts Toggle */}
-      <label className="surface-elevated flex cursor-pointer items-center justify-between gap-3 rounded-xl px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <Volume2 className="h-4 w-4 text-rose-400" />
+            {voiceOutputOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+          </div>
           <div>
-            <p className="text-xs font-semibold text-primary">Spoken Safety Radar Alerts</p>
-            <p className="text-[10.5px] text-muted">
-              Speak scam/phishing warnings aloud when Safety Radar flags a link.
+            <p className="text-xs font-bold text-primary">Voice Output (Spoken vs Silent Toast)</p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {voiceOutputOn
+                ? 'Replies are spoken aloud using natural neural voice.'
+                : 'Silent Mode — replies appear in a sleek floating toast popup.'}
             </p>
           </div>
         </div>
-        <input
-          type="checkbox"
-          checked={prefs.spokenSafetyAlerts}
-          onChange={(e) => onChangePrefs({ ...prefs, spokenSafetyAlerts: e.target.checked })}
-          className="h-4 w-4 accent-[#7C5CFC]"
-        />
-      </label>
 
-      {/* Opt-In Screen-Share Scam Guard */}
-      <div className="space-y-2.5 rounded-2xl border border-sky-500/35 bg-sky-500/[0.06] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <MonitorCheck className="h-4 w-4 text-sky-400" />
-            <h4 className="font-display text-xs font-bold uppercase tracking-wider text-primary">
-              Screen-Share Scam Guard
-            </h4>
-          </div>
-          {screenSharing && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[9.5px] font-bold text-rose-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" />
-              Watching Screen
-            </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={voiceOutputOn}
+          onClick={() => void handleVoiceOutputToggle()}
+          className={cn(
+            'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors',
+            voiceOutputOn ? 'bg-sky-500' : 'bg-slate-600'
           )}
-        </div>
+        >
+          <span
+            className={cn(
+              'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
+              voiceOutputOn ? 'translate-x-5' : 'translate-x-1'
+            )}
+          />
+        </button>
+      </div>
 
-        <p className="text-[11px] leading-relaxed text-secondary">
-          Opt-in desktop protection (Chrome/Edge). Captures lightweight transient frames in memory
-          every 4–5 seconds (never saved) and checks for fake UPI/banking pages, phishing URLs, or
-          scam popups using your BYOK Gemini key.
-        </p>
-
-        {!shareSupported ? (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>
-              Screen sharing is not supported on this mobile browser. Please use desktop Chrome or
-              Edge.
-            </span>
+      {/* 3. Optional Own API Key (BYOK) — Collapsed by Default */}
+      <div className="surface-elevated overflow-hidden rounded-2xl border border-subtle">
+        <button
+          type="button"
+          onClick={() => setByokExpanded((v) => !v)}
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.03]"
+        >
+          <div className="flex items-center gap-2.5">
+            <KeyRound className={cn('h-4 w-4', hasByokKey ? 'text-[#00E5A0]' : 'text-muted')} />
+            <div>
+              <p className="text-xs font-bold text-primary">Optional Own API Key (BYOK)</p>
+              <p className="text-[10.5px] text-muted">
+                {hasByokKey
+                  ? 'Personal key active (overrides default proxy).'
+                  : 'Not required — routes through AI Pulse proxy automatically.'}
+              </p>
+            </div>
           </div>
-        ) : screenSharing ? (
-          <button
-            type="button"
-            onClick={onStopScreenShare}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-rose-500"
-          >
-            <MonitorOff className="h-4 w-4" />
-            Stop Screen Share Guard
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onStartScreenShare}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/45 bg-sky-500/15 px-4 py-2.5 text-xs font-bold text-sky-700 transition hover:bg-sky-500/25 dark:text-sky-200"
-          >
-            <MonitorCheck className="h-4 w-4" />
-            Start Screen Share Guard
-          </button>
-        )}
+          {byokExpanded ? (
+            <ChevronUp className="h-4 w-4 text-muted" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-muted" />
+          )}
+        </button>
 
-        {screenStatus && (
-          <p className="flex items-center gap-1.5 text-[11px] text-secondary">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#00E5A0]" />
-            <span>{screenStatus}</span>
-          </p>
-        )}
-
-        {!hasByokKey && (
-          <button
-            type="button"
-            onClick={onOpenApiSettings}
-            className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-3 py-2 text-[11px] font-bold text-[#7C5CFC] transition hover:bg-[#7C5CFC]/25 dark:text-[#C4B5FD]"
-          >
-            <KeyRound className="h-3.5 w-3.5" />
-            Connect API Key for Visual Scam Detection
-          </button>
+        {byokExpanded && (
+          <div className="border-t border-subtle px-4 py-3">
+            <p className="mb-2.5 text-[11px] leading-relaxed text-muted">
+              Only add your own Gemini or Groq key if you want dedicated personal quota for heavy
+              Vision tasks. Keys stay strictly inside your browser.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenApiSettings}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-3 py-2 text-[11px] font-bold text-[#7C5CFC] transition hover:bg-[#7C5CFC]/25 dark:text-[#C4B5FD]"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              {hasByokKey ? 'Manage Personal API Key' : 'Add Optional API Key'}
+            </button>
+          </div>
         )}
       </div>
 
-      {/* Expandable Free API Key Setup Guide (Collapsed by default) */}
-      <ApiKeyGuideAccordion compact />
+      {/* 4. Owner-Only Voice Learning / Training (Hidden from regular users) */}
+      {isOwner && (
+        <div className="space-y-3 rounded-2xl border border-sky-500/35 bg-sky-500/[0.06] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-sky-400" />
+              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-primary">
+                Owner · Voice Learning / Training
+              </h4>
+            </div>
+            <span className="rounded-full bg-sky-500/20 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-sky-400">
+              learning_memory.json
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={ruleKind}
+              onChange={(e) => setRuleKind(e.target.value as 'style_rules' | 'corrections')}
+              className="rounded-xl border border-subtle bg-[color:var(--bg-elevated)] px-2.5 py-2 text-[11px] font-semibold text-primary outline-none"
+            >
+              <option value="style_rules">Style Rule</option>
+              <option value="corrections">Correction</option>
+            </select>
+            <input
+              type="text"
+              value={ruleText}
+              onChange={(e) => setRuleText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleAddRule();
+              }}
+              placeholder="Add a rule or mistake correction..."
+              className="selectable-text min-w-[160px] flex-1 rounded-xl border border-subtle bg-[color:var(--bg-elevated)] px-3 py-2 text-[11px] text-primary outline-none focus:border-sky-400"
+            />
+            <button
+              type="button"
+              onClick={handleAddRule}
+              className="inline-flex items-center gap-1 rounded-xl bg-sky-500 px-3 py-2 text-[11px] font-bold text-white transition hover:bg-sky-400"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add
+            </button>
+          </div>
+
+          {learnMsg && (
+            <p className="text-[10.5px] font-semibold text-[#00E5A0]">{learnMsg}</p>
+          )}
+
+          <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
+            {learning.style_rules.map((r, idx) => (
+              <div
+                key={`s-${idx}`}
+                className="flex items-center justify-between gap-2 rounded-xl border border-subtle bg-[color:var(--bg-elevated)] px-3 py-2 text-[11px]"
+              >
+                <div className="min-w-0">
+                  <span className="mr-1.5 rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-sky-400">
+                    STYLE
+                  </span>
+                  <span className="text-primary">{r}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteRule('style_rules', idx)}
+                  aria-label="Delete rule"
+                  className="shrink-0 rounded-lg p-1 text-rose-400 hover:bg-rose-500/15"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+            {learning.corrections.map((c, idx) => (
+              <div
+                key={`c-${idx}`}
+                className="flex items-center justify-between gap-2 rounded-xl border border-subtle bg-[color:var(--bg-elevated)] px-3 py-2 text-[11px]"
+              >
+                <div className="min-w-0">
+                  <span className="mr-1.5 rounded bg-violet-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-violet-400">
+                    FIX
+                  </span>
+                  <span className="text-primary">{c}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteRule('corrections', idx)}
+                  aria-label="Delete correction"
+                  className="shrink-0 rounded-lg p-1 text-rose-400 hover:bg-rose-500/15"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+            {learning.style_rules.length === 0 && learning.corrections.length === 0 && (
+              <p className="py-2 text-center text-[11px] text-muted">No rules saved yet.</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

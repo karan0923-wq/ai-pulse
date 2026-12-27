@@ -576,6 +576,7 @@ export function AccountSettingsModal({
           ) : section === 'voice' ? (
             <VoiceSettingsPanel
               hasUltra={ultraEnabled}
+              isOwner={owner}
               prefs={voicePrefs}
               screenSharing={screenSharing}
               screenStatus={screenStatus}
