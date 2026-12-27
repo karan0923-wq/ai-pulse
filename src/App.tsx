@@ -22,6 +22,14 @@ import {
 } from './lib/updateAlerts';
 import { AccountSettingsModal } from './components/AccountSettingsModal';
 import { AdminImportDrawer } from './components/AdminImportDrawer';
+import { AppSettingsModal } from './components/AppSettingsModal';
+import {
+  applyAppPreferencesToDom,
+  loadAppPreferences,
+  resolveEffectiveTheme,
+  saveAppPreferences,
+  type AppPreferences,
+} from './lib/appPreferences';
 import { AiIqQuiz } from './components/AiIqQuiz';
 import { AnalyticsPanel } from './components/AnalyticsPanel';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
@@ -503,6 +511,21 @@ export default function App() {
     };
   }, [currentUser?.email]);
   const [themePickerOpen, setThemePickerOpen] = useState(false);
+  const [appSettingsOpen, setAppSettingsOpen] = useState(false);
+  const [appPrefs, setAppPrefs] = useState<AppPreferences>(() => loadAppPreferences());
+
+  useEffect(() => {
+    applyAppPreferencesToDom(appPrefs);
+  }, [appPrefs]);
+
+  const handleUpdateAppPrefs = useCallback((next: AppPreferences) => {
+    setAppPrefs(next);
+    saveAppPreferences(next);
+    applyAppPreferencesToDom(next);
+    if (next.themeMode !== undefined) {
+      setTheme(resolveEffectiveTheme(next.themeMode));
+    }
+  }, []);
   const [optInAlertsOpen, setOptInAlertsOpen] = useState(false);
   const [optInLocationOpen, setOptInLocationOpen] = useState(false);
   const [optInLocationBusy, setOptInLocationBusy] = useState(false);
@@ -1346,6 +1369,9 @@ export default function App() {
             isIndiaRegion={isIndiaRegion}
             onOpenSignIn={() => setSignInOpen(true)}
             onOpenAccount={() => setAccountOpen(true)}
+            onOpenAppSettings={() => setAppSettingsOpen(true)}
+            onReplayIntro={replayEntryScreen}
+            onSignOut={handleSignOut}
             onOpenUpgrade={() => setUpgradeOpen(true)}
             modelCount={dataset.models.length}
             updateCount={dataset.updates.length}
@@ -1860,6 +1886,47 @@ export default function App() {
           setPaymentRequests(records);
           showToast('Payment submitted! Approval within 24 hours.');
         }}
+      />
+
+      <AppSettingsModal
+        open={appSettingsOpen}
+        prefs={appPrefs}
+        syncState={syncState}
+        syncing={syncing}
+        modelCount={dataset.models.length}
+        updateCount={dataset.updates.length}
+        onChangePrefs={handleUpdateAppPrefs}
+        onSyncNow={handleSyncNow}
+        onUpdateSyncConfig={handleUpdateSyncConfig}
+        onOpenFullApiSettings={() => {
+          setByokConfig(loadByokConfig());
+          setApiSettingsOpen(true);
+        }}
+        onExportJson={() => {
+          const blob = new Blob(
+            [JSON.stringify({ models: dataset.models, updates: dataset.updates, preferences: appPrefs }, null, 2)],
+            { type: 'application/json' }
+          );
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ai-pulse-export-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        }}
+        onResetCache={() => {
+          clearAllAiPulseLocalData();
+          showToast('Cached offline data cleared.');
+        }}
+        onClearSearch={() => setGlobalQuery('')}
+        onOpenInstall={() => setInstallOpen(true)}
+        onReplayIntro={replayEntryScreen}
+        onOpenPrivacy={() => {
+          setShowEntryScreen(false);
+          setActiveTab('privacy');
+        }}
+        onOpenTerms={() => setTermsOpen(true)}
+        onClose={() => setAppSettingsOpen(false)}
       />
 
       <ThemePickerModal

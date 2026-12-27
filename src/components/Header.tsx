@@ -1,12 +1,17 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Crown,
   Download,
   LogIn,
+  LogOut,
   Menu,
   Moon,
   Search,
+  Settings,
+  Sparkles,
   Sun,
+  User,
   X,
 } from 'lucide-react';
 import {
@@ -63,6 +68,9 @@ interface HeaderProps {
   isIndiaRegion: boolean;
   onOpenSignIn: () => void;
   onOpenAccount: () => void;
+  onOpenAppSettings?: () => void;
+  onReplayIntro?: () => void;
+  onSignOut?: () => void;
   onOpenUpgrade: () => void;
   modelCount: number;
   updateCount: number;
@@ -84,6 +92,9 @@ export function Header({
   isIndiaRegion,
   onOpenSignIn,
   onOpenAccount,
+  onOpenAppSettings,
+  onReplayIntro,
+  onSignOut,
   onOpenUpgrade,
   modelCount,
   updateCount,
@@ -94,9 +105,29 @@ export function Header({
 }: HeaderProps) {
   const userHasPro = hasProAccess(currentUser);
   const owner = isOwnerAccount(currentUser);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProfileMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [profileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-subtle bg-[color:var(--bg-canvas)]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-[100] border-b border-subtle bg-[color:var(--bg-canvas)]/88 backdrop-blur-xl">
       <div className="mx-auto max-w-[1520px] px-3 sm:px-6 lg:px-8">
         <div className="flex h-14 items-center justify-between gap-2">
           {/* Left: Mobile Hamburger + Compact Logo Mark */}
@@ -208,32 +239,109 @@ export function Header({
                 ? 'MK'
                 : (currentUser.fullName || currentUser.email).slice(0, 2).toUpperCase();
               return (
-                <button
-                  type="button"
-                  onClick={onOpenAccount}
-                  title={`Account Center (${planLabel})`}
-                  aria-label={`Account Center (${planLabel})`}
-                  className="glass-3d-pill inline-flex h-9 shrink-0 items-center gap-2 rounded-full p-1 text-xs font-semibold text-primary sm:pl-1 sm:pr-2.5"
-                >
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-lime-400/25 font-display text-[10px] font-extrabold text-primary sm:h-6 sm:w-6">
-                    {initials}
-                  </span>
-                  <span className="hidden max-w-[90px] truncate xl:inline">{shortName}</span>
-                  <span
-                    className={cn(
-                      'hidden rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider sm:inline-flex',
-                      effPlan === 'owner'
-                        ? 'border-amber-500/45 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                        : effPlan === 'ultra'
-                        ? 'border-[#7C5CFC]/50 bg-[#7C5CFC]/20 text-[#7C5CFC] dark:text-[#C4B5FD]'
-                        : effPlan === 'pro'
-                        ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                        : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary'
-                    )}
+                <div ref={profileMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setProfileMenuOpen((v) => !v)}
+                    title={`Profile Menu (${planLabel})`}
+                    aria-label={`Profile Menu (${planLabel})`}
+                    aria-expanded={profileMenuOpen}
+                    className="glass-3d-pill inline-flex h-9 shrink-0 items-center gap-2 rounded-full p-1 text-xs font-semibold text-primary sm:pl-1 sm:pr-2.5"
                   >
-                    {planLabel}
-                  </span>
-                </button>
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-lime-400/25 font-display text-[10px] font-extrabold text-primary sm:h-6 sm:w-6">
+                      {initials}
+                    </span>
+                    <span className="hidden max-w-[90px] truncate xl:inline">{shortName}</span>
+                    <span
+                      className={cn(
+                        'hidden rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider sm:inline-flex',
+                        effPlan === 'owner'
+                          ? 'border-amber-500/45 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          : effPlan === 'ultra'
+                          ? 'border-[#7C5CFC]/50 bg-[#7C5CFC]/20 text-[#7C5CFC] dark:text-[#C4B5FD]'
+                          : effPlan === 'pro'
+                          ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'border-subtle bg-[color:var(--bg-elevated)] text-secondary'
+                      )}
+                    >
+                      {planLabel}
+                    </span>
+                  </button>
+
+                  {profileMenuOpen && (
+                    <div className="animate-fade-up absolute right-0 top-11 z-[125] w-60 overflow-hidden rounded-2xl border border-slate-900/12 bg-[rgba(255,255,255,0.95)] p-1.5 text-xs shadow-[0_24px_60px_rgba(15,23,42,0.2)] backdrop-blur-[28px] backdrop-saturate-[160%] dark:border-white/[0.14] dark:bg-[rgba(10,14,24,0.94)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.14)]">
+                      <div className="border-b border-subtle px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate font-display text-sm font-bold text-primary">
+                            {shortName}
+                          </p>
+                          <span className="rounded-full border border-indigo-400/35 bg-indigo-500/12 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-indigo-600 dark:text-indigo-300">
+                            {planLabel}
+                          </span>
+                        </div>
+                        <p className="truncate font-mono text-[10px] text-muted">
+                          {currentUser.email}
+                        </p>
+                      </div>
+
+                      <div className="space-y-0.5 p-1">
+                        {onOpenAppSettings && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileMenuOpen(false);
+                              onOpenAppSettings();
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-primary transition hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08]"
+                          >
+                            <Settings className="h-4 w-4 text-indigo-500 dark:text-indigo-300" />
+                            <span>Settings</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfileMenuOpen(false);
+                            onOpenAccount();
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-secondary transition hover:bg-slate-900/[0.06] hover:text-primary dark:hover:bg-white/[0.08]"
+                        >
+                          <User className="h-4 w-4 text-sky-500 dark:text-sky-300" />
+                          <span>{owner ? 'Account & Owner Panel' : 'Account Center'}</span>
+                        </button>
+                        {onReplayIntro && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileMenuOpen(false);
+                              onReplayIntro();
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-secondary transition hover:bg-slate-900/[0.06] hover:text-primary dark:hover:bg-white/[0.08]"
+                          >
+                            <Sparkles className="h-4 w-4 text-emerald-500 dark:text-emerald-300" />
+                            <span>Replay Welcome Screen</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {onSignOut && (
+                        <div className="border-t border-subtle p-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileMenuOpen(false);
+                              onSignOut();
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-300"
+                          >
+                            <LogOut className="h-4 w-4" />
+                            <span>Sign Out</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               );
             })() : (
               <button

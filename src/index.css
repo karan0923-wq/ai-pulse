@@ -601,3 +601,17 @@ a.surface-card:active {
 .mic-orb-listening {
   animation: mic-orb-pulse 1.6s ease-in-out infinite;
 }
+
+/* Settings -> General preferences hooks */
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-density='compact'] .surface-card {
+  padding: 0.9rem;
+}

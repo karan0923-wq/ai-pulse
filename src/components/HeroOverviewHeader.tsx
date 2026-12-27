@@ -159,7 +159,7 @@ export function HeroOverviewHeader({
   };
 
   return (
-    <section className="relative z-40 overflow-visible rounded-3xl border border-slate-900/[0.08] bg-white/75 px-5 py-12 text-center text-slate-900 shadow-[0_12px_40px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#0b0f1b]/75 dark:text-white dark:shadow-[0_24px_60px_-25px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] sm:px-10 sm:py-16">
+    <section className="relative z-[30] overflow-visible rounded-3xl border border-slate-900/[0.08] bg-white/75 px-5 py-12 text-center text-slate-900 shadow-[0_12px_40px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#0b0f1b]/75 dark:text-white dark:shadow-[0_24px_60px_-25px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] sm:px-10 sm:py-16">
       {/* Clipped atmospheric backdrop layer so live search dropdown can overflow cleanly */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
         <div className="hero-grid-3d opacity-25 dark:opacity-100" />

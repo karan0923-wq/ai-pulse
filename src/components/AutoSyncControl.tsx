@@ -157,7 +157,7 @@ export function AutoSyncControl({
 
       {/* Popover: Fixed centered panel on mobile (<640px), anchored right on sm+ */}
       {open && (
-        <div className="animate-fade-up fixed left-3 right-3 top-16 z-[70] max-h-[calc(100vh-5.5rem)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl border border-slate-900/12 bg-[rgba(255,255,255,0.92)] shadow-[0_24px_60px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-[28px] backdrop-saturate-[160%] dark:border-white/[0.14] dark:bg-[rgba(10,14,24,0.90)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.14)] sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:max-h-[75vh] sm:w-96 sm:max-w-none">
+        <div className="animate-fade-up fixed left-3 right-3 top-16 z-[120] max-h-[calc(100vh-5.5rem)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl border border-slate-900/12 bg-[rgba(255,255,255,0.94)] shadow-[0_24px_60px_rgba(15,23,42,0.20),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-[28px] backdrop-saturate-[160%] dark:border-white/[0.14] dark:bg-[rgba(10,14,24,0.92)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.14)] sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:max-h-[75vh] sm:w-96 sm:max-w-none">
           <div className="flex items-center justify-between border-b border-subtle px-4 py-3">
             <div className="flex items-center gap-2">
               {isOffline ? (
