@@ -18,6 +18,15 @@ import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
 
 const LOCAL_BRIDGE_BASE = 'http://127.0.0.1:8765';
 const LEARNING_STORAGE_KEY = 'ai_pulse_owner_learning_v1';
+const VOICE_OUTPUT_STORAGE_KEY = 'ai_pulse_voice_output_on_v1';
+
+function loadVoiceOutputPref(): boolean {
+  try {
+    return localStorage.getItem(VOICE_OUTPUT_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
 
 interface LearningMemory {
   style_rules: string[];
@@ -82,7 +91,7 @@ export function VoiceSettingsPanel({
 }: VoiceSettingsPanelProps) {
   const [hasByokKey, setHasByokKey] = useState(false);
   const [byokExpanded, setByokExpanded] = useState(false);
-  const [voiceOutputOn, setVoiceOutputOn] = useState(true);
+  const [voiceOutputOn, setVoiceOutputOn] = useState<boolean>(loadVoiceOutputPref);
   const [bridgeStatus, setBridgeStatus] = useState<'idle' | 'connected' | 'offline'>('idle');
 
   // Owner-only Voice Learning state
@@ -146,6 +155,12 @@ export function VoiceSettingsPanel({
   const handleVoiceOutputToggle = async () => {
     const nextVoice = !voiceOutputOn;
     setVoiceOutputOn(nextVoice);
+    try {
+      localStorage.setItem(VOICE_OUTPUT_STORAGE_KEY, String(nextVoice));
+    } catch {
+      // Ignore storage errors
+    }
+    window.dispatchEvent(new Event('ai-pulse-voice-output-changed'));
     const synced = await postDesktopBridge('/control', { voice_enabled: nextVoice });
     setBridgeStatus(synced ? 'connected' : 'offline');
   };
@@ -235,14 +250,16 @@ export function VoiceSettingsPanel({
                   'rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase',
                   bridgeStatus === 'connected'
                     ? 'bg-[#00E5A0]/15 text-[#00E5A0]'
-                    : 'bg-slate-500/15 text-muted'
+                    : 'bg-sky-500/15 text-sky-400'
                 )}
               >
-                {bridgeStatus === 'connected' ? 'Desktop Connected' : 'Standby'}
+                {bridgeStatus === 'connected' ? 'PC Connected' : 'In-App Mode'}
               </span>
             </div>
             <p className="mt-0.5 text-[11px] text-muted">
-              Synced with AI Pulse Desktop Agent (<code>127.0.0.1:8765</code>) for unified voice control.
+              {bridgeStatus === 'connected'
+                ? 'Synced with AI Pulse Desktop Agent for full PC control.'
+                : 'Runs right in your browser (no download needed). Auto-syncs when the PC Agent is running.'}
             </p>
           </div>
         </div>
