@@ -563,8 +563,8 @@ function normalizeOpenRouterModels(
   const seenBaseNames = new Set<string>();
   const today = new Date().toISOString().slice(0, 10);
 
-  // Keep per-sync discovery crisp: up to 10 on initial empty radar, up to 6 brand-new releases on subsequent syncs
-  const maxNewThisSync = previouslyDiscovered.length === 0 ? 10 : 6;
+  // Keep discovery generous so newly scanned OpenRouter releases accumulate cleanly
+  const maxNewThisSync = previouslyDiscovered.length === 0 ? 25 : 12;
 
   const sorted = [...rawList].sort(
     (a, b) => (Number(b.created) || 0) - (Number(a.created) || 0)
@@ -731,20 +731,23 @@ function normalizeOpenRouterModels(
     }
   }
 
-  // Accumulate persisted discovered models across syncs (verified dates newest-first, missing dates last)
+  // Accumulate persisted discovered models across syncs (verified dates newest-first, then latest aggregator listing)
   const mergedById = new Map<string, AIModel>();
+  const seenProviderNames = new Set<string>();
   for (const m of [...newlyAddedModels, ...previouslyDiscovered]) {
-    if (!mergedById.has(m.id)) mergedById.set(m.id, m);
+    const key = `${m.provider.trim().toLowerCase()}|${m.name.trim().toLowerCase()}`;
+    if (!mergedById.has(m.id) && !seenProviderNames.has(key)) {
+      mergedById.set(m.id, m);
+      seenProviderNames.add(key);
+    }
   }
   const allDiscoveredModels = Array.from(mergedById.values())
     .sort((a, b) => {
-      const aValid = Boolean(a.releaseDate && a.releaseDate <= today);
-      const bValid = Boolean(b.releaseDate && b.releaseDate <= today);
-      if (aValid && !bValid) return -1;
-      if (!aValid && bValid) return 1;
-      return b.releaseDate.localeCompare(a.releaseDate);
+      const aDate = a.releaseDate && a.releaseDate <= today ? a.releaseDate : (a.pricingUpdatedAt ?? '');
+      const bDate = b.releaseDate && b.releaseDate <= today ? b.releaseDate : (b.pricingUpdatedAt ?? '');
+      return bDate.localeCompare(aDate);
     })
-    .slice(0, 40);
+    .slice(0, 120);
 
   return {
     pricePatches,
@@ -1016,13 +1019,27 @@ export async function runClientLiveSync(
     const okCount = sourceStatuses.filter((s) => s.lastStatus === 'ok').length;
     const failedCount = totalSources - okCount;
 
+    // Merge newly fetched updates WITH previously cached updates so temporary bridge timeouts
+    // never erase already-discovered news/release entries.
     const mergedUpdates: ChangelogUpdate[] = [];
     for (const list of updatesBySource.values()) {
       mergedUpdates.push(...list);
     }
-    const dedupedUpdates = Array.from(new Map(mergedUpdates.map((u) => [u.id, u])).values()).sort(
-      (a, b) => b.date.localeCompare(a.date)
-    );
+    if (Array.isArray(prev.updates) && prev.updates.length > 0) {
+      mergedUpdates.push(...prev.updates);
+    }
+    const updateById = new Map<string, ChangelogUpdate>();
+    const updateByKey = new Set<string>();
+    for (const u of mergedUpdates) {
+      const key = `${u.provider.trim().toLowerCase()}|${u.title.trim().toLowerCase()}`;
+      if (!updateById.has(u.id) && !updateByKey.has(key)) {
+        updateById.set(u.id, u);
+        updateByKey.add(key);
+      }
+    }
+    const dedupedUpdates = Array.from(updateById.values())
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 180);
 
     const nowIso = new Date().toISOString();
     const lastSyncAt = okCount > 0 ? nowIso : prev.lastSyncAt;
@@ -1106,9 +1123,14 @@ export function mergeLiveModels(
   });
 
   const byId = new Map<string, AIModel>();
-  mergedSeed.forEach((m) => byId.set(m.id, m));
+  const seenProviderNames = new Set<string>();
+  mergedSeed.forEach((m) => {
+    byId.set(m.id, m);
+    seenProviderNames.add(`${m.provider.trim().toLowerCase()}|${m.name.trim().toLowerCase()}`);
+  });
   (payload.newModels ?? []).forEach((m) => {
-    if (!byId.has(m.id) && !userIds.has(m.id)) {
+    const pNameKey = `${m.provider.trim().toLowerCase()}|${m.name.trim().toLowerCase()}`;
+    if (!byId.has(m.id) && !userIds.has(m.id) && !seenProviderNames.has(pNameKey)) {
       const officialOverride = getOfficialReleaseDateOverride(m.id, m.apiId, m.name);
       const isVerified = Boolean(officialOverride) || m.releaseDateVerified === true;
       const pricingUpdatedAt =
@@ -1122,6 +1144,7 @@ export function mergeLiveModels(
         lastSyncedAt: m.lastSyncedAt ?? payload.lastSyncAt ?? undefined,
         liveSynced: true,
       });
+      seenProviderNames.add(pNameKey);
     }
   });
   userImportedModels.forEach((m) => byId.set(m.id, m));
