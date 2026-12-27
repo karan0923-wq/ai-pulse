@@ -1357,8 +1357,8 @@ export default function App() {
 
           <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 pb-24 pt-6 sm:px-6 md:pb-8 lg:px-8">
             {supabaseError && (
-              <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
-                Supabase fallback active ({supabaseError}). Displaying local seed &amp; live-synced data.
+              <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 backdrop-blur-md dark:text-amber-300">
+                Network Error: Unable to connect. Showing cached offline data.
               </div>
             )}
 

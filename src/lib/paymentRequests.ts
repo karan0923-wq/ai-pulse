@@ -105,7 +105,7 @@ export async function fetchPaymentRequestsFromSupabase(): Promise<{
       return {
         source: 'supabase',
         rows: [],
-        error: 'Network error loading payment requests from Supabase.',
+        error: 'Network Error: Unable to load payment requests right now.',
       };
     }
   }

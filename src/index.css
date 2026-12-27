@@ -73,6 +73,8 @@
     color: var(--text-primary);
     min-height: 100vh;
     overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
     background-image:
       radial-gradient(ellipse 68% 50% at 12% 6%, rgba(125, 211, 252, 0.42), transparent 60%),
       radial-gradient(ellipse 62% 48% at 88% 10%, rgba(196, 181, 253, 0.38), transparent 58%),
@@ -102,6 +104,17 @@
   .font-mono, code, pre {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Keep text selection enabled strictly on editable and copyable elements */
+  input,
+  textarea,
+  [contenteditable='true'],
+  code,
+  pre,
+  .selectable-text {
+    user-select: text;
+    -webkit-user-select: text;
   }
 }
 

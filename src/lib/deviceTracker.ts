@@ -519,7 +519,7 @@ export async function fetchAllDeviceSignIns(): Promise<{
       return {
         source: 'supabase',
         rows: [],
-        error: 'Network error fetching user_signins from Supabase.',
+        error: 'Network Error: Unable to load device logs right now.',
       };
     }
   }
