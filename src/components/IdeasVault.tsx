@@ -85,7 +85,10 @@ function IdeaCard({
           <h3 className="font-display text-base font-bold leading-snug text-primary">
             {idea.title}
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-secondary">{idea.summary}</p>
+          <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-muted">
+            What You Actually Do
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-secondary">{idea.summary}</p>
         </div>
 
         {whyFits && (
@@ -106,6 +109,16 @@ function IdeaCard({
           <span className="inline-flex items-center gap-1 rounded-full border border-subtle bg-[color:var(--bg-elevated)] px-2 py-0.5 text-secondary">
             <Clock className="h-3 w-3 text-sky-500" />
             {idea.timeToFirstResult}
+          </span>
+        </div>
+
+        {/* Highlighted Expected Income Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/[0.10] px-3 py-2 shadow-sm dark:border-emerald-400/30 dark:bg-emerald-500/[0.12]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+            Expected Income
+          </span>
+          <span className="font-mono text-xs font-extrabold tracking-tight text-emerald-900 dark:text-emerald-200">
+            💰 {idea.incomeRange}
           </span>
         </div>
 
@@ -166,7 +179,7 @@ export function IdeasVault({ globalQuery }: IdeasVaultProps) {
     return IDEAS_VAULT.filter((idea) => {
       if (bestOnly && !idea.isBestPick) return false;
       if (selectedCategory !== 'All' && idea.category !== selectedCategory) return false;
-      const haystack = `${idea.title} ${idea.category} ${idea.summary} ${idea.whoPaysForIt} ${idea.skills.join(' ')} ${idea.goals.join(' ')} ${idea.quickStart.join(' ')}`;
+      const haystack = `${idea.title} ${idea.category} ${idea.summary} ${idea.incomeRange} ${idea.whoPaysForIt} ${idea.skills.join(' ')} ${idea.goals.join(' ')} ${idea.quickStart.join(' ')}`;
       return matchesStrictAndQuery(haystack, combinedQuery);
     });
   }, [bestOnly, selectedCategory, combinedQuery]);
