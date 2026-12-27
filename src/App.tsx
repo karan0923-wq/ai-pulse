@@ -455,6 +455,88 @@ export default function App() {
     }
   }, [activeTab, isOwner]);
 
+  // Dynamic per-section SEO title and meta description for Google discoverability
+  useEffect(() => {
+    const SEO_BY_TAB: Record<ActiveTab, { title: string; description: string }> = {
+      overview: {
+        title: 'AI Pulse (aipulseweb.in) – Frontier AI Tracker, Live Rankings & Prompt Studio',
+        description:
+          'Track frontier AI models, live rankings, Gemini vs ChatGPT vs Claude benchmarks, verified release dates, Prompt Studio, and real-world AI money ideas on AI Pulse.',
+      },
+      rankings: {
+        title: 'Live AI Rankings & Benchmarks (Gemini vs ChatGPT vs Claude) – AI Pulse',
+        description:
+          'Compare top frontier AI models by Intelligence Index, Arena Elo, coding, vision, context window, speed, latency, and API pricing at aipulseweb.in.',
+      },
+      updates: {
+        title: 'Latest AI Model Releases & Live Updates Feed – AI Pulse',
+        description:
+          'Real-time AI model launches, verified official release dates and timestamps, feature updates, and pricing changes across OpenAI, Google, Anthropic, Meta, and more.',
+      },
+      'world-now': {
+        title: 'Where the World Is Now – AI Breakthroughs & Future Radar | AI Pulse',
+        description:
+          'See how far AI has actually come across Autonomous Agents, Video & Voice AI, Coding, Robotics, and Automation—explained simply for everyone.',
+      },
+      'free-tools': {
+        title: 'Free & Paid AI Tools Directory – Best AI Apps | AI Pulse',
+        description:
+          'Discover the best free, freemium, open-source, and paid AI tools for coding, video, image generation, writing, and productivity.',
+      },
+      'prompt-studio': {
+        title: 'AI Prompt Studio – Expert Master Prompt Generator | AI Pulse',
+        description:
+          'Generate structured, production-grade Master Prompts and image-to-prompt breakdowns using your own Gemini or Groq API key directly in your browser.',
+      },
+      'ai-iq': {
+        title: 'AI IQ Quiz & Reality Check – Test Your AI Knowledge | AI Pulse',
+        description:
+          'Take a fresh 10-question interactive AI quiz spanning beginner to frontier breakthroughs and see how updated you really are.',
+      },
+      'ideas-vault': {
+        title: 'Ideas Vault – Real-World AI Money & Skill Ideas (₹ INR) | AI Pulse',
+        description:
+          'Explore 50 beginner-friendly, real-world money-making and skill-building ideas with realistic Indian earning ranges in ₹ and simple 3-step quick starts.',
+      },
+      safety: {
+        title: 'Safety & Threat Radar – AI Link Scanner & Scam Guard | AI Pulse',
+        description:
+          'Check suspicious AI websites and GitHub repos safely without opening them directly, with trusted platform detection, typosquat warnings, and URLScan.io support.',
+      },
+      capabilities: {
+        title: 'Which AI for What – Compare Gemini, ChatGPT, Claude & More | AI Pulse',
+        description:
+          'Side-by-side capability guide helping you pick the best AI model for coding, reasoning, writing, research, vision, audio, and everyday tasks.',
+      },
+      analytics: {
+        title: 'AI Model Analytics – Price, Speed & Intelligence Charts | AI Pulse',
+        description:
+          'Interactive charts comparing frontier AI models across reasoning intelligence, token cost, throughput speed, latency, and release trends.',
+      },
+      privacy: {
+        title: 'Security & Privacy Policy – AI Pulse (aipulseweb.in)',
+        description:
+          'Learn how AI Pulse keeps your BYOK API keys and prompt history strictly in your browser while collecting only minimal account details for optional sign-in.',
+      },
+      schema: {
+        title: 'Schema & Live Sync Pipeline – AI Pulse',
+        description:
+          'Owner console for inspecting AI Pulse dataset schema, CSV/JSON imports, and live synchronization status.',
+      },
+    };
+
+    const meta = SEO_BY_TAB[activeTab] ?? SEO_BY_TAB.overview;
+    document.title = meta.title;
+
+    let descTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!descTag) {
+      descTag = document.createElement('meta');
+      descTag.setAttribute('name', 'description');
+      document.head.appendChild(descTag);
+    }
+    descTag.setAttribute('content', meta.description);
+  }, [activeTab]);
+
   // 100% client-side live auto-update state (cached in localStorage)
   const [syncState, setSyncState] = useState<LiveSyncPayload>(() => loadCachedClientSync());
   const [syncing, setSyncing] = useState(false);
