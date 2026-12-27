@@ -239,7 +239,7 @@ export function HeroOverviewHeader({
 
           {/* Instant Live Results Dropdown */}
           {showDropdown && (
-            <div className="animate-fade-up absolute left-0 right-0 top-full z-[999] mt-2 max-h-80 overflow-y-auto rounded-2xl border border-slate-900/12 bg-[rgba(255,255,255,0.96)] p-2 text-left shadow-[0_28px_64px_rgba(15,23,42,0.22)] backdrop-blur-[28px] backdrop-saturate-[160%] dark:border-white/[0.14] dark:bg-[rgba(10,14,24,0.96)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.14)]">
+            <div className="animate-fade-up absolute left-0 right-0 top-full z-[50] mt-2 max-h-80 overflow-y-auto rounded-2xl border border-slate-900/12 bg-[rgba(255,255,255,0.96)] p-2 text-left shadow-[0_28px_64px_rgba(15,23,42,0.22)] backdrop-blur-[28px] backdrop-saturate-[160%] dark:border-white/[0.14] dark:bg-[rgba(10,14,24,0.96)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.14)]">
               {!hasAnyResults ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-xs text-slate-600 dark:text-slate-300">
                   <span>No exact model match for &ldquo;{globalQuery}&rdquo;.</span>

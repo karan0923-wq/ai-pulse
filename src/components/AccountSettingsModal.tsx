@@ -294,7 +294,7 @@ export function AccountSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex h-screen w-screen flex-col overflow-hidden bg-[color:var(--bg-canvas)]"
+      className="fixed inset-0 z-[10000] flex h-screen w-screen flex-col overflow-hidden bg-[color:var(--bg-canvas)]"
       role="dialog"
       aria-modal="true"
       aria-label="Account Settings"

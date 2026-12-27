@@ -152,7 +152,7 @@ export function AppSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/65 p-2 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/65 p-2 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Settings"

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Activity,
   BarChart3,
@@ -104,11 +105,25 @@ export function SidebarNav({
 
   const userHasPro = hasProAccess(currentUser);
   const isOwner = isOwnerAccount(currentUser);
+  const portalMenuRef = useRef<HTMLDivElement>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number }>({ top: 12, left: 88 });
 
   useEffect(() => {
     if (!menuOpen) return;
+    if (menuRef.current) {
+      const rect = menuRef.current.getBoundingClientRect();
+      setMenuPos({
+        top: Math.max(12, Math.min(rect.top, window.innerHeight - 320)),
+        left: rect.right + 12,
+      });
+    }
     const onPointerDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        (!portalMenuRef.current || !portalMenuRef.current.contains(target))
+      ) {
         setMenuOpen(false);
       }
     };
@@ -156,8 +171,13 @@ export function SidebarNav({
       : (currentUser.fullName || currentUser.email).slice(0, 2).toUpperCase()
     : '';
 
-  const renderBrandMenu = () => (
-    <div className="animate-fade-up absolute left-full top-2 z-[60] ml-3 w-60 overflow-hidden rounded-2xl border border-strong bg-[color:var(--bg-surface)] shadow-2xl shadow-violet-950/40 backdrop-blur-xl">
+  const renderBrandMenu = () => {
+    const node = (
+      <div
+        ref={portalMenuRef}
+        style={{ top: menuPos.top, left: menuPos.left }}
+        className="animate-fade-up fixed z-[9999] w-60 overflow-hidden rounded-2xl border border-slate-900/12 bg-[rgba(255,255,255,0.95)] shadow-[0_24px_60px_rgba(15,23,42,0.22)] backdrop-blur-[28px] backdrop-saturate-[160%] dark:border-white/[0.14] dark:bg-[rgba(10,14,24,0.94)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.14)]"
+      >
       <div className="border-b border-subtle bg-[color:var(--bg-elevated)]/65 px-4 py-3">
         <p className="font-display text-sm font-extrabold text-primary">AI Pulse</p>
         <p className="text-[11px] text-muted">
@@ -239,14 +259,16 @@ export function SidebarNav({
         </button>
       </div>
     </div>
-  );
+    );
+    return typeof document !== 'undefined' ? createPortal(node, document.body) : node;
+  };
 
   return (
     <>
       {/* Desktop Slim Vertical Rail */}
       <aside
         aria-label="Primary sidebar navigation"
-        className="glass-nav sticky top-0 z-40 hidden h-screen w-[80px] shrink-0 flex-col items-center justify-between border-r border-subtle py-3 md:flex"
+        className="glass-nav sticky top-0 z-[150] hidden h-screen w-[80px] shrink-0 flex-col items-center justify-between border-r border-subtle py-3 md:flex"
       >
         {/* Top Logo + Popover Menu */}
         <div ref={menuRef} className="relative flex flex-col items-center">
@@ -396,7 +418,7 @@ export function SidebarNav({
 
       {/* Mobile Slide-Over Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div className="fixed inset-0 z-[10000] md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div
             className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm"
             onClick={onCloseMobile}
