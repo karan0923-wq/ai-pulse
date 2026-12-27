@@ -433,6 +433,8 @@ export default function App() {
     }
   }, []);
 
+  const tabHistoryRef = useRef<ActiveTab[]>([]);
+
   const handleTabChange = useCallback(
     (tab: ActiveTab) => {
       if (!currentUser && tab !== 'privacy') {
@@ -443,10 +445,20 @@ export default function App() {
         setActiveTab('overview');
         return;
       }
-      setActiveTab(tab);
+      setActiveTab((prev) => {
+        if (prev !== tab) {
+          tabHistoryRef.current = [...tabHistoryRef.current.slice(-14), prev];
+        }
+        return tab;
+      });
     },
     [currentUser]
   );
+
+  const handleNavigateBack = useCallback(() => {
+    const prevTab = tabHistoryRef.current.pop();
+    setActiveTab(prevTab ?? 'overview');
+  }, []);
 
   // Redirect away from owner-only Schema tab if signed out or non-owner
   useEffect(() => {
@@ -2051,6 +2063,8 @@ export default function App() {
         screenAlert={screenAlert}
         onCaptureScreenFrame={captureCurrentScreenFrame}
         onNavigate={handleTabChange}
+        onNavigateBack={handleNavigateBack}
+        onSearch={(q) => setGlobalQuery(q)}
         onOpenUpgrade={() => openUpgradeModal('ultra')}
         onOpenApiSettings={() => {
           setByokConfig(loadByokConfig());

@@ -489,10 +489,13 @@ export type VoiceCommandAction =
         | 'ai-iq'
         | 'ideas-vault'
         | 'safety'
+        | 'privacy'
         | 'capabilities'
         | 'analytics';
       reply: string;
     }
+  | { type: 'search'; query: string; reply: string }
+  | { type: 'back'; reply: string }
   | { type: 'screen-share-on'; reply: string }
   | { type: 'screen-share-off'; reply: string }
   | { type: 'upgrade'; reply: string }
@@ -511,11 +514,50 @@ export function parseDirectNavigationCommand(
   if (!t) return null;
   const isHi = language === 'hinglish' || DEVANAGARI_RE.test(rawTranscript);
   const openVerb = gender === 'female' ? 'खोल रही हूँ' : 'खोल रहा हूँ';
+  const searchVerb = gender === 'female' ? 'सर्च कर रही हूँ' : 'सर्च कर रहा हूँ';
+  const backReply = gender === 'female' ? 'पीछे जा रही हूँ।' : 'पीछे जा रहा हूँ।';
   const scrollDownReply = gender === 'female' ? 'नीचे स्क्रॉल कर रही हूँ।' : 'नीचे स्क्रॉल कर रहा हूँ।';
   const scrollUpReply = gender === 'female' ? 'ऊपर स्क्रॉल कर रही हूँ।' : 'ऊपर स्क्रॉल कर रहा हूँ।';
   const pauseVerb = gender === 'female' ? 'रुक रही हूँ' : 'रुक रहा हूँ';
 
   const hasAny = (phrases: string[]) => phrases.some((p) => t.includes(p));
+
+  // In-app "go back" command (English + Hindi/Hinglish)
+  if (
+    hasAny([
+      'go back',
+      'piche jao',
+      'peeche jao',
+      'wapas jao',
+      'previous page',
+      'previous tab',
+      'पीछे जाओ',
+      'वापस जाओ',
+    ]) ||
+    t === 'back' ||
+    t === 'piche' ||
+    t === 'peeche'
+  ) {
+    return {
+      type: 'back',
+      reply: isHi ? backReply : 'Going back to the previous section.',
+    };
+  }
+
+  // In-app search command: "search <query>", "find <query>", "dhundo <query>", "सर्च <query>"
+  const searchMatch = rawTranscript
+    .trim()
+    .match(/^(?:search(?:\s+for)?|find|dhundo|सर्च(?:\s+करो)?)\s+(.+)$/i);
+  if (searchMatch && searchMatch[1]) {
+    const query = searchMatch[1].trim().replace(/[।.,!?]+$/g, '').trim();
+    if (query) {
+      return {
+        type: 'search',
+        query,
+        reply: isHi ? `${query} ${searchVerb}।` : `Searching AI Pulse for ${query}.`,
+      };
+    }
+  }
 
   // Close / Stop / Scroll commands (English + Hindi/Devanagari transliterations)
   if (
@@ -738,6 +780,20 @@ export function parseDirectNavigationCommand(
         type: 'navigate',
         tab: 'free-tools',
         reply: isHi ? `फ्री एंड पेड एआई डायरेक्टरी ${openVerb}।` : 'Opening Free and Paid AI directory.',
+      };
+    }
+    if (hasOpenIntent && (/\b(analytics|charts|graphs)\b/.test(t) || hasAny(['एनालिटिक्स', 'चार्ट']))) {
+      return {
+        type: 'navigate',
+        tab: 'analytics',
+        reply: isHi ? `एनालिटिक्स ${openVerb}।` : 'Opening Analytics.',
+      };
+    }
+    if (hasOpenIntent && (/\b(privacy|security)\b/.test(t) || hasAny(['प्राइवेसी', 'सिक्योरिटी']))) {
+      return {
+        type: 'navigate',
+        tab: 'privacy',
+        reply: isHi ? `सिक्योरिटी एंड प्राइवेसी ${openVerb}।` : 'Opening Security and Privacy.',
       };
     }
   }

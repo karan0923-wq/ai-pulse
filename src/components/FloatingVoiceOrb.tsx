@@ -63,6 +63,8 @@ interface FloatingVoiceOrbProps {
   screenAlert: string | null;
   onCaptureScreenFrame: () => string | null;
   onNavigate: (tab: ActiveTab) => void;
+  onNavigateBack?: () => void;
+  onSearch?: (query: string) => void;
   onOpenUpgrade: () => void;
   onOpenApiSettings: () => void;
   onOpenSettings?: () => void;
@@ -103,6 +105,8 @@ export function FloatingVoiceOrb({
   screenAlert,
   onCaptureScreenFrame,
   onNavigate,
+  onNavigateBack,
+  onSearch,
   onOpenUpgrade,
   onOpenApiSettings,
   onOpenSettings,
@@ -125,8 +129,15 @@ export function FloatingVoiceOrb({
   const [providerLabel, setProviderLabel] = useState<string>('AI');
   const [historyCount, setHistoryCount] = useState(0);
   const [sttLang, setSttLang] = useState<SttLanguage>(loadSttLang);
+  const [pipActive, setPipActive] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pipWindowRef = useRef<Window | null>(null);
+  const pipStatusElRef = useRef<HTMLElement | null>(null);
+  const pipMicBtnRef = useRef<HTMLButtonElement | null>(null);
+  const toggleHandsFreeRef = useRef<() => void>(() => {});
+  const onStopScreenShareRef = useRef(onStopScreenShare);
+  onStopScreenShareRef.current = onStopScreenShare;
   const recogRef = useRef<SpeechRecognitionInstance | null>(null);
   const historyRef = useRef<VoiceChatMessage[]>([]);
   const userWantsListeningRef = useRef(false);
@@ -225,6 +236,146 @@ export function FloatingVoiceOrb({
     setBusyAi(false);
   }, [clearTimers, teardownRecognition]);
 
+  const closePanel = useCallback(
+    (e?: { stopPropagation?: () => void }) => {
+      e?.stopPropagation?.();
+      stopAll();
+      setPanelOpen(false);
+      setTranscript('');
+      setReply(null);
+      setMicHint(null);
+      setShowConnectApi(false);
+      setShowUpgradeCta(false);
+    },
+    [stopAll]
+  );
+
+  const closePipWindow = useCallback(() => {
+    const win = pipWindowRef.current;
+    pipWindowRef.current = null;
+    pipStatusElRef.current = null;
+    pipMicBtnRef.current = null;
+    setPipActive(false);
+    if (win && !win.closed) {
+      try {
+        win.close();
+      } catch {
+        // Ignore close errors
+      }
+    }
+  }, []);
+
+  const isDocPipSupported =
+    typeof window !== 'undefined' &&
+    Boolean(
+      (window as unknown as { documentPictureInPicture?: { requestWindow?: unknown } })
+        .documentPictureInPicture?.requestWindow
+    );
+
+  const openMiniMicPip = useCallback(async () => {
+    const docPip = (
+      window as unknown as {
+        documentPictureInPicture?: {
+          requestWindow: (opts: { width: number; height: number }) => Promise<Window>;
+        };
+      }
+    ).documentPictureInPicture;
+    if (!docPip?.requestWindow) return;
+
+    try {
+      if (pipWindowRef.current && !pipWindowRef.current.closed) {
+        pipWindowRef.current.focus();
+        return;
+      }
+      const pipWin = await docPip.requestWindow({ width: 280, height: 112 });
+      pipWindowRef.current = pipWin;
+      setPipActive(true);
+
+      const doc = pipWin.document;
+      doc.title = 'AI Pulse Mini-Mic';
+      doc.body.style.margin = '0';
+      doc.body.style.padding = '12px';
+      doc.body.style.background = '#090b14';
+      doc.body.style.color = '#f8fafc';
+      doc.body.style.fontFamily = 'system-ui, -apple-system, sans-serif';
+      doc.body.style.display = 'flex';
+      doc.body.style.flexDirection = 'column';
+      doc.body.style.justifyContent = 'space-between';
+      doc.body.style.height = '100vh';
+      doc.body.style.boxSizing = 'border-box';
+      doc.body.style.userSelect = 'none';
+
+      const statusRow = doc.createElement('div');
+      statusRow.style.display = 'flex';
+      statusRow.style.alignItems = 'center';
+      statusRow.style.gap = '6px';
+      statusRow.style.fontSize = '11px';
+      statusRow.style.fontWeight = '700';
+
+      const dot = doc.createElement('span');
+      dot.style.width = '8px';
+      dot.style.height = '8px';
+      dot.style.borderRadius = '999px';
+      dot.style.background = '#00E5A0';
+
+      const statusText = doc.createElement('span');
+      statusText.textContent = 'AI Pulse · Ready';
+      pipStatusElRef.current = statusText;
+      statusRow.appendChild(dot);
+      statusRow.appendChild(statusText);
+
+      const btnRow = doc.createElement('div');
+      btnRow.style.display = 'flex';
+      btnRow.style.gap = '8px';
+
+      const micBtn = doc.createElement('button');
+      micBtn.type = 'button';
+      micBtn.textContent = 'Start Mic';
+      micBtn.style.flex = '1';
+      micBtn.style.height = '38px';
+      micBtn.style.border = 'none';
+      micBtn.style.borderRadius = '10px';
+      micBtn.style.fontWeight = '700';
+      micBtn.style.fontSize = '12px';
+      micBtn.style.cursor = 'pointer';
+      micBtn.style.color = '#050507';
+      micBtn.style.background = '#00E5A0';
+      micBtn.onclick = () => toggleHandsFreeRef.current();
+      pipMicBtnRef.current = micBtn;
+
+      const stopBtn = doc.createElement('button');
+      stopBtn.type = 'button';
+      stopBtn.textContent = 'Stop Share';
+      stopBtn.style.flex = '1';
+      stopBtn.style.height = '38px';
+      stopBtn.style.border = '1px solid rgba(251,113,133,0.45)';
+      stopBtn.style.borderRadius = '10px';
+      stopBtn.style.fontWeight = '700';
+      stopBtn.style.fontSize = '12px';
+      stopBtn.style.cursor = 'pointer';
+      stopBtn.style.color = '#fecdd3';
+      stopBtn.style.background = 'rgba(225,29,72,0.22)';
+      stopBtn.onclick = () => {
+        onStopScreenShareRef.current();
+        closePipWindow();
+      };
+
+      btnRow.appendChild(micBtn);
+      btnRow.appendChild(stopBtn);
+      doc.body.appendChild(statusRow);
+      doc.body.appendChild(btnRow);
+
+      pipWin.addEventListener('pagehide', () => {
+        pipWindowRef.current = null;
+        pipStatusElRef.current = null;
+        pipMicBtnRef.current = null;
+        setPipActive(false);
+      });
+    } catch {
+      closePipWindow();
+    }
+  }, [closePipWindow]);
+
   const startRecognitionInstanceRef = useRef<() => void>(() => {});
 
   const scheduleResume = useCallback(
@@ -318,8 +469,18 @@ export function FloatingVoiceOrb({
           return;
         }
         if (directCmd.type === 'close-assistant') {
-          stopAll();
-          setPanelOpen(false);
+          closePanel();
+          return;
+        }
+        if (directCmd.type === 'back') {
+          if (onNavigateBack) onNavigateBack();
+          else onNavigate('overview');
+          speakReply(directCmd.reply);
+          return;
+        }
+        if (directCmd.type === 'search') {
+          if (onSearch) onSearch(directCmd.query);
+          speakReply(directCmd.reply);
           return;
         }
         if (directCmd.type === 'scroll') {
@@ -431,8 +592,11 @@ export function FloatingVoiceOrb({
       teardownRecognition,
       clearTimers,
       stopAll,
+      closePanel,
       speakReply,
       onNavigate,
+      onNavigateBack,
+      onSearch,
       onOpenSettings,
       onOpenApiSettings,
       onOpenUpgrade,
@@ -586,6 +750,8 @@ export function FloatingVoiceOrb({
     startRecognitionInstance();
   };
 
+  toggleHandsFreeRef.current = toggleHandsFree;
+
   const resetConversation = () => {
     historyRef.current = [];
     setHistoryCount(0);
@@ -638,6 +804,40 @@ export function FloatingVoiceOrb({
     if (!visible) stopAll();
   }, [visible, stopAll]);
 
+  // Keep optional Document PiP mini-mic window synced & close when screen share stops
+  useEffect(() => {
+    if (!screenSharing) {
+      closePipWindow();
+      return;
+    }
+    if (pipStatusElRef.current) {
+      pipStatusElRef.current.textContent = !hasApiKey
+        ? 'API Key Required'
+        : busyAi
+        ? 'AI Pulse · Thinking...'
+        : speaking
+        ? 'AI Pulse · Speaking'
+        : handsFreeActive
+        ? 'AI Pulse · Live Mic'
+        : 'AI Pulse · Sharing Screen';
+    }
+    if (pipMicBtnRef.current) {
+      pipMicBtnRef.current.textContent = speaking
+        ? 'Tap to Ask'
+        : handsFreeActive
+        ? 'Stop Mic'
+        : 'Start Mic';
+      pipMicBtnRef.current.style.background = handsFreeActive ? '#fb7185' : '#00E5A0';
+      pipMicBtnRef.current.style.color = '#050507';
+    }
+  }, [screenSharing, handsFreeActive, speaking, busyAi, hasApiKey, closePipWindow]);
+
+  useEffect(() => {
+    return () => {
+      closePipWindow();
+    };
+  }, [closePipWindow]);
+
   if (!visible && !screenSharing) return null;
 
   return (
@@ -653,17 +853,29 @@ export function FloatingVoiceOrb({
         aria-label="Capture or upload screenshot"
       />
 
-      {/* Screen-Share Active Status Pill */}
+      {/* Screen-Share Active Status Pill (+ optional Document PiP mini-mic on Desktop Chrome/Edge) */}
       {screenSharing && (
-        <button
-          type="button"
-          onClick={onStopScreenShare}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-rose-400/55 bg-[#1a0b12]/92 px-3.5 py-1.5 text-[11px] font-bold text-rose-200 shadow-lg shadow-rose-950/50 backdrop-blur-xl transition hover:bg-rose-600 hover:text-white"
-        >
-          <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
-          <span>Watching Screen — Stop Sharing</span>
-          <MonitorOff className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {isDocPipSupported && !pipActive && (
+            <button
+              type="button"
+              onClick={() => void openMiniMicPip()}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#7C5CFC]/55 bg-[#120e24]/95 px-3 py-1 text-[11px] font-bold text-[#DDD6FE] shadow-lg backdrop-blur-xl transition hover:bg-[#7C5CFC] hover:text-white"
+            >
+              <Mic className="h-3.5 w-3.5" />
+              <span>Mini-Mic</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onStopScreenShare}
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-rose-400/55 bg-[#1a0b12]/92 px-3.5 py-1.5 text-[11px] font-bold text-rose-200 shadow-lg shadow-rose-950/50 backdrop-blur-xl transition hover:bg-rose-600 hover:text-white"
+          >
+            <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
+            <span>Watching Screen — Stop Sharing</span>
+            <MonitorOff className="h-3.5 w-3.5" />
+          </button>
+        </div>
       )}
 
       {/* Live Scam Alert Chip */}
@@ -675,17 +887,9 @@ export function FloatingVoiceOrb({
       )}
 
       {/* Gemini-Live-Style Corner Assistant Panel */}
-      {(panelOpen ||
-        transcript ||
-        reply ||
-        micHint ||
-        busyAi ||
-        attachedImage ||
-        showConnectApi ||
-        showUpgradeCta) &&
-        visible && (
+      {panelOpen && visible && (
           <div className="glass-panel-dark animate-fade-up w-[min(316px,calc(100vw-32px))] space-y-2.5 rounded-2xl p-3.5 text-[11.5px] text-white shadow-2xl">
-            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+            <div className="relative flex items-center justify-between gap-2 border-b border-white/10 pb-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 {hasApiKey ? (
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#A78BFA]" />
@@ -751,9 +955,9 @@ export function FloatingVoiceOrb({
                 )}
                 <button
                   type="button"
-                  onClick={() => setPanelOpen(false)}
-                  aria-label="Collapse assistant panel"
-                  className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                  onClick={closePanel}
+                  aria-label="Close AI Pulse Voice panel"
+                  className="relative z-10 rounded-lg p-1 text-slate-400 transition hover:bg-white/15 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
