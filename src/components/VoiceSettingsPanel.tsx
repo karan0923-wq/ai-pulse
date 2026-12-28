@@ -19,6 +19,7 @@ import {
 import { loadByokConfig } from '../lib/byokClient';
 import { cn } from '../lib/format';
 import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
+import { PulseUnifiedDashboard } from './PulseUnifiedDashboard';
 
 const LOCAL_BRIDGE_BASE = 'http://127.0.0.1:8765';
 const LEARNING_STORAGE_KEY = 'ai_pulse_owner_learning_v1';
@@ -545,6 +546,9 @@ export function VoiceSettingsPanel({
       </div>
 
       {/* 5. Owner-Only Voice Learning / Training (Hidden from regular users) */}
+      {/* Unified Desktop Dashboard (Live Bridge: http://127.0.0.1:8765) */}
+      <PulseUnifiedDashboard isOwner={isOwner} userEmail={userEmail} />
+
       {isOwner && (
         <div className="space-y-3 rounded-2xl border border-sky-500/35 bg-sky-500/[0.06] p-4">
           <div className="flex items-center justify-between gap-2">

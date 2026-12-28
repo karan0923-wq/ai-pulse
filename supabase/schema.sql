@@ -387,3 +387,32 @@ create policy "Owner delete non-owner pro grants" on public.pro_grants
     lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com'
     and lower(email) <> 'homehouse0923@gmail.com'
   );
+
+-- ============================================================================
+-- 13. Pulse Desktop Global Training Rules (Auto-Sync to All Users)
+-- ============================================================================
+create table if not exists public.pulse_global_rules (
+  id uuid primary key default gen_random_uuid(),
+  trigger_phrase text not null,
+  action_or_response text not null,
+  category text not null default 'Global',
+  lang text not null default 'HING' check (lang in ('HI', 'HING', 'EN')),
+  enabled boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.pulse_global_rules enable row level security;
+
+grant select on public.pulse_global_rules to anon, authenticated;
+grant insert, update, delete on public.pulse_global_rules to authenticated;
+
+drop policy if exists "Anyone read enabled pulse global rules" on public.pulse_global_rules;
+create policy "Anyone read enabled pulse global rules" on public.pulse_global_rules
+  for select to anon, authenticated
+  using (enabled = true);
+
+drop policy if exists "Owner manage pulse global rules" on public.pulse_global_rules;
+create policy "Owner manage pulse global rules" on public.pulse_global_rules
+  for all to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'homehouse0923@gmail.com');
