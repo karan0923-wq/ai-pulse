@@ -23,7 +23,8 @@ import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
 const LOCAL_BRIDGE_BASE = 'http://127.0.0.1:8765';
 const LEARNING_STORAGE_KEY = 'ai_pulse_owner_learning_v1';
 const VOICE_OUTPUT_STORAGE_KEY = 'ai_pulse_voice_output_on_v1';
-const WINDOWS_AGENT_DOWNLOAD_URL = '/downloads/ai-pulse-desktop-agent.zip';
+const WINDOWS_AGENT_DOWNLOAD_URL =
+  'https://github.com/karan0923-wq/ai-pulse/releases/latest/download/AI-Pulse-Agent.exe';
 
 function loadVoiceOutputPref(): boolean {
   try {
@@ -180,7 +181,7 @@ export function VoiceSettingsPanel({
       });
       if (!res.ok) {
         setBridgeStatus('offline');
-        setPcStatusMsg('Agent Not Running — launch Start-AI-Pulse-Agent.bat on your PC.');
+        setPcStatusMsg('Agent Not Running — double-click AI-Pulse-Agent.exe on your PC.');
         return;
       }
       const data = (await res.json()) as {
@@ -195,7 +196,7 @@ export function VoiceSettingsPanel({
       }
     } catch {
       setBridgeStatus('offline');
-      setPcStatusMsg('Agent Not Running — download and double-click Start-AI-Pulse-Agent.bat.');
+      setPcStatusMsg('Agent Not Running — download and double-click AI-Pulse-Agent.exe.');
     }
   };
 
@@ -493,12 +494,43 @@ export function VoiceSettingsPanel({
             )}
             <a
               href={WINDOWS_AGENT_DOWNLOAD_URL}
-              download="ai-pulse-desktop-agent.zip"
+              download="AI-Pulse-Agent.exe"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-sky-400"
             >
               <Download className="h-4 w-4" />
               Download PC Agent
             </a>
+
+            {/* Compact "How to Setup (30 Seconds)" Guide */}
+            <div className="space-y-2 rounded-xl border border-subtle bg-[color:var(--bg-elevated)]/80 p-3.5 text-[11px] leading-relaxed text-secondary">
+              <p className="font-display text-[11px] font-bold uppercase tracking-wider text-primary">
+                How to Setup (30 Seconds)
+              </p>
+              <ol className="space-y-1.5">
+                <li>
+                  <strong className="text-primary">1. Download:</strong> Click &ldquo;Download PC
+                  Agent&rdquo; above to save{' '}
+                  <code className="font-mono text-sky-400">AI-Pulse-Agent.exe</code>.
+                </li>
+                <li>
+                  <strong className="text-primary">2. Run:</strong> Double-click{' '}
+                  <code className="font-mono text-sky-400">AI-Pulse-Agent.exe</code> to start it
+                  silently in the background.
+                </li>
+                <li>
+                  <strong className="text-primary">3. If Windows SmartScreen appears:</strong> Click{' '}
+                  <strong className="text-primary">&ldquo;More info&rdquo;</strong> →{' '}
+                  <strong className="text-primary">&ldquo;Run anyway&rdquo;</strong> (normal for new
+                  unsigned apps).
+                </li>
+                <li>
+                  <strong className="text-primary">4. Connect:</strong> Within a few seconds, the
+                  status badge above will turn green (
+                  <strong className="text-[#00E5A0]">PC Connected</strong>). You can now toggle PC
+                  Control ON/OFF directly from this card.
+                </li>
+              </ol>
+            </div>
           </div>
         ) : (
           <button
