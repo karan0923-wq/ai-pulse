@@ -581,6 +581,7 @@ export function AccountSettingsModal({
               hasUltra={ultraEnabled}
               hasPro={proEnabled}
               isOwner={owner}
+              userEmail={user?.email ?? null}
               prefs={voicePrefs}
               screenSharing={screenSharing}
               screenStatus={screenStatus}

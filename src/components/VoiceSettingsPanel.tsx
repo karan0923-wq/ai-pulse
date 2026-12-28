@@ -23,7 +23,7 @@ import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
 const LOCAL_BRIDGE_BASE = 'http://127.0.0.1:8765';
 const LEARNING_STORAGE_KEY = 'ai_pulse_owner_learning_v1';
 const VOICE_OUTPUT_STORAGE_KEY = 'ai_pulse_voice_output_on_v1';
-const WINDOWS_AGENT_DOWNLOAD_URL = 'https://www.aipulseweb.in/downloads/ai-pulse-desktop-agent.zip';
+const WINDOWS_AGENT_DOWNLOAD_URL = '/downloads/ai-pulse-desktop-agent.zip';
 
 function loadVoiceOutputPref(): boolean {
   try {
@@ -77,6 +77,7 @@ interface VoiceSettingsPanelProps {
   hasUltra: boolean;
   hasPro?: boolean;
   isOwner?: boolean;
+  userEmail?: string | null;
   prefs: VoiceAssistantPrefs;
   screenSharing: boolean;
   screenStatus: string | null;
@@ -91,6 +92,7 @@ export function VoiceSettingsPanel({
   hasUltra,
   hasPro = false,
   isOwner = false,
+  userEmail = null,
   prefs,
   onChangePrefs,
   onOpenUltraPricing,
@@ -103,6 +105,8 @@ export function VoiceSettingsPanel({
   const [byokExpanded, setByokExpanded] = useState(isProOnly);
   const [voiceOutputOn, setVoiceOutputOn] = useState<boolean>(loadVoiceOutputPref);
   const [bridgeStatus, setBridgeStatus] = useState<'idle' | 'connected' | 'offline'>('idle');
+  const [pcControlOn, setPcControlOn] = useState(false);
+  const [pcStatusMsg, setPcStatusMsg] = useState<string | null>(null);
 
   // Owner-only Voice Learning state
   const [learning, setLearning] = useState<LearningMemory>(loadLocalLearning);
@@ -122,6 +126,7 @@ export function VoiceSettingsPanel({
       .then((data) => {
         if (!active || !data) return;
         setBridgeStatus('connected');
+        if (typeof data.enabled === 'boolean') setPcControlOn(data.enabled);
         if (typeof data.voice_enabled === 'boolean') setVoiceOutputOn(data.voice_enabled);
       })
       .catch(() => {
@@ -158,8 +163,40 @@ export function VoiceSettingsPanel({
   const handleMasterToggle = async () => {
     const nextEnabled = !prefs.enabled;
     onChangePrefs({ ...prefs, enabled: nextEnabled });
-    const synced = await postDesktopBridge('/control', { enabled: nextEnabled });
-    setBridgeStatus(synced ? 'connected' : 'offline');
+  };
+
+  const handlePcControlToggle = async () => {
+    if (!isUltraActive) {
+      onOpenUltraPricing();
+      return;
+    }
+    const nextPc = !pcControlOn;
+    setPcStatusMsg(null);
+    try {
+      const res = await fetch(`${LOCAL_BRIDGE_BASE}/control`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: nextPc, user_email: userEmail || '' }),
+      });
+      if (!res.ok) {
+        setBridgeStatus('offline');
+        setPcStatusMsg('Agent Not Running — launch Start-AI-Pulse-Agent.bat on your PC.');
+        return;
+      }
+      const data = (await res.json()) as {
+        enabled?: boolean;
+        ultra_verified?: boolean;
+        message?: string;
+      };
+      setBridgeStatus('connected');
+      setPcControlOn(Boolean(data.enabled));
+      if (data.ultra_verified === false && data.message) {
+        setPcStatusMsg(data.message);
+      }
+    } catch {
+      setBridgeStatus('offline');
+      setPcStatusMsg('Agent Not Running — download and double-click Start-AI-Pulse-Agent.bat.');
+    }
   };
 
   const handleVoiceOutputToggle = async () => {
@@ -219,22 +256,13 @@ export function VoiceSettingsPanel({
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-bold text-primary">Enable System Voice Assistant</p>
-              <span
-                className={cn(
-                  'rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase',
-                  bridgeStatus === 'connected'
-                    ? 'bg-[#00E5A0]/15 text-[#00E5A0]'
-                    : 'bg-sky-500/15 text-sky-400'
-                )}
-              >
-                {bridgeStatus === 'connected' ? 'PC Connected' : 'In-App Mode'}
+              <p className="text-xs font-bold text-primary">Mic 1 · In-App Voice Assistant</p>
+              <span className="rounded-full bg-sky-500/15 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-sky-400">
+                Browser Ready
               </span>
             </div>
             <p className="mt-0.5 text-[11px] text-muted">
-              {bridgeStatus === 'connected'
-                ? 'Synced with AI Pulse Desktop Agent for full PC control.'
-                : 'Works right in your browser (no PowerShell needed). Auto-syncs when the PC Agent runs.'}
+              Works inside the browser for everyone — no download or PowerShell needed.
             </p>
           </div>
         </div>
@@ -417,24 +445,61 @@ export function VoiceSettingsPanel({
             className={cn(
               'rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase',
               isUltraActive
-                ? 'bg-[#00E5A0]/15 text-[#00E5A0]'
+                ? bridgeStatus === 'connected'
+                  ? 'bg-[#00E5A0]/15 text-[#00E5A0]'
+                  : 'bg-amber-500/15 text-amber-400'
                 : 'bg-[#7C5CFC]/20 text-[#C4B5FD]'
             )}
           >
-            {isUltraActive ? 'Unlocked' : 'Ultra Pro'}
+            {isUltraActive
+              ? bridgeStatus === 'connected'
+                ? 'PC Connected'
+                : 'Agent Not Running'
+              : 'Ultra Pro'}
           </span>
         </div>
 
         {isUltraActive ? (
-          <a
-            href={WINDOWS_AGENT_DOWNLOAD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-sky-400"
-          >
-            <Download className="h-4 w-4" />
-            Download Windows Desktop Agent
-          </a>
+          <div className="space-y-2.5">
+            {bridgeStatus === 'connected' && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#00E5A0]/30 bg-[#00E5A0]/[0.07] px-3 py-2.5">
+                <div>
+                  <p className="text-xs font-bold text-primary">Mic 2 · PC Control</p>
+                  <p className="text-[10.5px] text-muted">
+                    Toggle system-wide desktop listening directly.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={pcControlOn}
+                  onClick={() => void handlePcControlToggle()}
+                  className={cn(
+                    'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors',
+                    pcControlOn ? 'bg-[#00E5A0]' : 'bg-slate-600'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
+                      pcControlOn ? 'translate-x-5' : 'translate-x-1'
+                    )}
+                  />
+                </button>
+              </div>
+            )}
+            {pcStatusMsg && (
+              <p className="text-[10.5px] font-semibold text-amber-400">{pcStatusMsg}</p>
+            )}
+            <a
+              href={WINDOWS_AGENT_DOWNLOAD_URL}
+              download="ai-pulse-desktop-agent.zip"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-sky-400"
+            >
+              <Download className="h-4 w-4" />
+              Download PC Agent
+            </a>
+          </div>
         ) : (
           <button
             type="button"
