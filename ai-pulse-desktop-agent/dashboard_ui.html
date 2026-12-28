@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse — AI Pulse Desktop Dashboard</title>
+  <style>
+    :root {
+      --bg-0: #060913;
+      --bg-1: #0b1020;
+      --glass: rgba(15, 22, 42, 0.68);
+      --glass-elev: rgba(23, 33, 61, 0.78);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --cyan: #38bdf8;
+      --indigo: #6366f1;
+      --violet: #8b5cf6;
+      --mint: #00e5a0;
+      --rose: #fb7185;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Midnight Aurora ambient mesh */
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.36;
+    }
+    body::before {
+      width: 460px; height: 460px;
+      top: -140px; left: -120px;
+      background: radial-gradient(circle, #38bdf8, #6366f1 60%, transparent 80%);
+    }
+    body::after {
+      width: 480px; height: 480px;
+      bottom: -160px; right: -120px;
+      background: radial-gradient(circle, #8b5cf6, #00e5a0 65%, transparent 85%);
+    }
+
+    /* Smooth launch animation */
+    #app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px 20px 18px;
+      gap: 14px;
+      animation: appEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes appEnter {
+      from { opacity: 0; transform: scale(0.965) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Glass Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(22px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    #orbCanvas { width: 58px; height: 58px; display: block; }
+    .brand-title {
+      font-size: 18px; font-weight: 800; letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #fff, #7dd3fc 55%, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+    .hdr-right { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--cyan);
+    }
+    .pill.mint { color: var(--mint); }
+
+    /* Nav Tabs */
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding: 5px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(18px);
+    }
+    .tab-btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(99,102,241,0.55), rgba(56,189,248,0.35));
+      border-color: var(--border-glow);
+      box-shadow: 0 4px 16px rgba(56,189,248,0.2);
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1; min-height: 0;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(22px);
+      padding: 16px;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .panel { display: none; flex-direction: column; height: 100%; min-height: 0; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .scroll-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .scroll-list::-webkit-scrollbar { width: 6px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 99px; }
+
+    /* Cards */
+    .card {
+      background: var(--glass-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .card:hover { border-color: rgba(56,189,248,0.32); }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+    .badge {
+      padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700;
+      background: rgba(56,189,248,0.14); color: var(--cyan); border: 1px solid rgba(56,189,248,0.25);
+    }
+    .badge.you { background: rgba(0,229,160,0.14); color: var(--mint); border-color: rgba(0,229,160,0.28); }
+    .badge.global { background: rgba(139,92,246,0.18); color: #c4b5fd; border-color: rgba(139,92,246,0.35); }
+
+    /* Buttons & Inputs */
+    .btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07); color: var(--text); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn:hover { background: rgba(255,255,255,0.13); transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      border-color: transparent; color: #04101f;
+      box-shadow: 0 4px 16px rgba(56,189,248,0.28);
+    }
+    .btn.mint { background: var(--mint); color: #041712; border-color: transparent; }
+    .btn.danger { background: rgba(251,113,133,0.14); color: #fecdd3; border-color: rgba(251,113,133,0.3); }
+    .btn.active { background: var(--indigo); color: #fff; border-color: var(--border-glow); }
+    .btn.sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+
+    input[type="text"], textarea, select {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(6, 9, 19, 0.72);
+      color: var(--text); font-size: 12px; outline: none; user-select: text;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--cyan); }
+
+    .group-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 12px;
+    }
+    .switch {
+      width: 40px; height: 22px; border-radius: 99px; background: #1e293b;
+      position: relative; cursor: pointer; transition: background 0.2s; border: 1px solid var(--border);
+    }
+    .switch.on { background: var(--mint); }
+    .switch::after {
+      content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; top: 2px; left: 2px; transition: transform 0.2s;
+    }
+    .switch.on::after { transform: translateX(18px); }
+
+    .train-box {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding: 12px; border-radius: 14px;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.26);
+    }
+    .teach-pulse {
+      animation: glowPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(0, 229, 160, 0); }
+    }
+    .empty { text-align: center; color: var(--muted); padding: 36px 12px; font-size: 13px; }
+    .status-line { font-size: 11px; color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <div class="brand">
+        <canvas id="orbCanvas" width="116" height="116"></canvas>
+        <div>
+          <div class="brand-title">PULSE · AI PULSE</div>
+          <div class="brand-sub"><span class="dot" id="stateDot"></span><span id="stateLabel">STANDBY · Ready</span></div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div class="pill" id="langBadge">HING</div>
+        <div class="pill mint" id="voiceBadge">NeerjaNeural</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="history">Chat &amp; Voice History</button>
+      <button class="tab-btn" data-tab="connectors">Connectors / Plugins</button>
+      <button class="tab-btn" data-tab="train">Train / Memory</button>
+      <button class="tab-btn" data-tab="settings">Voice &amp; System</button>
+    </div>
+
+    <div class="content">
+      <!-- TAB 1: HISTORY -->
+      <section class="panel active" id="tab-history">
+        <div class="row-between">
+          <div class="group-label" style="margin:0">Live Command Feed &amp; Replies</div>
+          <button class="btn danger sm" id="clearHistoryBtn">Clear History</button>
+        </div>
+        <div class="scroll-list" id="historyList"></div>
+      </section>
+
+      <!-- TAB 2: CONNECTORS -->
+      <section class="panel" id="tab-connectors">
+        <div class="row-between">
+          <div class="status-line" id="connSummary">Loading connectors &amp; installed Windows apps...</div>
+          <button class="btn sm" id="rescanAppsBtn">Rescan Apps</button>
+        </div>
+        <input type="text" id="connSearch" placeholder="Search apps or connectors (Chrome, Notepad, VS Code...)" />
+        <div class="scroll-list" id="connList"></div>
+      </section>
+
+      <!-- TAB 3: TRAIN / MEMORY -->
+      <section class="panel" id="tab-train">
+        <div class="row-between">
+          <div>
+            <button class="btn mint teach-pulse" id="voiceTeachBtn">Click to Teach by Voice</button>
+            <button class="btn sm" id="syncNowBtn" style="margin-left:6px">Sync Global Rules</button>
+          </div>
+          <div class="status-line" id="syncStatus">Local + Cloud Ready</div>
+        </div>
+        <div class="train-box">
+          <input type="text" id="ruleTrigger" placeholder="Trigger phrase (e.g. 'open work setup')" />
+          <input type="text" id="ruleAction" placeholder="Action / response (e.g. 'Open Chrome & AI Pulse')" />
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="ruleCat">
+              <option value="Workflow">Workflow</option>
+              <option value="Custom">Custom</option>
+              <option value="Behavior">Behavior</option>
+              <option value="Global">Global</option>
+            </select>
+            <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap">
+              <input type="checkbox" id="ruleGlobal" /> Publish Globally
+            </label>
+          </div>
+          <button class="btn primary" id="saveRuleBtn">Save Learned Rule</button>
+        </div>
+        <input type="text" id="ruleSearch" placeholder="Filter learned rules..." />
+        <div class="scroll-list" id="rulesList"></div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section class="panel" id="tab-settings">
+        <div class="scroll-list">
+          <div class="card">
+            <div class="group-label">Preferred Browser (Never Hijacks to Edge)</div>
+            <div class="btn-row" id="browserBtns">
+              <button class="btn" data-browser="chrome">Google Chrome</button>
+              <button class="btn" data-browser="edge">Microsoft Edge</button>
+              <button class="btn" data-browser="default">System Default</button>
+            </div>
+
+            <div class="group-label">Language Lock (STT + AI Prompt + TTS Synced)</div>
+            <div class="btn-row" id="langBtns">
+              <button class="btn" data-lang="EN">English</button>
+              <button class="btn" data-lang="HI">Hindi</button>
+              <button class="btn" data-lang="HING">Hinglish</button>
+            </div>
+
+            <div class="group-label">Neural Voice Gender</div>
+            <div class="btn-row" id="genderBtns">
+              <button class="btn" data-gender="female">Female</button>
+              <button class="btn" data-gender="male">Male</button>
+            </div>
+
+            <div class="row-between" style="margin-bottom:4px">
+              <span class="group-label" style="margin:0">Speech Rate</span>
+              <span class="status-line" id="rateLabel">+6%</span>
+            </div>
+            <input type="range" id="rateSlider" min="-20" max="25" value="6" style="width:100%;margin-bottom:14px;accent-color:#38bdf8" />
+
+            <div class="toggle-row"><span>Continuous Listening Mode</span><div class="switch" id="tgCont"></div></div>
+            <div class="toggle-row"><span>Wake-Word Activation ("Pulse")</span><div class="switch" id="tgWake"></div></div>
+            <div class="toggle-row"><span>System Audio On-Demand Only</span><div class="switch" id="tgSysAudio"></div></div>
+            <div class="toggle-row"><span>Approval Gate (confirm close / delete / exit)</span><div class="switch" id="tgAppr"></div></div>
+
+            <button class="btn mint" id="testVoiceBtn" style="width:100%;margin-top:8px;padding:11px">Test Pulse Voice</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let STATE = { mode: "off", config: {}, history: [], rules: [], connectors: { core: [], apps: [] } };
+    const MODE_META = {
+      off: ["#64748b", "STANDBY · Ready"],
+      listen: ["#00e5a0", "LISTENING · Speak now"],
+      think: ["#8b5cf6", "THINKING · Processing"],
+      speak: ["#38bdf8", "SPEAKING · Edge-TTS"],
+      act: ["#0ea5e9", "ACTING · Controlling PC"],
+      train: ["#f59e0b", "TRAINING · Speak rule"],
+      error: ["#fb7185", "ATTENTION · Check status"],
+    };
+
+    // 3D Glowing Animated Pulse Orb Canvas
+    const orbCanvas = document.getElementById("orbCanvas");
+    const octx = orbCanvas.getContext("2d");
+    let tPhase = 0;
+    function drawOrb() {
+      tPhase += 0.045;
+      const [col, label] = MODE_META[STATE.mode] || MODE_META.off;
+      const w = orbCanvas.width, h = orbCanvas.height, cx = w / 2, cy = h / 2;
+      octx.clearRect(0, 0, w, h);
+
+      // Ambient halo
+      const pulse = 0.5 + 0.5 * Math.sin(tPhase * 2);
+      const grad = octx.createRadialGradient(cx, cy, 8, cx, cy, 52 + pulse * 4);
+      grad.addColorStop(0, col + "cc");
+      grad.addColorStop(0.55, col + "33");
+      grad.addColorStop(1, "transparent");
+      octx.fillStyle = grad;
+      octx.beginPath(); octx.arc(cx, cy, 54, 0, Math.PI * 2); octx.fill();
+
+      // Rotating 3D-style elliptical orbital rings
+      for (let i = 0; i < 3; i++) {
+        octx.save();
+        octx.translate(cx, cy);
+        octx.rotate(tPhase * (i === 1 ? -0.9 : 0.7) + i * 1.05);
+        octx.strokeStyle = i === 0 ? col : "rgba(125,211,252,0.45)";
+        octx.lineWidth = i === 0 ? 2.4 : 1.5;
+        octx.beginPath();
+        octx.ellipse(0, 0, 38, 16 + i * 4, 0, 0, Math.PI * 2);
+        octx.stroke();
+        octx.restore();
+      }
+
+      // Inner glowing sphere
+      const coreR = 16 + (STATE.mode === "off" ? 0 : pulse * 3);
+      const cg = octx.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, coreR);
+      cg.addColorStop(0, "#ffffff");
+      cg.addColorStop(0.45, col);
+      cg.addColorStop(1, "#0b1020");
+      octx.fillStyle = cg;
+      octx.beginPath(); octx.arc(cx, cy, coreR, 0, Math.PI * 2); octx.fill();
+
+      document.getElementById("stateDot").style.background = col;
+      document.getElementById("stateDot").style.boxShadow = `0 0 10px ${col}`;
+      document.getElementById("stateLabel").textContent = label;
+      requestAnimationFrame(drawOrb);
+    }
+    requestAnimationFrame(drawOrb);
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      const items = [...(STATE.history || [])].reverse().slice(0, 100);
+      if (!items.length) {
+        el.innerHTML = `<div class="empty">No conversations yet. Say something to Pulse or toggle the Mic Orb ON!</div>`;
+        return;
+      }
+      el.innerHTML = items.map(it => {
+        const isUser = it.role === "user";
+        return `<div class="card">
+          <div class="card-meta">
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="badge ${isUser ? 'you' : ''}">${isUser ? 'YOU' : 'PULSE'}</span>
+              <span class="badge">${esc(it.lang || STATE.config.output_lang || 'HING')}</span>
+            </div>
+            <span>${esc(it.time || '')}</span>
+          </div>
+          <div style="font-size:13px;line-height:1.45">${esc(it.text)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderConnectors() {
+      const q = (document.getElementById("connSearch").value || "").toLowerCase().trim();
+      const core = STATE.connectors.core || [];
+      const apps = STATE.connectors.apps || [];
+      const rows = [];
+      core.forEach(c => {
+        if (q && !(c.name + " " + c.desc + " core").toLowerCase().includes(q)) return;
+        rows.push(`<div class="card row-between">
+          <div><div style="font-weight:700;font-size:13px">${esc(c.name)} <span class="badge" style="margin-left:6px">Core</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(c.desc)}</div></div>
+          <button class="btn sm ${c.enabled ? 'mint' : ''}" onclick="toggleCore('${c.key}', ${!c.enabled})">${c.enabled ? 'CONNECTED' : 'OFF'}</button>
+        </div>`);
+      });
+      apps.forEach(a => {
+        if (q && !(a.name + " " + a.category + " " + a.source).toLowerCase().includes(q)) return;
+        rows.push(`<div class="card row-between" style="padding:9px 14px">
+          <div><div style="font-weight:600;font-size:12px">${esc(a.name)} <span class="badge" style="margin-left:6px">${esc(a.category)}</span></div>
+          <div style="font-size:10px;color:var(--muted)">Source: ${esc(a.source)}</div></div>
+          <button class="btn sm ${a.enabled ? 'mint' : ''}" onclick="toggleApp('${a.id}', ${!a.enabled})">${a.enabled ? 'CONNECTED' : 'OFF'}</button>
+        </div>`);
+      });
+      document.getElementById("connSummary").textContent = `${core.length} core + ${apps.length} Windows apps detected · Showing ${rows.length}`;
+      document.getElementById("connList").innerHTML = rows.join("") || `<div class="empty">No matching apps found.</div>`;
+    }
+
+    function renderRules() {
+      const q = (document.getElementById("ruleSearch").value || "").toLowerCase().trim();
+      const filtered = (STATE.rules || []).filter(r => !q || (r.trigger + " " + r.action_or_response + " " + r.category).toLowerCase().includes(q));
+      const el = document.getElementById("rulesList");
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty">No rules yet. Click <b>Teach by Voice</b> or say "Pulse, seekho..."</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map(r => `<div class="card row-between">
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+            <span class="badge ${r.scope === 'global' ? 'global' : ''}">${esc(r.scope.toUpperCase())}</span>
+            <span class="badge">${esc(r.category || 'Custom')}</span>
+            <span class="badge">${esc(r.lang || 'HING')}</span>
+          </div>
+          <div style="font-size:12px;font-weight:700">${esc(r.trigger)} <span style="color:var(--cyan)">&rarr;</span> ${esc(r.action_or_response)}</div>
+        </div>
+        <button class="btn danger sm" onclick="deleteRule('${esc(r.id)}')">Delete</button>
+      </div>`).join("");
+    }
+
+    function renderSettings() {
+      const c = STATE.config || {};
+      document.getElementById("langBadge").textContent = c.output_lang || "HING";
+      const voice = c.output_lang === "HI" ? (c.voice_gender === "male" ? "MadhurNeural" : "SwaraNeural") : (c.voice_gender === "male" ? "PrabhatNeural" : "NeerjaNeural");
+      document.getElementById("voiceBadge").textContent = voice;
+      document.querySelectorAll("#browserBtns .btn").forEach(b => b.classList.toggle("active", b.dataset.browser === (c.preferred_browser || "chrome")));
+      document.querySelectorAll("#langBtns .btn").forEach(b => b.classList.toggle("active", b.dataset.lang === (c.output_lang || "HING")));
+      document.querySelectorAll("#genderBtns .btn").forEach(b => b.classList.toggle("active", b.dataset.gender === (c.voice_gender || "female")));
+      const rate = parseInt(c.speech_rate ?? 6, 10);
+      document.getElementById("rateSlider").value = rate;
+      document.getElementById("rateLabel").textContent = (rate >= 0 ? "+" : "") + rate + "%";
+      document.getElementById("tgCont").classList.toggle("on", !!c.continuous_listening);
+      document.getElementById("tgWake").classList.toggle("on", !!c.wake_word_enabled);
+      document.getElementById("tgSysAudio").classList.toggle("on", c.system_audio_on_demand !== false);
+      document.getElementById("tgAppr").classList.toggle("on", c.approval_gate_enabled !== false);
+    }
+
+    function applyState(data) {
+      if (!data) return;
+      STATE = { ...STATE, ...data };
+      renderHistory(); renderConnectors(); renderRules(); renderSettings();
+    }
+
+    async function api() { return window.pywebview && window.pywebview.api; }
+    window.toggleCore = async (key, val) => { const a = await api(); if (a) applyState(await a.toggle_core_connector(key, val)); };
+    window.toggleApp = async (id, val) => { const a = await api(); if (a) applyState(await a.toggle_app_permission(id, val)); };
+    window.deleteRule = async (id) => { const a = await api(); if (a) applyState(await a.delete_rule(id)); };
+
+    window.addEventListener("pywebviewready", async () => {
+      const a = await api();
+      if (a) applyState(await a.get_initial_state());
+      setInterval(async () => {
+        const x = await api();
+        if (x) {
+          const live = await x.get_live_updates();
+          STATE.mode = live.mode || STATE.mode;
+          if (live.history_changed) { STATE.history = live.history; renderHistory(); }
+          if (live.rules_changed) { STATE.rules = live.rules; renderRules(); }
+          if (live.sync_status) document.getElementById("syncStatus").textContent = live.sync_status;
+        }
+      }, 900);
+    });
+
+    document.getElementById("connSearch").addEventListener("input", renderConnectors);
+    document.getElementById("ruleSearch").addEventListener("input", renderRules);
+    document.getElementById("clearHistoryBtn").addEventListener("click", async () => { const a = await api(); if (a) applyState(await a.clear_history()); });
+    document.getElementById("rescanAppsBtn").addEventListener("click", async () => { const a = await api(); if (a) applyState(await a.rescan_apps()); });
+    document.getElementById("testVoiceBtn").addEventListener("click", async () => { const a = await api(); if (a) await a.test_voice(); });
+    document.getElementById("syncNowBtn").addEventListener("click", async () => {
+      document.getElementById("syncStatus").textContent = "Syncing...";
+      const a = await api();
+      if (a) { const res = await a.sync_global_rules(); applyState(res.state); document.getElementById("syncStatus").textContent = res.message; }
+    });
+    document.getElementById("saveRuleBtn").addEventListener("click", async () => {
+      const trig = document.getElementById("ruleTrigger").value.trim();
+      const act = document.getElementById("ruleAction").value.trim();
+      const cat = document.getElementById("ruleCat").value;
+      const isGlobal = document.getElementById("ruleGlobal").checked;
+      if (!trig || !act) return;
+      const a = await api();
+      if (a) {
+        const res = await a.save_rule(trig, act, cat, isGlobal);
+        applyState(res.state);
+        document.getElementById("ruleTrigger").value = "";
+        document.getElementById("ruleAction").value = "";
+        document.getElementById("syncStatus").textContent = res.message;
+      }
+    });
+    document.getElementById("voiceTeachBtn").addEventListener("click", async () => {
+      document.getElementById("syncStatus").textContent = "Listening for training rule...";
+      const a = await api();
+      if (a) {
+        const res = await a.teach_by_voice();
+        if (res && res.rule) {
+          document.getElementById("ruleTrigger").value = res.rule.trigger || "";
+          document.getElementById("ruleAction").value = res.rule.action_or_response || "";
+          document.getElementById("ruleCat").value = res.rule.category || "Workflow";
+          document.getElementById("syncStatus").textContent = res.message || "Preview ready — click Save!";
+        } else {
+          document.getElementById("syncStatus").textContent = (res && res.message) || "Could not hear rule.";
+        }
+      }
+    });
+
+    document.querySelectorAll("#browserBtns .btn").forEach(b => b.addEventListener("click", async () => {
+      const a = await api(); if (a) applyState(await a.update_setting("preferred_browser", b.dataset.browser));
+    }));
+    document.querySelectorAll("#langBtns .btn").forEach(b => b.addEventListener("click", async () => {
+      const a = await api(); if (a) applyState(await a.update_setting("output_lang", b.dataset.lang));
+    }));
+    document.querySelectorAll("#genderBtns .btn").forEach(b => b.addEventListener("click", async () => {
+      const a = await api(); if (a) applyState(await a.update_setting("voice_gender", b.dataset.gender));
+    }));
+    document.getElementById("rateSlider").addEventListener("input", async e => {
+      const v = parseInt(e.target.value, 10);
+      document.getElementById("rateLabel").textContent = (v >= 0 ? "+" : "") + v + "%";
+      const a = await api(); if (a) await a.update_setting("speech_rate", v);
+    });
+    for (const [id, key] of [["tgCont", "continuous_listening"], ["tgWake", "wake_word_enabled"], ["tgSysAudio", "system_audio_on_demand"], ["tgAppr", "approval_gate_enabled"]]) {
+      document.getElementById(id).addEventListener("click", async () => {
+        const cur = key === "system_audio_on_demand" || key === "approval_gate_enabled" ? STATE.config[key] !== false : !!STATE.config[key];
+        const a = await api(); if (a) applyState(await a.update_setting(key, !cur));
+      });
+    }
+  </script>
+</body>
+</html>

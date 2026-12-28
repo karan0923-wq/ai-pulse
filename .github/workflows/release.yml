@@ -1,0 +1,177 @@
+name: Build & Release AI-Pulse-Agent.exe
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag name (e.g. v2.0.1)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  EXE_NAME: AI-Pulse-Agent
+  PYTHON_VERSION: "3.12"
+  # Directory containing main.py and requirements.txt (set to "." if using a dedicated repo)
+  AGENT_DIR: ai-pulse-desktop-agent
+
+jobs:
+  build:
+    name: Build Windows EXE (PyInstaller)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            ${{ env.AGENT_DIR }}/requirements.txt
+
+      - name: Resolve agent source directory
+        id: agent_dir
+        shell: pwsh
+        run: |
+          if (Test-Path "${{ env.AGENT_DIR }}/main.py") {
+            Write-Output "path=${{ env.AGENT_DIR }}" >> $env:GITHUB_OUTPUT
+          } elseif (Test-Path "main.py") {
+            Write-Output "path=." >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Error "Could not find main.py in '${{ env.AGENT_DIR }}' or repo root."
+            exit 1
+          }
+
+      - name: Install Python dependencies
+        working-directory: ${{ steps.agent_dir.outputs.path }}
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path "requirements.txt") {
+            pip install -r requirements.txt
+          }
+          pip install pyinstaller
+
+      - name: Sanity-check Python modules
+        working-directory: ${{ steps.agent_dir.outputs.path }}
+        shell: pwsh
+        run: |
+          python -m py_compile *.py
+
+      - name: Build ${{ env.EXE_NAME }}.exe with PyInstaller
+        working-directory: ${{ steps.agent_dir.outputs.path }}
+        shell: pwsh
+        run: |
+          python -m PyInstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --noconsole `
+            --name "${{ env.EXE_NAME }}" `
+            --hidden-import edge_tts `
+            --hidden-import pygame `
+            --hidden-import mss `
+            --hidden-import pyautogui `
+            --hidden-import pyperclip `
+            --hidden-import speech_recognition `
+            --hidden-import google.genai `
+            --hidden-import PIL.Image `
+            --hidden-import PIL.ImageDraw `
+            --hidden-import PIL.ImageFont `
+            --hidden-import PIL.ImageTk `
+            --hidden-import training_sync `
+            --hidden-import pulse_store `
+            --hidden-import system_control `
+            --hidden-import action_executor `
+            --hidden-import capture_engine `
+            --hidden-import overlay_ui `
+            --hidden-import dashboard `
+            main.py
+
+      - name: Generate SHA-256 checksum
+        working-directory: ${{ steps.agent_dir.outputs.path }}/dist
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "${{ env.EXE_NAME }}.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  ${{ env.EXE_NAME }}.exe" | Out-File -FilePath "${{ env.EXE_NAME }}.exe.sha256" -Encoding ascii
+          Get-Content "${{ env.EXE_NAME }}.exe.sha256"
+
+      # Artifact uploaded here is also the exact input SignPath Foundation consumes.
+      - name: Upload unsigned executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Pulse-Agent-unsigned
+          path: |
+            ${{ steps.agent_dir.outputs.path }}/dist/${{ env.EXE_NAME }}.exe
+            ${{ steps.agent_dir.outputs.path }}/dist/${{ env.EXE_NAME }}.exe.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # OPTIONAL: SignPath Foundation Code Signing (uncomment once approved)
+  # Required GitHub Secrets:
+  #   - SIGNPATH_API_TOKEN
+  #   - SIGNPATH_ORGANIZATION_ID
+  #   - SIGNPATH_PROJECT_SLUG
+  #   - SIGNPATH_SIGNING_POLICY_SLUG
+  # Required SignPath Artifact Configuration: "windows-exe" -> AI-Pulse-Agent.exe
+  # ---------------------------------------------------------------------------
+  # sign:
+  #   name: Sign EXE via SignPath Foundation
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   if: startsWith(github.ref, 'refs/tags/v')
+  #   steps:
+  #     - name: Submit signing request to SignPath
+  #       uses: signpath/github-action-submit-signing-request@v2
+  #       with:
+  #         api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+  #         organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+  #         project-slug: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
+  #         signing-policy-slug: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
+  #         github-artifact-id: "" # Or pass artifact-id from build job outputs
+  #         wait-for-completion: true
+  #         output-artifact-directory: signed-dist
+  #
+  #     - name: Upload signed executable artifact
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: AI-Pulse-Agent-signed
+  #         path: signed-dist/${{ env.EXE_NAME }}.exe
+  #         if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    # When SignPath signing is enabled above, change to: needs: [build, sign]
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.tag != ''
+
+    steps:
+      - name: Download built executable
+        uses: actions/download-artifact@v4
+        with:
+          # When SignPath signing is enabled, change to: AI-Pulse-Agent-signed
+          name: AI-Pulse-Agent-unsigned
+          path: release-assets
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: AI Pulse Desktop Agent ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          files: |
+            release-assets/${{ env.EXE_NAME }}.exe
+            release-assets/${{ env.EXE_NAME }}.exe.sha256

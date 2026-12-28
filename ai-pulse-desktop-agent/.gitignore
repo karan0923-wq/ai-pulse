@@ -1,0 +1,18 @@
+# Secrets & local owner config (NEVER commit)
+.env
+.env.local
+learning_memory.json
+trained_rules.json
+pulse_config.json
+pulse_history.json
+
+# Build output
+build/
+dist/
+*.spec
+
+# Python runtime / venv
+.venv/
+__pycache__/
+*.pyc
+*.pyo
