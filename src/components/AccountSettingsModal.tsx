@@ -52,6 +52,7 @@ import {
   PRO_GRANT_DURATIONS,
   PROTECTED_OWNER_EMAIL,
   revokeProGrant,
+  type GrantPlanType,
   type ProGrantDurationId,
   type ProGrantRecord,
 } from '../lib/proGrants';
@@ -133,6 +134,8 @@ export function AccountSettingsModal({
   const [grantEmailInput, setGrantEmailInput] = useState('');
   const [grantNoteInput, setGrantNoteInput] = useState('');
   const [grantDuration, setGrantDuration] = useState<ProGrantDurationId>('1mo');
+  const [grantPlan, setGrantPlan] = useState<GrantPlanType>('pro');
+  const [subscriberFilter, setSubscriberFilter] = useState<'all' | 'pro' | 'ultra_pro'>('all');
   const [grantBusy, setGrantBusy] = useState(false);
   const [revokingGrantId, setRevokingGrantId] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -576,6 +579,7 @@ export function AccountSettingsModal({
           ) : section === 'voice' ? (
             <VoiceSettingsPanel
               hasUltra={ultraEnabled}
+              hasPro={proEnabled}
               isOwner={owner}
               prefs={voicePrefs}
               screenSharing={screenSharing}
@@ -956,11 +960,11 @@ export function AccountSettingsModal({
                 )}
               </div>
 
-              {/* Free Pro Access Manager (Owner-Only, Supabase pro_grants) */}
-              <div className="space-y-2.5 border-t border-subtle pt-4">
-                <div className="flex items-center justify-between gap-2">
+              {/* Owner Panel — Subscribers Overview (Pro vs Ultra Pro, Supabase pro_grants) */}
+              <div className="space-y-3 border-t border-subtle pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
-                    Free Pro Access (By Email)
+                    Subscribers Overview (Pro vs Ultra Pro)
                   </p>
                   <button
                     type="button"
@@ -972,8 +976,38 @@ export function AccountSettingsModal({
                   </button>
                 </div>
 
+                {/* Live Summary Counts: Total Pro vs Total Ultra Pro */}
+                {(() => {
+                  const totalProActive = grantRows.filter(
+                    (g) => g.plan === 'pro' && (g.email.toLowerCase() === PROTECTED_OWNER_EMAIL || isGrantActive(g.expiresAt, nowMs))
+                  ).length;
+                  const totalUltraActive = grantRows.filter(
+                    (g) => g.plan === 'ultra_pro' && (g.email.toLowerCase() === PROTECTED_OWNER_EMAIL || isGrantActive(g.expiresAt, nowMs))
+                  ).length;
+                  return (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="surface-elevated rounded-xl border border-sky-500/30 p-3">
+                        <p className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-sky-400">
+                          Total Pro Users
+                        </p>
+                        <p className="mt-1 font-display text-2xl font-extrabold text-primary">
+                          {totalProActive}
+                        </p>
+                      </div>
+                      <div className="surface-elevated rounded-xl border border-[#7C5CFC]/35 p-3">
+                        <p className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#C4B5FD]">
+                          Total Ultra Pro Users
+                        </p>
+                        <p className="mt-1 font-display text-2xl font-extrabold text-primary">
+                          {totalUltraActive}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 <div className="surface-elevated space-y-2 rounded-xl p-3">
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                     <input
                       type="email"
                       value={grantEmailInput}
@@ -982,9 +1016,18 @@ export function AccountSettingsModal({
                       className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-3 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
                     />
                     <select
+                      value={grantPlan}
+                      onChange={(e) => setGrantPlan(e.target.value as GrantPlanType)}
+                      aria-label="Subscription tier"
+                      className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-2.5 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
+                    >
+                      <option value="pro">Pro</option>
+                      <option value="ultra_pro">Ultra Pro</option>
+                    </select>
+                    <select
                       value={grantDuration}
                       onChange={(e) => setGrantDuration(e.target.value as ProGrantDurationId)}
-                      aria-label="Pro access duration"
+                      aria-label="Subscription duration"
                       className="rounded-lg border border-subtle bg-[color:var(--bg-surface)] px-2.5 py-1.5 text-xs text-primary outline-none focus:border-[#00E5A0]"
                     >
                       {PRO_GRANT_DURATIONS.map((opt) => (
@@ -1010,7 +1053,8 @@ export function AccountSettingsModal({
                       const res = await grantProByEmail(
                         grantEmailInput,
                         grantNoteInput,
-                        grantDuration
+                        grantDuration,
+                        grantPlan
                       );
                       setGrantBusy(false);
                       if (res.error) {
@@ -1024,8 +1068,31 @@ export function AccountSettingsModal({
                     className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#00E5A0] px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-50"
                   >
                     <Crown className="h-3.5 w-3.5" />
-                    {grantBusy ? 'Granting…' : 'Grant Pro'}
+                    {grantBusy ? 'Granting…' : `Grant ${grantPlan === 'ultra_pro' ? 'Ultra Pro' : 'Pro'}`}
                   </button>
+                </div>
+
+                {/* Filter Tabs: All / Pro / Ultra Pro */}
+                <div className="flex items-center gap-1.5">
+                  {([
+                    { id: 'all', label: 'All' },
+                    { id: 'pro', label: 'Pro' },
+                    { id: 'ultra_pro', label: 'Ultra Pro' },
+                  ] as const).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSubscriberFilter(tab.id)}
+                      className={cn(
+                        'rounded-lg border px-3 py-1 text-[10.5px] font-bold transition',
+                        subscriberFilter === tab.id
+                          ? 'border-[#7C5CFC]/60 bg-[#7C5CFC]/20 text-primary'
+                          : 'border-subtle bg-[color:var(--bg-elevated)] text-muted hover:text-primary'
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
 
                 {grantError && (
@@ -1035,86 +1102,104 @@ export function AccountSettingsModal({
                 )}
 
                 {loadingGrants ? (
-                  <p className="text-[11px] text-muted">Loading granted emails…</p>
-                ) : grantRows.length === 0 ? (
-                  <div className="surface-elevated rounded-xl p-3 text-center text-[11px] text-muted">
-                    No free Pro email grants added yet.
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {grantRows.map((row) => {
-                      const isProtectedOwner =
-                        row.email.toLowerCase() === PROTECTED_OWNER_EMAIL;
-                      const active = isProtectedOwner || isGrantActive(row.expiresAt, nowMs);
-                      const countdown = !isProtectedOwner
-                        ? formatGrantCountdown(row.expiresAt, nowMs)
-                        : null;
-                      const expiresFormatted = row.expiresAt
-                        ? new Date(row.expiresAt).toLocaleString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                            hour: 'numeric',
-                            minute: '2-digit',
-                          })
-                        : 'Lifetime';
-                      return (
-                        <div
-                          key={row.id}
-                          className="surface-elevated flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px]"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <p className="truncate font-mono font-semibold text-primary">
-                                {row.email}
+                  <p className="text-[11px] text-muted">Loading subscribers…</p>
+                ) : (() => {
+                  const filtered = grantRows.filter((row) =>
+                    subscriberFilter === 'all' ? true : row.plan === subscriberFilter
+                  );
+                  if (filtered.length === 0) {
+                    return (
+                      <div className="surface-elevated rounded-xl p-3 text-center text-[11px] text-muted">
+                        No {subscriberFilter === 'all' ? '' : subscriberFilter === 'ultra_pro' ? 'Ultra Pro ' : 'Pro '}subscribers found.
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
+                      {filtered.map((row) => {
+                        const isProtectedOwner =
+                          row.email.toLowerCase() === PROTECTED_OWNER_EMAIL;
+                        const active = isProtectedOwner || isGrantActive(row.expiresAt, nowMs);
+                        const countdown = !isProtectedOwner
+                          ? formatGrantCountdown(row.expiresAt, nowMs)
+                          : null;
+                        const expiresFormatted = row.expiresAt
+                          ? new Date(row.expiresAt).toLocaleString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                              hour: 'numeric',
+                              minute: '2-digit',
+                            })
+                          : 'Lifetime';
+                        return (
+                          <div
+                            key={row.id}
+                            className="surface-elevated flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px]"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <p className="truncate font-mono font-semibold text-primary">
+                                  {row.email}
+                                </p>
+                                <span
+                                  className={cn(
+                                    'rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider',
+                                    row.plan === 'ultra_pro'
+                                      ? 'border-[#7C5CFC]/45 bg-[#7C5CFC]/20 text-[#C4B5FD]'
+                                      : 'border-sky-500/40 bg-sky-500/15 text-sky-400'
+                                  )}
+                                >
+                                  {row.plan === 'ultra_pro' ? 'Ultra Pro' : 'Pro'}
+                                </span>
+                                <span
+                                  className={cn(
+                                    'rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider',
+                                    active
+                                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
+                                      : 'border-rose-500/40 bg-rose-500/15 text-rose-400'
+                                  )}
+                                >
+                                  {active ? 'Active' : 'Expired'}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 truncate font-mono text-[10px] text-muted">
+                                Expires: {expiresFormatted}
+                                {countdown && active ? ` · ${countdown}` : ''}
+                                {row.note ? ` · ${row.note}` : ''}
                               </p>
-                              <span
-                                className={cn(
-                                  'rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider',
-                                  active
-                                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
-                                    : 'border-rose-500/40 bg-rose-500/15 text-rose-400'
-                                )}
-                              >
-                                {active ? 'Active' : 'Expired'}
-                              </span>
                             </div>
-                            <p className="mt-0.5 truncate font-mono text-[10px] text-muted">
-                              Expires: {expiresFormatted}
-                              {countdown && active ? ` · ${countdown}` : ''}
-                              {row.note ? ` · ${row.note}` : ''}
-                            </p>
+                            {isProtectedOwner ? (
+                              <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[9.5px] font-bold uppercase text-amber-300">
+                                Protected Owner
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={revokingGrantId === row.id}
+                                onClick={async () => {
+                                  setGrantError(null);
+                                  setRevokingGrantId(row.id);
+                                  const res = await revokeProGrant(row);
+                                  setRevokingGrantId(null);
+                                  if (!res.ok) {
+                                    setGrantError(res.error);
+                                    return;
+                                  }
+                                  setGrantRows((prev) => prev.filter((g) => g.id !== row.id));
+                                }}
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 px-2.5 py-1 text-[10.5px] font-semibold text-rose-400 transition hover:bg-rose-500/10 disabled:opacity-50"
+                              >
+                                <XCircle className="h-3 w-3" />
+                                Remove / Revoke
+                              </button>
+                            )}
                           </div>
-                          {isProtectedOwner ? (
-                            <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[9.5px] font-bold uppercase text-amber-300">
-                              Protected Owner
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={revokingGrantId === row.id}
-                              onClick={async () => {
-                                setGrantError(null);
-                                setRevokingGrantId(row.id);
-                                const res = await revokeProGrant(row);
-                                setRevokingGrantId(null);
-                                if (!res.ok) {
-                                  setGrantError(res.error);
-                                  return;
-                                }
-                                setGrantRows((prev) => prev.filter((g) => g.id !== row.id));
-                              }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 px-2.5 py-1 text-[10.5px] font-semibold text-rose-400 transition hover:bg-rose-500/10 disabled:opacity-50"
-                            >
-                              <XCircle className="h-3 w-3" />
-                              Remove / Revoke
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </div>
 
               {adminEnabled && (

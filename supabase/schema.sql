@@ -337,14 +337,17 @@ create table if not exists public.pro_grants (
   id uuid primary key default gen_random_uuid(),
   email text unique not null check (email = lower(btrim(email))),
   granted_by text not null default 'homehouse0923@gmail.com',
+  plan text not null default 'pro' check (plan in ('pro', 'ultra_pro')),
   note text,
   expires_at timestamptz,
   created_at timestamptz not null default now()
 );
 
--- Safe migration if public.pro_grants already exists without expires_at
+-- Safe migrations if public.pro_grants already exists
 alter table public.pro_grants
   add column if not exists expires_at timestamptz;
+alter table public.pro_grants
+  add column if not exists plan text not null default 'pro';
 
 create index if not exists idx_pro_grants_email on public.pro_grants(email);
 

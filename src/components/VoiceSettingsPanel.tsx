@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   ChevronDown,
   ChevronUp,
   Crown,
+  Download,
   KeyRound,
+  Lock,
   Mic,
   MicOff,
+  Monitor,
   Plus,
   ShieldCheck,
   Trash2,
@@ -19,6 +23,7 @@ import type { VoiceAssistantPrefs } from '../lib/voiceAssistant';
 const LOCAL_BRIDGE_BASE = 'http://127.0.0.1:8765';
 const LEARNING_STORAGE_KEY = 'ai_pulse_owner_learning_v1';
 const VOICE_OUTPUT_STORAGE_KEY = 'ai_pulse_voice_output_on_v1';
+const WINDOWS_AGENT_DOWNLOAD_URL = 'https://www.aipulseweb.in/downloads/ai-pulse-desktop-agent.zip';
 
 function loadVoiceOutputPref(): boolean {
   try {
@@ -70,6 +75,7 @@ async function postDesktopBridge(path: string, body: Record<string, unknown>): P
 
 interface VoiceSettingsPanelProps {
   hasUltra: boolean;
+  hasPro?: boolean;
   isOwner?: boolean;
   prefs: VoiceAssistantPrefs;
   screenSharing: boolean;
@@ -83,14 +89,18 @@ interface VoiceSettingsPanelProps {
 
 export function VoiceSettingsPanel({
   hasUltra,
+  hasPro = false,
   isOwner = false,
   prefs,
   onChangePrefs,
   onOpenUltraPricing,
   onOpenApiSettings,
 }: VoiceSettingsPanelProps) {
+  const isUltraActive = hasUltra || isOwner;
+  const isProOnly = hasPro && !isUltraActive;
+
   const [hasByokKey, setHasByokKey] = useState(false);
-  const [byokExpanded, setByokExpanded] = useState(false);
+  const [byokExpanded, setByokExpanded] = useState(isProOnly);
   const [voiceOutputOn, setVoiceOutputOn] = useState<boolean>(loadVoiceOutputPref);
   const [bridgeStatus, setBridgeStatus] = useState<'idle' | 'connected' | 'offline'>('idle');
 
@@ -102,7 +112,7 @@ export function VoiceSettingsPanel({
 
   useEffect(() => {
     setHasByokKey(Boolean(loadByokConfig().apiKey.trim()));
-  }, [hasUltra]);
+  }, [hasUltra, hasPro]);
 
   // Check local Desktop Agent bridge (silent fallback if not running)
   useEffect(() => {
@@ -192,44 +202,9 @@ export function VoiceSettingsPanel({
     void persistLearning(next);
   };
 
-  if (!hasUltra && !isOwner) {
-    return (
-      <div className="ultra-glow-border space-y-4 rounded-2xl p-5 text-white">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFC]/25 text-[#C4B5FD] ring-1 ring-inset ring-[#7C5CFC]/45">
-              <Mic className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-display text-sm font-bold text-white">
-                Unified System Voice Assistant
-              </h3>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-slate-300">
-                One floating assistant synced with the AI Pulse Desktop Agent — zero API key
-                required for everyday commands, with optional BYOK override.
-              </p>
-            </div>
-          </div>
-          <span className="rounded-full bg-gradient-to-r from-[#7C5CFC] to-sky-400 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-            Ultra ₹99
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpenUltraPricing}
-          className="neon-pill-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white"
-        >
-          <Crown className="h-4 w-4" />
-          Upgrade to Ultra (₹99)
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
-      {/* 1. Enable System Voice Assistant Master Toggle */}
+      {/* 1. Enable System Voice Assistant Master Toggle (Browser Mode works for everyone) */}
       <div className="surface-elevated flex items-center justify-between gap-3 rounded-2xl p-4">
         <div className="flex items-start gap-3">
           <div
@@ -259,7 +234,7 @@ export function VoiceSettingsPanel({
             <p className="mt-0.5 text-[11px] text-muted">
               {bridgeStatus === 'connected'
                 ? 'Synced with AI Pulse Desktop Agent for full PC control.'
-                : 'Runs right in your browser (no download needed). Auto-syncs when the PC Agent is running.'}
+                : 'Works right in your browser (no PowerShell needed). Auto-syncs when the PC Agent runs.'}
             </p>
           </div>
         </div>
@@ -300,7 +275,7 @@ export function VoiceSettingsPanel({
             <p className="text-xs font-bold text-primary">Voice Output (Spoken vs Silent Toast)</p>
             <p className="mt-0.5 text-[11px] text-muted">
               {voiceOutputOn
-                ? 'Replies are spoken aloud using natural neural voice.'
+                ? 'Replies are spoken aloud using natural browser/neural voice.'
                 : 'Silent Mode — replies appear in a sleek floating toast popup.'}
             </p>
           </div>
@@ -325,36 +300,76 @@ export function VoiceSettingsPanel({
         </button>
       </div>
 
-      {/* 3. Optional Own API Key (BYOK) — Collapsed by Default */}
-      <div className="surface-elevated overflow-hidden rounded-2xl border border-subtle">
+      {/* 3. API Key Gating (3-Tier: Free / Pro BYOK / Ultra Pro Managed Proxy) */}
+      <div
+        className={cn(
+          'overflow-hidden rounded-2xl border',
+          isUltraActive
+            ? 'border-[#00E5A0]/35 bg-[#00E5A0]/[0.05]'
+            : isProOnly && !hasByokKey
+            ? 'border-amber-500/45 bg-amber-500/[0.06]'
+            : 'surface-elevated border-subtle'
+        )}
+      >
         <button
           type="button"
           onClick={() => setByokExpanded((v) => !v)}
           className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.03]"
         >
           <div className="flex items-center gap-2.5">
-            <KeyRound className={cn('h-4 w-4', hasByokKey ? 'text-[#00E5A0]' : 'text-muted')} />
+            <KeyRound
+              className={cn(
+                'h-4 w-4',
+                isUltraActive || hasByokKey ? 'text-[#00E5A0]' : isProOnly ? 'text-amber-400' : 'text-muted'
+              )}
+            />
             <div>
-              <p className="text-xs font-bold text-primary">Optional Own API Key (BYOK)</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-bold text-primary">
+                  {isUltraActive
+                    ? 'Optional Own API Key (Included in Ultra Pro)'
+                    : isProOnly
+                    ? 'Own API Key Required (BYOK)'
+                    : 'Optional Own API Key (BYOK)'}
+                </p>
+                {isUltraActive && (
+                  <span className="rounded-full bg-[#00E5A0]/15 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#00E5A0]">
+                    Managed Proxy Active
+                  </span>
+                )}
+              </div>
               <p className="text-[10.5px] text-muted">
-                {hasByokKey
-                  ? 'Personal key active (overrides default proxy).'
-                  : 'Not required — routes through AI Pulse proxy automatically.'}
+                {isUltraActive
+                  ? 'Optional — Included in Ultra Pro. Requests route automatically through our managed proxy.'
+                  : isProOnly
+                  ? hasByokKey
+                    ? 'Personal API key saved and active for AI/voice features.'
+                    : 'Pro users must enter and save their own API key to use AI/voice features.'
+                  : 'In-App Voice navigation is free for everyone. Upgrade to Pro (BYOK) or Ultra Pro (managed API).'}
               </p>
             </div>
           </div>
           {byokExpanded ? (
-            <ChevronUp className="h-4 w-4 text-muted" />
+            <ChevronUp className="h-4 w-4 shrink-0 text-muted" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-muted" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
           )}
         </button>
 
         {byokExpanded && (
-          <div className="border-t border-subtle px-4 py-3">
-            <p className="mb-2.5 text-[11px] leading-relaxed text-muted">
-              Only add your own Gemini or Groq key if you want dedicated personal quota for heavy
-              Vision tasks. Keys stay strictly inside your browser.
+          <div className="space-y-2.5 border-t border-subtle px-4 py-3">
+            {isProOnly && !hasByokKey && (
+              <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>
+                  Please add your own Gemini or Groq API key below to unlock AI/voice responses on your Pro plan.
+                </span>
+              </div>
+            )}
+            <p className="text-[11px] leading-relaxed text-muted">
+              {isUltraActive
+                ? 'Your Ultra Pro plan already includes managed server-proxy AI access. Only add your own key if you want to override it.'
+                : 'API keys stay strictly inside your browser — never sent to AI Pulse servers.'}
             </p>
             <button
               type="button"
@@ -362,13 +377,77 @@ export function VoiceSettingsPanel({
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFC]/45 bg-[#7C5CFC]/15 px-3 py-2 text-[11px] font-bold text-[#7C5CFC] transition hover:bg-[#7C5CFC]/25 dark:text-[#C4B5FD]"
             >
               <KeyRound className="h-3.5 w-3.5" />
-              {hasByokKey ? 'Manage Personal API Key' : 'Add Optional API Key'}
+              {hasByokKey ? 'Manage Personal API Key' : isProOnly ? 'Enter & Save API Key' : 'Add Optional API Key'}
             </button>
           </div>
         )}
       </div>
 
-      {/* 4. Owner-Only Voice Learning / Training (Hidden from regular users) */}
+      {/* 4. Control PC by Your Voice (Windows Desktop Agent — Active Ultra Pro Only) */}
+      <div
+        className={cn(
+          'space-y-3 rounded-2xl border p-4',
+          isUltraActive
+            ? 'border-sky-500/40 bg-sky-500/[0.06]'
+            : 'border-[#7C5CFC]/35 bg-[#7C5CFC]/[0.06]'
+        )}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex items-start gap-2.5">
+            <div
+              className={cn(
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+                isUltraActive ? 'bg-sky-500/20 text-sky-400' : 'bg-[#7C5CFC]/20 text-[#C4B5FD]'
+              )}
+            >
+              {isUltraActive ? <Monitor className="h-4.5 w-4.5" /> : <Lock className="h-4.5 w-4.5" />}
+            </div>
+            <div>
+              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-primary">
+                Control PC by Your Voice
+              </h4>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+                {isUltraActive
+                  ? 'Download the AI Pulse Windows Desktop Agent for system-wide voice control, mouse/keyboard actions, and one-click launch (no PowerShell needed).'
+                  : 'Outside-app Windows voice control, screen vision, and managed AI proxy are unlocked exclusively with an active Ultra Pro plan.'}
+              </p>
+            </div>
+          </div>
+          <span
+            className={cn(
+              'rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase',
+              isUltraActive
+                ? 'bg-[#00E5A0]/15 text-[#00E5A0]'
+                : 'bg-[#7C5CFC]/20 text-[#C4B5FD]'
+            )}
+          >
+            {isUltraActive ? 'Unlocked' : 'Ultra Pro'}
+          </span>
+        </div>
+
+        {isUltraActive ? (
+          <a
+            href={WINDOWS_AGENT_DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-sky-400"
+          >
+            <Download className="h-4 w-4" />
+            Download Windows Desktop Agent
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenUltraPricing}
+            className="neon-pill-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white"
+          >
+            <Crown className="h-4 w-4" />
+            Upgrade / Renew Ultra Pro
+          </button>
+        )}
+      </div>
+
+      {/* 5. Owner-Only Voice Learning / Training (Hidden from regular users) */}
       {isOwner && (
         <div className="space-y-3 rounded-2xl border border-sky-500/35 bg-sky-500/[0.06] p-4">
           <div className="flex items-center justify-between gap-2">

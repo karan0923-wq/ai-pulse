@@ -11,6 +11,7 @@ export const PROTECTED_OWNER_EMAIL = 'homehouse0923@gmail.com';
 export const GRANTED_PRO_CACHE_KEY = 'ai_pulse_granted_pro_email_v1';
 
 export type ProGrantDurationId = '1m' | '1h' | '1w' | '2w' | '1mo' | '1y';
+export type GrantPlanType = 'pro' | 'ultra_pro';
 
 export const PRO_GRANT_DURATIONS: Array<{
   id: ProGrantDurationId;
@@ -29,6 +30,7 @@ export interface ProGrantRecord {
   id: string;
   email: string;
   grantedBy: string;
+  plan: GrantPlanType;
   note: string;
   expiresAt: string | null;
   createdAt: string;
@@ -36,6 +38,7 @@ export interface ProGrantRecord {
 
 interface CachedProGrant {
   email: string;
+  plan: GrantPlanType;
   expiresAt: string | null;
 }
 
@@ -64,6 +67,10 @@ export function formatGrantCountdown(expiresAt: string | null, nowMs = Date.now(
   return `${secs}s left`;
 }
 
+function normalizeGrantPlan(raw: unknown): GrantPlanType {
+  return String(raw ?? '').toLowerCase() === 'ultra_pro' ? 'ultra_pro' : 'pro';
+}
+
 function readCachedGrant(): CachedProGrant | null {
   try {
     const raw = localStorage.getItem(GRANTED_PRO_CACHE_KEY);
@@ -73,12 +80,13 @@ function readCachedGrant(): CachedProGrant | null {
       if (parsed && typeof parsed.email === 'string') {
         return {
           email: normalizeEmail(parsed.email),
+          plan: normalizeGrantPlan(parsed.plan),
           expiresAt: typeof parsed.expiresAt === 'string' ? parsed.expiresAt : null,
         };
       }
       return null;
     }
-    return { email: normalizeEmail(raw), expiresAt: null };
+    return { email: normalizeEmail(raw), plan: 'pro', expiresAt: null };
   } catch {
     return null;
   }
@@ -111,6 +119,18 @@ export function isEmailGrantedProSync(email?: string | null): boolean {
   return isGrantActive(cached.expiresAt);
 }
 
+/**
+ * Synchronous cached check for active Ultra Pro grant (`plan === 'ultra_pro'`).
+ */
+export function isEmailGrantedUltraSync(email?: string | null): boolean {
+  if (!email) return false;
+  const norm = normalizeEmail(email);
+  if (norm === PROTECTED_OWNER_EMAIL) return true;
+  const cached = readCachedGrant();
+  if (!cached || cached.email !== norm) return false;
+  return cached.plan === 'ultra_pro' && isGrantActive(cached.expiresAt);
+}
+
 export function clearGrantedProCache(): void {
   try {
     localStorage.removeItem(GRANTED_PRO_CACHE_KEY);
@@ -139,20 +159,31 @@ export async function checkCurrentUserProGrant(email?: string | null): Promise<{
   }
 
   try {
-    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,expires_at&email=eq.${encodeURIComponent(norm)}&limit=1`;
-    const { response: res } = await supabaseAuthFetch(url, { method: 'GET' });
+    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,plan,expires_at&email=eq.${encodeURIComponent(norm)}&limit=1`;
+    let { response: res } = await supabaseAuthFetch(url, { method: 'GET' });
+    if (!res.ok && res.status === 400) {
+      // Fallback if DB hasn't run the `plan` column migration yet
+      const fallbackUrl = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,expires_at&email=eq.${encodeURIComponent(norm)}&limit=1`;
+      res = (await supabaseAuthFetch(fallbackUrl, { method: 'GET' })).response;
+    }
     if (!res.ok) {
       const cached = readCachedGrant();
       const active = Boolean(cached && cached.email === norm && isGrantActive(cached.expiresAt));
       return { active, expiresAt: active ? cached?.expiresAt ?? null : null };
     }
-    const rows = (await res.json()) as Array<{ id: string; email: string; expires_at?: string | null }>;
+    const rows = (await res.json()) as Array<{
+      id: string;
+      email: string;
+      plan?: string | null;
+      expires_at?: string | null;
+    }>;
     const row = Array.isArray(rows) ? rows[0] : undefined;
+    const plan = normalizeGrantPlan(row?.plan);
     const expiresAt = row?.expires_at ? String(row.expires_at) : null;
     const active = Boolean(row && isGrantActive(expiresAt));
     try {
       if (active) {
-        const payload: CachedProGrant = { email: norm, expiresAt };
+        const payload: CachedProGrant = { email: norm, plan, expiresAt };
         localStorage.setItem(GRANTED_PRO_CACHE_KEY, JSON.stringify(payload));
       } else {
         localStorage.removeItem(GRANTED_PRO_CACHE_KEY);
@@ -173,6 +204,7 @@ function mapGrantRow(row: Record<string, unknown>): ProGrantRecord {
     id: String(row.id ?? ''),
     email: normalizeEmail(String(row.email ?? '')),
     grantedBy: String(row.granted_by ?? PROTECTED_OWNER_EMAIL),
+    plan: normalizeGrantPlan(row.plan),
     note: row.note ? String(row.note) : '',
     expiresAt: row.expires_at ? String(row.expires_at) : null,
     createdAt: String(row.created_at ?? new Date().toISOString()),
@@ -187,10 +219,18 @@ export async function fetchAllProGrants(): Promise<{
     return { rows: [], error: 'Supabase is not configured.' };
   }
   try {
-    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,granted_by,note,expires_at,created_at&order=created_at.desc`;
-    const { response: res, sessionExpired } = await supabaseAuthFetch(url, { method: 'GET' });
+    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,granted_by,plan,note,expires_at,created_at&order=created_at.desc`;
+    let { response: res, sessionExpired } = await supabaseAuthFetch(url, { method: 'GET' });
     if (sessionExpired) {
       return { rows: [], error: SESSION_EXPIRED_MESSAGE };
+    }
+    if (!res.ok && res.status === 400) {
+      // Graceful fallback if DB table hasn't added the `plan` column yet
+      const fallbackUrl = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?select=id,email,granted_by,note,expires_at,created_at&order=created_at.desc`;
+      const fb = await supabaseAuthFetch(fallbackUrl, { method: 'GET' });
+      res = fb.response;
+      sessionExpired = fb.sessionExpired;
+      if (sessionExpired) return { rows: [], error: SESSION_EXPIRED_MESSAGE };
     }
     if (!res.ok) {
       const text = await res.text();
@@ -209,7 +249,8 @@ export async function fetchAllProGrants(): Promise<{
 export async function grantProByEmail(
   rawEmail: string,
   note = '',
-  durationId: ProGrantDurationId = '1mo'
+  durationId: ProGrantDurationId = '1mo',
+  plan: GrantPlanType = 'pro'
 ): Promise<{ record: ProGrantRecord | null; error: string | null }> {
   const email = normalizeEmail(rawEmail);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -224,18 +265,35 @@ export async function grantProByEmail(
 
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/pro_grants?on_conflict=email`;
-    const { response: res, sessionExpired } = await supabaseAuthFetch(url, {
+    let { response: res, sessionExpired } = await supabaseAuthFetch(url, {
       method: 'POST',
       headers: jsonHeaders('return=representation,resolution=merge-duplicates'),
       body: JSON.stringify({
         email,
         granted_by: PROTECTED_OWNER_EMAIL,
+        plan,
         note: note.trim() || null,
         expires_at: expiresAt,
       }),
     });
     if (sessionExpired) {
       return { record: null, error: SESSION_EXPIRED_MESSAGE };
+    }
+    if (!res.ok && res.status === 400) {
+      // Fallback if DB hasn't added the `plan` column yet
+      const fb = await supabaseAuthFetch(url, {
+        method: 'POST',
+        headers: jsonHeaders('return=representation,resolution=merge-duplicates'),
+        body: JSON.stringify({
+          email,
+          granted_by: PROTECTED_OWNER_EMAIL,
+          note: note.trim() || null,
+          expires_at: expiresAt,
+        }),
+      });
+      res = fb.response;
+      sessionExpired = fb.sessionExpired;
+      if (sessionExpired) return { record: null, error: SESSION_EXPIRED_MESSAGE };
     }
     if (!res.ok) {
       const text = await res.text();

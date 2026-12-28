@@ -181,7 +181,24 @@ export function hasProAccess(user: UserProfile | null): boolean {
 export function hasUltraAccess(user: UserProfile | null): boolean {
   if (!user) return false;
   const plan = getEffectivePlan(user);
-  return plan === 'ultra' || plan === 'owner';
+  if (plan === 'ultra' || plan === 'owner') return true;
+  // Also honor active Supabase `pro_grants` rows where `plan === 'ultra_pro'`
+  try {
+    const raw = localStorage.getItem('ai_pulse_granted_pro_email_v1');
+    if (!raw || !raw.startsWith('{')) return false;
+    const parsed = JSON.parse(raw) as {
+      email?: string;
+      plan?: string;
+      expiresAt?: string | null;
+    };
+    if (!parsed.email || normalizeEmail(parsed.email) !== normalizeEmail(user.email)) return false;
+    if (String(parsed.plan || '').toLowerCase() !== 'ultra_pro') return false;
+    if (!parsed.expiresAt) return true;
+    const expMs = Date.parse(parsed.expiresAt);
+    return !Number.isNaN(expMs) && expMs > Date.now();
+  } catch {
+    return false;
+  }
 }
 
 export function isOwnerAccount(user: UserProfile | null): boolean {

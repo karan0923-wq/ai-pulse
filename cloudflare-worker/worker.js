@@ -108,6 +108,71 @@ function extractReplyText(json) {
     .trim();
 }
 
+const OWNER_EMAIL = 'homehouse0923@gmail.com';
+
+async function verifyUltraProAccess(request, env) {
+  const supabaseUrl = (env.SUPABASE_URL || '').replace(/\/$/, '');
+  const supabaseKey = (env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || '').trim();
+  // If Supabase secrets aren't configured on this Worker yet, allow basic proxy operation
+  if (!supabaseUrl || !supabaseKey) {
+    return { ok: true, reason: 'no_supabase_gate_configured' };
+  }
+
+  const authHeader = request.headers.get('Authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return { ok: false, status: 401, error: 'Sign in with an active Ultra Pro account to use managed AI proxy.' };
+  }
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    return { ok: false, status: 401, error: 'Missing bearer token.' };
+  }
+
+  try {
+    // 1. Verify JWT with Supabase Auth (never trust client-sent email!)
+    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { Authorization: `Bearer ${token}`, apikey: supabaseKey },
+    });
+    if (!userRes.ok) {
+      return { ok: false, status: 401, error: 'Invalid or expired session. Please sign in again.' };
+    }
+    const userJson = await userRes.json();
+    const email = String(userJson?.email || '').trim().toLowerCase();
+    if (!email) {
+      return { ok: false, status: 401, error: 'Authenticated account has no verified email.' };
+    }
+    if (email === OWNER_EMAIL) {
+      return { ok: true, email, plan: 'owner' };
+    }
+
+    // 2. Verify active ultra_pro grant in public.pro_grants
+    const grantRes = await fetch(
+      `${supabaseUrl}/rest/v1/pro_grants?select=plan,expires_at&email=eq.${encodeURIComponent(email)}&limit=1`,
+      {
+        headers: {
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ? env.SUPABASE_SERVICE_ROLE_KEY : token}`,
+          apikey: supabaseKey,
+        },
+      }
+    );
+    if (!grantRes.ok) {
+      return { ok: false, status: 403, error: 'Could not verify Ultra Pro subscription status.' };
+    }
+    const rows = await grantRes.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row) {
+      return { ok: false, status: 403, error: 'Ultra Pro subscription required for managed AI proxy.' };
+    }
+    const isUltra = String(row.plan || '').toLowerCase() === 'ultra_pro';
+    const isActive = !row.expires_at || Date.parse(row.expires_at) > Date.now();
+    if (!isUltra || !isActive) {
+      return { ok: false, status: 403, error: 'Active Ultra Pro plan required. Pro users can enter their own BYOK API key.' };
+    }
+    return { ok: true, email, plan: 'ultra_pro' };
+  } catch (err) {
+    return { ok: false, status: 502, error: err instanceof Error ? err.message : 'Auth check failed.' };
+  }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -142,6 +207,15 @@ export default {
     if (!checkRateLimit(clientIp)) {
       return new Response(JSON.stringify({ error: 'Rate limit exceeded. Please wait a minute.' }), {
         status: 429,
+        headers: { ...headers, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Server-side Ultra Pro entitlement check (never trust client-side plan flags)
+    const ultraCheck = await verifyUltraProAccess(request, env);
+    if (!ultraCheck.ok) {
+      return new Response(JSON.stringify({ error: ultraCheck.error }), {
+        status: ultraCheck.status || 403,
         headers: { ...headers, 'Content-Type': 'application/json' },
       });
     }
