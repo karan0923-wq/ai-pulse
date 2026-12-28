@@ -10,6 +10,7 @@ import {
   Globe,
   KeyRound,
   Lock,
+  Mic,
   Scale,
   ShieldCheck,
   Trash2,
@@ -26,6 +27,18 @@ interface SecurityPrivacyViewProps {
 }
 
 const PUBLIC_ENDPOINTS = [
+  {
+    name: 'Supabase (Auth & Plans)',
+    url: '*.supabase.co',
+    purpose: 'Account login & subscription status (Free / Pro / Ultra Pro)',
+    dataSent: 'Email/session & plan check only',
+  },
+  {
+    name: 'AI Pulse Proxy Worker',
+    url: 'ai-pulse-proxy.*.workers.dev',
+    purpose: 'Managed AI/voice requests for active Ultra Pro users',
+    dataSent: 'Prompt/voice command & auth token (verified server-side)',
+  },
   {
     name: 'OpenRouter Models API',
     url: 'openrouter.ai/api/v1/models',
@@ -172,22 +185,24 @@ export function SecurityPrivacyView({
               <KeyRound className="h-[18px] w-[18px]" />
             </div>
             <h2 className="font-display text-base font-bold text-primary">
-              BYOK (Bring Your Own Key) Security
+              BYOK vs Ultra Pro Managed API
             </h2>
           </div>
           <ul className="space-y-1.5 text-xs leading-relaxed text-secondary">
             <li>
-              • API keys entered in AI Prompt Studio are stored strictly in your browser&apos;s{' '}
-              <code className="font-mono text-primary">localStorage</code> (e.g.,{' '}
-              <code className="font-mono text-primary">ai_pulse_byok_key</code>).
+              • <strong>Pro (BYOK):</strong> Users enter their own API key, stored strictly in their
+              browser&apos;s <code className="font-mono text-primary">localStorage</code> (e.g.,{' '}
+              <code className="font-mono text-primary">ai_pulse_byok_key</code>), and requests go
+              directly to their chosen AI provider.
             </li>
             <li>
-              • Requests travel directly over HTTPS from your browser to your selected provider
-              (Google Gemini, Groq, or your OpenAI-compatible endpoint).
+              • <strong>Ultra Pro (Managed Proxy):</strong> Requests are routed through our secure
+              Cloudflare Worker proxy after checking active{' '}
+              <code className="font-mono text-primary">ultra_pro</code> subscription status — users
+              do not need to enter their own API key.
             </li>
             <li>
-              • AI Pulse includes zero hardcoded developer keys and cannot view, log, or transmit
-              your credentials anywhere else.
+              • AI Pulse never exposes developer API keys in browser code.
             </li>
           </ul>
         </article>
@@ -237,13 +252,19 @@ export function SecurityPrivacyView({
             </h2>
           </div>
           <p className="text-xs leading-relaxed text-secondary">
-            Static builds run with zero custom backend server. When online, your browser refreshes
-            public model specs and release notes directly over CORS-enabled APIs and public RSS
-            bridges, caching results locally for offline resilience.
+            Browsing AI Pulse is client-side, while <strong>authentication &amp; subscription
+            plans</strong> (Free, Pro, Ultra Pro) are verified securely via{' '}
+            <strong>Supabase</strong>, and <strong>Ultra Pro managed AI requests</strong> pass
+            through our <strong>Cloudflare Worker proxy</strong> (
+            <code className="font-mono text-primary">ai-pulse-proxy</code>) so no developer API
+            keys are ever exposed in the browser.
           </p>
           <p className="text-xs leading-relaxed text-secondary">
-            The Safety &amp; Threat Radar scanner analyzes pasted URLs strictly in-memory inside
-            JavaScript — it never resolves, previews, or connects to suspicious domains.
+            When online, your browser refreshes public model specs and release notes directly over
+            CORS-enabled APIs and public RSS bridges, caching results locally for offline
+            resilience. The Safety &amp; Threat Radar scanner analyzes pasted URLs strictly
+            in-memory inside JavaScript — it never resolves, previews, or connects to suspicious
+            domains.
           </p>
         </article>
 
@@ -267,6 +288,31 @@ export function SecurityPrivacyView({
             paying or uploading confidential data. Trademarks and logos belong to their respective
             owners; takedown and correction requests are honored promptly.
           </p>
+        </article>
+
+        <article className="surface-card space-y-2.5 rounded-2xl p-5 md:col-span-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+              <Mic className="h-[18px] w-[18px]" />
+            </div>
+            <h2 className="font-display text-base font-bold text-primary">
+              Voice Assistant &amp; PC Control (Desktop Agent)
+            </h2>
+          </div>
+          <ul className="space-y-1.5 text-xs leading-relaxed text-secondary">
+            <li>
+              • <strong>In-App Voice Assistant (Mic 1):</strong> Works directly inside your browser
+              for all users with zero downloads.
+            </li>
+            <li>
+              • <strong>Control PC by Your Voice (Mic 2 — Ultra Pro):</strong> Optional one-time
+              Windows Desktop Agent download connecting locally on{' '}
+              <code className="font-mono text-primary">127.0.0.1:8765</code>. It only executes
+              voice commands you trigger, runs locally on your PC, verifies active{' '}
+              <code className="font-mono text-primary">ultra_pro</code> status via Supabase, and
+              stops automatically if your subscription expires.
+            </li>
+          </ul>
         </article>
       </div>
 
@@ -409,10 +455,10 @@ export function SecurityPrivacyView({
             </h2>
           </div>
           <a
-            href="mailto:contact@aipulseweb.com"
+            href="mailto:contact@aipulseweb.in"
             className="rounded-lg border border-subtle bg-[color:var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-secondary hover:text-primary"
           >
-            contact@aipulseweb.com
+            contact@aipulseweb.in
           </a>
         </div>
 
