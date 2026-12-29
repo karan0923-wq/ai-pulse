@@ -1,70 +1,127 @@
-# AI Pulse — Frontier Model Intelligence & Updates Dashboard
+# AI Pulse
 
-A responsive web dashboard that tracks major AI models, benchmarks, pricing, capabilities, and official release updates across **OpenAI (ChatGPT)**, **Google (Gemini / Gemma)**, **Anthropic (Claude)**, **Perplexity**, **Meta / Muse (Llama)**, **DeepSeek**, **xAI (Grok)**, **Mistral AI**, **Alibaba Qwen**, **Moonshot AI (Kimi)**, and **Zhipu AI (GLM)**.
+**Frontier AI Model Intelligence, Live Rankings & Voice-Controlled Desktop Companion**
 
-## What's Included
+[![Live App](https://img.shields.io/badge/Live%20App-aipulseweb.in-0ea5e9?style=flat-square)](https://aipulseweb.in)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00e5a0?style=flat-square)](#license)
+[![Windows Agent](https://img.shields.io/badge/Desktop%20Agent-AI--Pulse--Agent.exe-6366f1?style=flat-square)](#download--install-ai-pulse-agentexe)
 
-1. **Top KPI Strip**: Live reactive metrics for total tracked models (proprietary vs. open-weights breakdown), latest release date, #1 overall chat/reasoning model (AA Intelligence Index v5.1 + Arena Elo leader), and fastest low-latency option (TTFT & tok/s).
-2. **Rankings & Benchmarks Table**: Sortable and filterable by Model, Provider, AA Intelligence Index v5.1 / Arena Elo toggle, Coding, Vision, Context Window, Latency (TTFT & throughput), Pricing Tier ($/1M in/out), License (Proprietary vs. Open), and Modality chips. Every row includes a source tag, confidence dot (verified vs. estimated sub-scores), and last verified date. Select up to 4 rows to open the **Side-by-Side Comparison Modal**, or click any row for the **Model Detail Drawer** (API ID copy, benchmark bars, strengths/limitations, and interactive cost calculator).
-3. **Updates & Changelog Feed**: Filterable by provider, category (`Reasoning`, `Coding`, `Search`, `Multimodal`, `Agents`, `Pricing`), date range (7d/30d/90d/custom), keyword search, and saved bookmarks, linking directly to official provider release notes.
-4. **Capability Matrix ("Which AI for What?")**: Interactive workflow cards (Deep Research, Coding Agents, Long Context, Image & Video, Voice & Realtime, Low Cost / High Volume, Local / Open-Weights, Reasoning & Science) showing top pick, runner-up, best value, best open-weights option, sample task cost estimates, routing tips, and a full **Models × Capabilities Heatmap**.
-5. **Analytics & Spend Simulator**: Recharts scatter plot (Intelligence vs. Price Pareto frontier on a log scale), switchable leaderboard bar chart, changelog velocity chart, and interactive monthly API cost simulator.
-6. **Data Layer, Admin/Import Drawer & Stubbed Pipeline**:
-   - Clean JSON seed data under [`src/data/`](src/data/)
-   - Production Supabase / PostgreSQL DDL in [`supabase/schema.sql`](supabase/schema.sql) + optional PostgREST client adapter in [`src/lib/supabase.ts`](src/lib/supabase.ts)
-   - Slide-over **Admin / Import Drawer** to paste or upload CSV/JSON updates with live validation, diff preview (`new` vs. `update`), instant browser-persisted import, CSV/JSON export, reset to seed, and simulated pipeline dry-run
-   - Stubbed RSS/changelog/leaderboard ingestion pipeline in [`pipeline/`](pipeline/)
+**[Open AI Pulse → https://aipulseweb.in](https://aipulseweb.in)**
 
-## Getting Started
+AI Pulse is a fast, glassmorphic AI observatory and companion platform combining:
+1. A **live web dashboard** tracking frontier AI models, benchmarks, pricing, release updates, capability comparisons, prompt tools, and real-world ideas.
+2. **Pulse (`AI-Pulse-Agent.exe`)**, a lightweight Windows voice & computer-use companion that connects directly to the web app's unified dashboard via a localhost bridge (`http://127.0.0.1:8765`).
 
+---
+
+## Screenshots & Demo
+
+> Replace the placeholders below with your latest screenshots or demo GIF.
+
+| Web Observatory (Dark / Light Glass UI) | Unified Voice Assistant & Connectors |
+| :---: | :---: |
+| `![AI Pulse Dashboard](./docs/screenshots/dashboard-preview.png)` | `![Pulse Voice & Connectors](./docs/screenshots/voice-panel-preview.png)` |
+
+**Demo GIF Placeholder:**
+```markdown
+![AI Pulse Desktop Agent Demo](./docs/screenshots/pulse-demo.gif)
+```
+
+---
+
+## Key Features
+
+### Web Observatory (`https://aipulseweb.in`)
+- **Live KPI Strip & Model Rankings:** Sortable, filterable benchmarks (AA Intelligence Index, Arena Elo, Coding, Vision, Context Window, Latency, Throughput, Pricing, and License).
+- **Verified Updates & Release Feed:** Automated live sync pulling newly launched models and official announcements from OpenRouter and provider RSS/Atom feeds.
+- **Side-by-Side Comparison & Capability Matrix:** Compare up to 4 models head-to-head and explore workflow recommendations ("Which AI for What?").
+- **3D Frosted Glass Design:** Polished **Obsidian Dark** and **Porcelain Light** themes with responsive desktop/mobile navigation and PWA install support.
+- **Secure Cloud Backend:** Authentication, access tiers (`Free`, `Pro`, `Ultra Pro`), and global training rules powered by **Supabase** with Row Level Security (RLS) and a **Cloudflare Worker** managed AI proxy.
+
+### Pulse Desktop Agent (`AI-Pulse-Agent.exe`)
+- **Silent Background Daemon:** Runs cleanly with a minimal floating Pulse Orb — no separate terminal window or static browser tab.
+- **Unified Web Control Panel:** Manage settings, permissions, installed app connectors, and voice history directly inside **Account Settings → Voice Assistant** on `https://aipulseweb.in`.
+- **Natural Multi-Language Voice:** Supports **Hindi (`hi-IN`)**, **Hinglish**, and **English (`en-IN`)** with synced STT, AI prompt rules, and neural `edge-tts` voices (`Swara` / `Madhur` / `Neerja` / `Prabhat`).
+- **Low-Latency System Control:** Instant local shortcuts (tabs, scroll, copy/cut/paste, media controls, explicit Chrome/Edge routing) plus normalized `0–1000` Vision actions with rolling memory.
+- **Safety First:**
+  - First-time **Permission Onboarding** checklist (`Microphone`, `Screen Vision`, `Mouse & Keyboard`, `App Connectors`).
+  - **On-Demand App Scan** — nothing is scanned until you click **Allow & Scan Installed Apps**.
+  - **Approval Gate** for destructive actions (closing windows, deleting text/items, exiting Pulse).
+  - Global emergency hotkeys: **`Ctrl+Shift+Esc`** (halt automation) and **`Ctrl+Shift+X`** (instant exit).
+
+---
+
+## Download & Install `AI-Pulse-Agent.exe`
+
+1. Download the latest Windows executable from GitHub Releases:
+   - **[Download AI-Pulse-Agent.exe (Latest Release)](https://github.com/karan0923-wq/ai-pulse/releases/latest/download/AI-Pulse-Agent.exe)**
+   - Optional checksum verification: each release also includes `AI-Pulse-Agent.exe.sha256`.
+2. Double-click **`AI-Pulse-Agent.exe`** to start Pulse silently (a small floating Orb appears in the bottom-right corner).
+   > **Note (Windows SmartScreen):** Because releases are currently unsigned while code signing via SignPath Foundation is pending, Windows may show *"Windows protected your PC"*. Click **More info → Run anyway** only if you downloaded the file directly from this repository's official Releases page.
+3. Open **[https://aipulseweb.in](https://aipulseweb.in)**, sign in, and go to **Account Settings → Voice Assistant**.
+   - You will see the live **`PC Connected`** indicator.
+   - Complete the one-time **Permission Onboarding** card and (optionally) click **Allow & Scan Installed Apps** under **Connectors**.
+
+---
+
+## Local Bridge API (`http://127.0.0.1:8765`)
+
+When `AI-Pulse-Agent.exe` is running, it exposes a localhost-only HTTP bridge with CORS restricted to `aipulseweb.in` and `localhost` so the web app can communicate directly with your PC without sending local config to external servers:
+
+| Method & Endpoint | Description |
+| :--- | :--- |
+| `GET /status` | Live state (`connected`, `agent_running`, `active_lang`, `muted`, `voice_name`, permissions, onboarding flags). |
+| `GET /apps` | Returns core connectors and scanned Windows apps (empty until `app_scan_allowed` is granted). |
+| `POST /apps/scan` | Grants app scan permission, scans Start Menu / Registry / Program Files, and returns the sorted list. |
+| `POST /apps/revoke` | Revokes app scan permission and clears the cached list. |
+| `POST /apps/toggle` | Persists a core connector or installed app ON/OFF state to `pulse_config.json`. |
+| `GET /history` | Returns recent voice commands and Pulse replies. |
+| `POST /history/clear` | Clears saved voice command history. |
+| `POST /settings` | Updates language (`HI`/`HING`/`EN`), voice gender, speech rate, browser preference, wake word, and safety toggles. |
+| `POST /permissions` | Saves first-time onboarding consent and per-capability toggles to `pulse_config.json`. |
+| `GET /rules` / `POST /rules` | Reads or manages learned rules (global cloud rule writes are owner-gated via RLS). |
+
+---
+
+## Development Setup
+
+### Web App
 ```bash
 npm install
-npm run dev
+npm run dev       # Start local dev server
+npm run build     # Type-check & build production bundle
 ```
 
-Build for production:
-
+### Live Data Sync Pipeline
 ```bash
-npm run build
+npm run ingest:dry   # Fetch live feeds without writing files
+npm run ingest:live  # Update data/live-sync.json (+ optional Supabase upsert)
 ```
 
-Run a live sync or dry-run from the CLI:
-
-```bash
-npm run ingest:dry    # Fetch live feeds and print summary (no file writes)
-npm run ingest:live   # Fetch live feeds and write data/live-sync.json (+ optional Supabase upsert)
+### Desktop Agent (Python 3.12+, Windows)
+```powershell
+cd ai-pulse-desktop-agent
+pip install -r requirements.txt
+python main.py
 ```
 
-## Install on Your Laptop & Phone (Private)
+### Automated Releases (CI/CD)
+Pushing a version tag (`v*`, e.g., `v2.0.1`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds `AI-Pulse-Agent.exe` on `windows-latest` with PyInstaller, generates a SHA-256 checksum, and publishes both to GitHub Releases. The workflow is pre-structured for **SignPath Foundation** code signing.
 
-- **Windows Laptop — Always Live (Recommended)**: Double-click [`Setup-Laptop-Always-Live.bat`](Setup-Laptop-Always-Live.bat) once. It adds a silent Windows Startup shortcut (`Start-AI-Pulse-Silent.vbs`) bound strictly to `127.0.0.1` so live syncing runs automatically on every login with no terminal window, plus a standalone **AI Pulse** Desktop app shortcut. Use [`Stop-AI-Pulse.bat`](Stop-AI-Pulse.bat) to pause or [`Remove-Laptop-AutoStart.bat`](Remove-Laptop-AutoStart.bat) to undo cleanly anytime.
-- **Manual Windows Start**: Double-click [`Start-AI-Pulse.bat`](Start-AI-Pulse.bat) (private `127.0.0.1` mode), then click **Get App** in the header (or Chrome/Edge's address-bar install icon) to install AI Pulse as a desktop app.
-- **iPhone & Android (same private home Wi-Fi)**: Double-click [`Start-AI-Pulse-Phone.bat`](Start-AI-Pulse-Phone.bat) (or run `npm run start:phone`), open the displayed `http://192.168.x.x:4173` URL on your phone, and choose **Share → Add to Home Screen** (iOS Safari) or **⋮ → Add to Home screen** (Android Chrome).
-- **Standalone Offline Copy**: Click **Get App → Download Offline App** to save a single self-contained `AI-Pulse-Offline-YYYY-MM-DD.html` file with all CSS, JS, charts, 11 AI logos, and the latest live data baked inside.
+---
 
-## Automatic Updates (Always Fresh)
+## Configuration & Privacy
 
-When served with `npm run preview` (or `npm run dev`), [`scripts/serve.mjs`](scripts/serve.mjs) runs a real background auto-sync scheduler powered by [`pipeline/syncEngine.mjs`](pipeline/syncEngine.mjs):
+- Copy `.env.example` to `.env.local` (web app) or `ai-pulse-desktop-agent/.env` (desktop agent) for optional custom configuration.
+- **Never commit** `.env`, `.env.local`, `pulse_config.json`, `pulse_history.json`, or `trained_rules.json` (protected via `.gitignore`).
+- All database schema and Row Level Security policies live in [`supabase/schema.sql`](supabase/schema.sql).
 
-- **Syncs immediately on startup** and automatically on a recurring interval (default: **every 15 minutes**, changeable live from the **Auto** control in the header: `1m`, `5m`, `15m`, `30m`, `1h`, or `6h`).
-- Pulls live pricing, context windows, and newly launched models from the public **OpenRouter Models API** plus official **OpenAI News RSS**, **Anthropic Claude Code Atom**, **Google AI Blog RSS**, **Google DeepMind RSS**, **Hugging Face RSS**, **Gemini JS SDK**, **Mistral TS SDK**, and **Ollama Releases**.
-- **Preserves** curated verified benchmark scores (AA v5.1, Arena Elo) and your manual CSV/JSON browser imports (highest precedence).
-- The browser tab polls `/api/sync/status` every 20s and updates KPIs, rankings, charts, and changelog cards automatically in place without needing a manual page refresh.
+---
 
-## Optional: Connect Live Supabase
+## License
 
-1. Run [`supabase/schema.sql`](supabase/schema.sql) inside your Supabase SQL Editor.
-2. Copy `.env.example` to `.env.local` and set:
-   ```env
-   VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-   VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
-   ```
-3. Restart `npm run dev` — the frontend automatically hydrates from Supabase when configured and falls back cleanly to local seed JSON + `localStorage` otherwise.
+This project is released under the **MIT License**. See [LICENSE](LICENSE) for details (or include a standard MIT License file at the repository root if distributing externally).
 
-## Note on Windows Application Control Compatibility
+---
 
-This project uses a pure-JS / WebAssembly build pipeline (`tsc` + `@rollup/wasm-node` + `tailwindcss@3.4` + `postcss` in [`scripts/build.mjs`](scripts/build.mjs)) with zero unsigned native `.node` or `.exe` binaries, so it builds and runs cleanly on Windows environments with Smart App Control / WDAC policies enabled and on Node v26+.
-
-## Data Transparency
-
-The bundled seed snapshot reflects publicly available benchmarks, pricing, and changelog updates as of **December 20, 2026**. Rows tagged with an amber indicator include estimated latency, throughput, or comparative sub-scores where standardized public numbers are not uniformly published.
+Built by **Karan** · [https://aipulseweb.in](https://aipulseweb.in)
